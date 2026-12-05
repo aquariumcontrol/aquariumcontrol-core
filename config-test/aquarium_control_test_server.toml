@@ -36,7 +36,7 @@ pH_high = 8.65
 filter = { filter_coefficient = 0.5, fallback_initial_value = 0.0 }
 
 [sump]
-rho_sea_water = 1030.0                                           # density of sea water in kg/m^3
+rho_sea_water = 1030.0                                           # density of seawater in kg/m^3
 gravitation = 9.81                                               # unit is m/s^2
 main_pump_delta_pressure = 0.001                                 # unit is bar
 refill_pump_flow_rate = 0.02175                                  # unit is L/s
@@ -78,8 +78,8 @@ heater_power = 220.0                                  # power of the electrical 
 heater_filter = { filter_coefficient = 0.5, fallback_initial_value = 0.0 }          # configuration of the filter used for the electrical heater heat flow
 
 [tank_temperature_model]
-density = 1.025                                       # density of sea water in kg/l
-heat_capacity = 4184.0                                # heat capacity of sea water in J/(kg °K)     
+density = 1.025                                       # density of seawater in kg/l
+heat_capacity = 4184.0                                # heat capacity of seawater in J/(kg °K)     
 initial_temperature = 25.0                            # initial water temperature in tank in °C at start of simulation
 
 [tcp_connection]

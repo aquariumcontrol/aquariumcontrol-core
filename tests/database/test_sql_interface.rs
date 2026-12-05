@@ -22,9 +22,9 @@ use aquarium_control::utilities::version_information::VersionInformation;
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality of get_string_array_from_database.
-// - response when querying an empty table (should be Ok with an empty Vec)
-// - response when querying a table with one entry (should be Ok with a Vec of 1)
-// - response when querying a table with multiple entries (should be Ok with a Vec of n)
+// - response when querying an empty table (expected value: Ok with an empty Vec)
+// - response when querying a table with one entry (expected value: Ok with a Vec of 1)
+// - response when querying a table with multiple entries (expected value: Ok with a Vec of n)
 // Test case uses test database #56.
 fn test_get_string_array_from_database() {
     // Setup
@@ -120,9 +120,9 @@ fn test_get_string_array_from_database() {
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality and error handling of get_single_string_from_database.
-// - response when querying an empty table (should be Err(SingleStringRequestEmptyResponse))
-// - response when querying a table with one entry (should be Ok(String))
-// - response when querying a table with multiple entries (should be Err(SingleStringRequestNoSingleResponse))
+// - response when querying an empty table (expected value: Err(SingleStringRequestEmptyResponse))
+// - response when querying a table with one entry (expected value: Ok(String))
+// - response when querying a table with multiple entries (expected value: Err(SingleStringRequestNoSingleResponse))
 // Test case uses test database #56.
 pub fn test_get_single_string_from_database() {
     let config: ConfigData = read_config_file_with_test_database(
@@ -187,10 +187,10 @@ pub fn test_get_single_string_from_database() {
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality and error handling of get_multiple_strings_from_database.
-// - response when querying an empty table (should be Err(MultipleStringRequestEmptyResponse))
-// - response when querying a table with one entry (should be Err(MultipleStringRequestSingleResponse))
-// - response when querying a table with multiple entries (should be Ok(Vec<String>))
-// - response when executing an invalid SQL query (should be Err(SingleStringRequestFailure))
+// - response when querying an empty table (expected value: Err(MultipleStringRequestEmptyResponse))
+// - response when querying a table with one entry (expected value: Err(MultipleStringRequestSingleResponse))
+// - response when querying a table with multiple entries (expected value: Ok(Vec<String>))
+// - response when executing an invalid SQL query (expected value: Err(SingleStringRequestFailure))
 // Test case uses dedicated test database #57.
 pub fn test_get_multiple_strings_from_database() {
     let config: ConfigData = read_config_file_with_test_database(
@@ -262,10 +262,10 @@ pub fn test_get_multiple_strings_from_database() {
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality and error handling of get_single_integer_from_database.
-// - response when querying an empty table (should be Err(SingleIntegerRequestNoSingleResponse))
-// - response when querying a table with one entry (should be Ok(i64))
-// - response when querying a table with multiple entries (should be Err(SingleIntegerRequestNoSingleResponse))
-// - response when executing an invalid SQL query (should be Err(SingleIntegerRequestFailure))
+// - response when querying an empty table (expected value: Err(SingleIntegerRequestNoSingleResponse))
+// - response when querying a table with one entry (expected value: Ok(i64))
+// - response when querying a table with multiple entries (expected value: Err(SingleIntegerRequestNoSingleResponse))
+// - response when executing an invalid SQL query (expected value: Err(SingleIntegerRequestFailure))
 // Test case uses dedicated test database #58.
 pub fn test_get_single_integer_from_database() {
     let config: ConfigData = read_config_file_with_test_database(
@@ -346,10 +346,10 @@ pub fn test_get_single_integer_from_database() {
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality and error handling of get_single_float_from_database.
-// - response when querying an empty table (should be Err(SingleFloatRequestEmptyResponse))
-// - response when querying a table with one entry (should be Ok(f64))
-// - response when querying a table with multiple entries (should be Err(SingleFloatRequestNoSingleResponse))
-// - response when executing an invalid SQL query (should be Err(SingleFloatRequestFailure))
+// - response when querying an empty table (expected value: Err(SingleFloatRequestEmptyResponse))
+// - response when querying a table with one entry (expected value: Ok(f64))
+// - response when querying a table with multiple entries (expected value: Err(SingleFloatRequestNoSingleResponse))
+// - response when executing an invalid SQL query (expected value: Err(SingleFloatRequestFailure))
 // Test case uses dedicated test database #60.
 pub fn test_get_single_float_from_database() {
     let config: ConfigData = read_config_file_with_test_database(
@@ -463,8 +463,8 @@ pub fn test_get_timestamp() {
 #[test]
 // [itest->swreq~recorder_record_database~1]
 // This test case checks the functionality of get_optional_timestamp.
-// - response when querying an empty table (should be Ok(None))
-// - response when querying a table with one entry (should be Ok(Some(timestamp)))
+// - response when querying an empty table (expected value: Ok(None))
+// - response when querying a table with one entry (expected value: Ok(Some(timestamp)))
 // - error response when querying a table with multiple entries
 // Test case uses test database #56.
 fn test_get_optional_timestamp() {

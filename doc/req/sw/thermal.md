@@ -11,7 +11,7 @@ Needs: impl, itest
 ### [thermal] Read Ventilation Limits
 `swreq~thermal_read_ventilation_limits~1`
 
-The controller shall repeatedly read ventilation temperature setpoint windows and hystereses from the database.
+The controller shall repeatedly read ventilation temperature setpoint windows and hysteresis from the database.
 
 Covers:
 
@@ -51,7 +51,7 @@ Needs: impl, itest
 ### [thermal] Read Heating Limits
 `swreq~thermal_read_heating_limits~1`
 
-The controller shall repeatedly read heating temperature setpoint windows and hystereses from the database.
+The controller shall repeatedly read heating temperature setpoint windows and hysteresis from the database.
 
 Covers:
 

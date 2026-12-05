@@ -358,7 +358,7 @@ impl TcpCommunication {
     /// # Returns
     /// A `Result` which is:
     /// - `Ok(f32)`: In the case of success
-    /// - `Err(TcpCommunicationError:)`: in case of failure
+    /// - `Err(TcpCommunicationError)`: in case of failure
     ///
     /// [impl->swreq~simulator_sensor_signals~1]
     fn receive_and_answer(

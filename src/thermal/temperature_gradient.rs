@@ -317,7 +317,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient less than two samples.
+    // Verifies that calculate_least_squares_gradient works with less than two samples.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_less_than_two_samples() {
         let mut samples = VecDeque::new();
@@ -327,7 +327,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient zero gradient.
+    // Verifies that calculate_least_squares_gradient works with zero gradient.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_zero_gradient() {
         let mut samples = VecDeque::new();
@@ -340,7 +340,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient positive gradient one.
+    // Verifies that calculate_least_squares_gradient works with positive gradient one.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_positive_gradient_one() {
         let mut samples = VecDeque::new();
@@ -353,7 +353,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient negative gradient one.
+    // Verifies that calculate_least_squares_gradient works with negative gradient one.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_negative_gradient_one() {
         let mut samples = VecDeque::new();
@@ -366,7 +366,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient very high positive gradient.
+    // Verifies that calculate_least_squares_gradient works with very high positive gradient.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_very_high_positive_gradient() {
         let mut samples = VecDeque::new();
@@ -378,7 +378,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient very high negative gradient.
+    // Verifies that calculate_least_squares_gradient works with very high negative gradient.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_very_high_negative_gradient() {
         let mut samples = VecDeque::new();
@@ -390,7 +390,7 @@ mod tests {
     }
 
     #[test]
-    // Verifies that calculate least squares gradient x values are the same.
+    // Verifies that calculate_least_squares_gradient works with identical x values.
     // [utest->swreq~thermal_temperature_gradient~1]
     fn test_calculate_least_squares_gradient_x_values_are_the_same() {
         let mut samples = VecDeque::new();

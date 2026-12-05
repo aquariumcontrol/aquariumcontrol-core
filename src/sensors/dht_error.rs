@@ -82,9 +82,9 @@ pub enum DhtError {
     #[error("[{0}] The humidity is out of range (measured {1}, limits are {2}, {3})")]
     HumidityOutOfRange(String, f32, f32, f32),
 
-    /// reported from low-level reading when called without gpio lib handle available
+    /// reported from low-level reading when called without GPIO lib handle available
     #[allow(unused)] // used in conditionally compiled code
-    #[error("[{0}] Gpio handle has not been provided. Check the configuration.")]
+    #[error("[{0}] GPIO handle has not been provided. Check the configuration.")]
     GpioHandleNotProvided(String),
 
     /// reported from low-level reading function substitute for non-target platform

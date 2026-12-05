@@ -162,25 +162,25 @@ Needs: swreq
 ### [schedule] Inhibit Refill Operations Outside Operational Window
 `sysreq~schedule2~1`
 
-The control system shall inhibit fresh water refill operations if the current daytime is outside of the operation window for the actuator.
+The control system shall inhibit fresh water refill operations if the current daytime is outside the operation window for the actuator.
 Needs: swreq
 
 ### [schedule] Inhibit Balling Dosing Outside Operational Window
 `sysreq~schedule3~1`
 
-The control system shall inhibit balling mineral dosing if the current daytime is outside of the operation window for the actuator.
+The control system shall inhibit balling mineral dosing if the current daytime is outside the operation window for the actuator.
 Needs: swreq
 
 ### [schedule] Inhibit Heating Operations Outside Operational Window
 `sysreq~schedule4~1`
 
-The control system shall inhibit the use of the heater if the current daytime is outside of the operation window for the actuator.
+The control system shall inhibit the use of the heater if the current daytime is outside the operation window for the actuator.
 Needs: swreq
 
 ### [schedule] Inhibit Ventilation Operations Outside Operational Window
 `sysreq~schedule5~1`
 
-The control system shall inhibit the use of the ventilation if the current daytime is outside of the operation window for the actuator.
+The control system shall inhibit the use of the ventilation if the current daytime is outside the operation window for the actuator.
 Needs: swreq
 
 ## sys-relays: Relays

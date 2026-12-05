@@ -29,7 +29,7 @@ pub struct Pump {
 /// This struct holds the configuration data read from .toml file.
 #[derive(Deserialize)]
 pub struct SumpConfig {
-    /// density of sea water in kg/m^3
+    /// density of seawater in kg/m^3
     pub rho_sea_water: f32,
 
     /// gravitation at location of aquarium in m/s^2

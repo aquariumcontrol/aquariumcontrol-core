@@ -34,7 +34,7 @@ use std::sync::Arc;
 /// * `mutex_device_scheduler_heating` - A reference to the shared actuation mutex.
 /// * `mutex_blocked_during_actuation` - A mutable flag to track if the actuation mutex was blocked.
 /// * `heating_channels` - A mutable reference to the struct containing the channels.
-/// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multi-threaded mode.
+/// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
 ///
 /// [impl->swreq~thermal_heater_heating~1]
 async fn actuate_heater(
@@ -108,7 +108,7 @@ pub async fn switch_on_heater(
 /// * `mutex_device_scheduler_heating` - A reference to the shared actuation mutex.
 /// * `mutex_blocked_during_actuation` - A mutable flag to track if the actuation mutex was blocked.
 /// * `heating_channels` - A mutable reference to the struct containing the channels.
-/// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multi-threaded mode.
+/// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
 pub async fn switch_off_heater(
     mutex_device_scheduler_heating: &Arc<tokio::sync::Mutex<i32>>,
     mutex_blocked_during_actuation: &mut bool,

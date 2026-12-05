@@ -786,7 +786,7 @@ fn ui(f: &mut Frame, app: &mut App) {
         let block = Block::default()
             .title("Aquarium Control Commissioning")
             .borders(Borders::ALL);
-        let area = centered_rect(60, 40, f.area());
+        let area = centered_rect( 40, f.area());
         f.render_widget(Clear, area); // this clears out the background
         f.render_widget(block, area);
 
@@ -813,34 +813,29 @@ fn ui(f: &mut Frame, app: &mut App) {
     }
 }
 
-/// Helper function to create a centered rect using up certain percentage of the available rect `r`.
+/// Creates a vertically centered 3-part layout using a given height percentage for the middle section.
 ///
 /// # Arguments
-/// * `percent_x` - The width percentage of the centered rectangle.
-/// * `percent_y` - The height percentage of the centered rectangle.
-/// * `r` - The bounding rectangle.
-fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
-    let popup_layout = Layout::default()
+/// * `percent_y` - The height percentage allocated to the centered middle section.
+fn default_layout(percent_y: u16) -> Layout {
+    Layout::default()
         .direction(Direction::Vertical)
         .constraints(
             [
                 Constraint::Percentage((100 - percent_y) / 2),
                 Constraint::Percentage(percent_y),
                 Constraint::Percentage((100 - percent_y) / 2),
-            ]
-            .as_ref(),
+            ].as_ref(),
         )
-        .split(r);
+}
 
-    Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints(
-            [
-                Constraint::Percentage((100 - percent_x) / 2),
-                Constraint::Percentage(percent_x),
-                Constraint::Percentage((100 - percent_x) / 2),
-            ]
-            .as_ref(),
-        )
-        .split(popup_layout[1])[1]
+/// Helper function to create a centered rect using up certain percentage of the available rect `r`.
+///
+/// # Arguments
+/// * `percent_y` - The height percentage of the centered rectangle.
+/// * `r` - The bounding rectangle.
+fn centered_rect(percent_y: u16, r: Rect) -> Rect {
+    let popup_layout = default_layout(percent_y).split(r);
+
+    default_layout(percent_y).split(popup_layout[1])[1]
 }

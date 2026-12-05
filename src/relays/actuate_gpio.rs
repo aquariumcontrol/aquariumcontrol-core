@@ -188,7 +188,7 @@ pub struct ActuateGpio {
 ///
 /// # Errors
 /// Returns a `RelayError::GpioGetPinFailure` if the underlying `rppal` library fails
-/// to access the pin. This can happen if the pin number is invalid for the hardware,
+/// to access the pin. This can happen if the PIN is invalid for the hardware,
 /// if the pin is already in use by another process, or due to insufficient permissions.
 pub fn get_output_pin(
     gpio: &Gpio,
@@ -226,7 +226,7 @@ impl ActuateGpio {
     /// # Errors
     /// Returns a `RelayError` if any of the underlying calls to `get_output_pin` fail.
     /// This indicates a critical hardware or configuration error that prevents the
-    /// application from controlling the hardware correctly (e.g., invalid pin number,
+    /// application from controlling the hardware correctly (e.g., invalid PIN,
     /// permission issues).
     pub fn new(gpio: Gpio, config: ActuateGpioConfig) -> Result<ActuateGpio, RelayError> {
         let output_pin_skimmer = get_output_pin(&gpio, config.gpio_skimmer, "skimmer")?;

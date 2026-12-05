@@ -15,12 +15,12 @@ Additionally, the main control application implements the following supporting f
 * [Version comparison between database and application](Version comparison between database and application)
 * Configuration using a Rust .toml configuration file
 * Logging
-* Command interface to receive instructions from outside of the application via a POSIX message queue
+* Command interface to receive instructions from outside the application via a POSIX message queue
 * Storage of recorded data in SQL database
 * File-based communication to RAM-disk
 * Usage of simulator to run with simulated sensor data for development purposes
 * Schedule checks to limit the hour of day of operating certain actuators
-* [Communication with HW Watchdog](Communication with HW Watchdog)
+* [Communication with HW Watchdog](Communication%20with%20HW%20Watchdog)
 * [Temperature gradient calculation](Temperature gradient calculation)
 
 The application is written in Rust and is [automatically started using systemd](automatic start by using systemd).
@@ -94,29 +94,29 @@ Instantiates all high-level control components:
 ## Threads
 The application spawns the following threads:
 
-| Thread name | Purpose |
-|---|---|
-| signal_handler | Receiving signals from the operating system |
-| schedule_check | Polling the database to capture changes of the actuator channel. Informing other threads about it. |
-| sensor_manager | Data acquisition |
-| relay_manager | Actuation of relays |
-| data_logger | Recording of data |
-| tank_level_switch | Postprocessing of tank level switch position signal |
-| refill | Fresh water refill control |
-| heating | Heating control |
-| ventilation | Ventilation control |
-| balling | Balling mineral dosing control |
-| watchdog | Sending alive signal to Raspberry Pi hardware watchdog |
-| monitors | Diagnostics (not implemented as of January, 2026) |
-| messaging | Receiving communication via message queue |
-| memory | Monitoring memory utilization |
-| ds18b20 | Recording data from DS18B20 temperature sensor |
-| feed | Feed control |
-| i2c_interface | Communication via I2C |
-| atlas_scientific | Recording data from Atlas Scientific temperature sensor |
-| dht | Recording data from DHT sensor |
-| publish_pid | Writing PID to lock file |
-| temperature_gradient | Temperature gradient calculation |
+| Thread name          | Purpose                                                                                            |
+|----------------------|----------------------------------------------------------------------------------------------------|
+| signal_handler       | Receiving signals from the operating system                                                        |
+| schedule_check       | Polling the database to capture changes of the actuator channel. Informing other threads about it. |
+| sensor_manager       | Data acquisition                                                                                   |
+| relay_manager        | Actuation of relays                                                                                |
+| data_logger          | Recording of data                                                                                  |
+| tank_level_switch    | Postprocessing of tank level switch position signal                                                |
+| refill               | Fresh water refill control                                                                         |
+| heating              | Heating control                                                                                    |
+| ventilation          | Ventilation control                                                                                |
+| balling              | Balling mineral dosing control                                                                     |
+| watchdog             | Sending alive signal to Raspberry Pi hardware watchdog                                             |
+| monitors             | Diagnostics (not implemented as of January, 2026)                                                  |
+| messaging            | Receiving communication via message queue                                                          |
+| memory               | Monitoring memory utilization                                                                      |
+| ds18b20              | Recording data from DS18B20 temperature sensor                                                     |
+| feed                 | Feed control                                                                                       |
+| i2c_interface        | Communication via I2C                                                                              |
+| atlas_scientific     | Recording data from Atlas Scientific temperature sensor                                            |
+| dht                  | Recording data from DHT sensor                                                                     |
+| publish_pid          | Writing PID to lock file                                                                           |
+| temperature_gradient | Temperature gradient calculation                                                                   |
 
 # Measurement using Atlas Scientific circuits
 The core Abstraction (`AtlasScientificDriver` Trait) is defined in `src/sensors/atlas_scientific_driver.rs`, this trait serves as the common interface for all sensor types. It enforces three key behaviors:

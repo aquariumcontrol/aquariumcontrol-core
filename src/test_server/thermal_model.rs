@@ -26,7 +26,7 @@ pub struct TankTemperatureModelConfig {
     /// heat capacity of water in J/(kg °K)
     pub heat_capacity: f32,
 
-    /// density of sea water in kg/l
+    /// density of seawater in kg/l
     pub density: f32,
 
     /// initial water temperature in °C at start of simulation
@@ -38,7 +38,7 @@ pub struct TankTemperatureModel {
     /// heat flow model
     pub heat_flow: HeatFlow,
 
-    /// temperature of the sea water in main tank in °C
+    /// temperature of the seawater in main tank in °C
     pub temperature_water: f32,
 
     /// light intensity time profile providing intensity in %

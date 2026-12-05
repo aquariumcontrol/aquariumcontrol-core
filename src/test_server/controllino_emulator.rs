@@ -246,7 +246,7 @@ impl<'a> ControllinoEmulator<'a> {
     pub fn get_status(&self) -> u32 {
         let mut result: u32 = 0;
 
-        for id in 0..self.relays.len() {
+        for (id, _item) in self.relays.iter().enumerate().take(self.relays.len()) {
             result += 2_u32.pow(id as u32) * self.relays[id] as u32;
         }
         result

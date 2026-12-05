@@ -15,6 +15,7 @@ use crate::utilities::iir_filter::{IIRFilter, IIRFilterConfig};
 
 /// This struct holds the configuration data of the pH time profile read from .toml file.
 #[derive(Deserialize)]
+#[allow(non_snake_case)]
 pub struct pHTimeProfileConfig {
     /// represents the time of day when the pH starts to ramp up linearly
     pub time_low: NaiveTime,
@@ -69,8 +70,8 @@ impl pHTimeProfile {
         }
     }
 
-    // The function calculates unfiltered pH at a given time of day using profile parameters
-    /// Performs the `pH_unfiltered` operation.
+    #[allow(non_snake_case)]
+    /// The function calculates unfiltered pH at a given time of day using profile parameters
     ///
     /// # Arguments
     /// * `config` - A parameter representing `config`.
@@ -135,6 +136,7 @@ impl pHTimeProfile {
         }
     }
 
+    #[allow(non_snake_case)]
     /// The function calculates the filtered pH value and returns it as float value.
     ///
     /// # Arguments
@@ -148,6 +150,7 @@ impl pHTimeProfile {
 #[cfg(test)]
 #[cfg(not(tarpaulin_include))]
 #[cfg_attr(coverage_nightly, coverage(off))]
+#[allow(non_snake_case)]
 pub mod tests {
     // unit tests shall not appear in code coverage measurement
     use crate::test_server::pH_time_profile::pHTimeProfile;
@@ -205,6 +208,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph low before high ramp down 1.
     fn test_pH_low_before_high_ramp_down_1() {
@@ -214,6 +218,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph low before high ramp up.
     fn test_pH_low_before_high_ramp_up() {
@@ -223,6 +228,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph low before high ramp down 2.
     fn test_pH_low_before_high_ramp_down_2() {
@@ -232,6 +238,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph high before low ramp up 1.
     fn test_pH_high_before_low_ramp_up_1() {
@@ -241,6 +248,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph high before low ramp down.
     fn test_pH_high_before_low_ramp_down() {
@@ -250,6 +258,7 @@ pub mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     // [utest->swreq~simulator_sensor_signals~1]
     // Verifies that ph high before low ramp up 2.
     fn test_pH_high_before_low_ramp_up_2() {

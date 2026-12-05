@@ -1218,7 +1218,7 @@ pub mod tests {
         let mutex_cond = Arc::new(Mutex::new(AtlasScientificResultData::new(50000.0)));
 
         let mutex_ph_clone = mutex_ph.clone();
-        let handle = std::thread::spawn(move || {
+        let handle = thread::spawn(move || {
             let _lock = mutex_ph_clone.lock().unwrap();
             panic!("Poisoning mutex");
         });

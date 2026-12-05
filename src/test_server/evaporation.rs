@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 use serde_derive::Deserialize;
 
 #[derive(Deserialize)]
-/// configuration for the evaporation crate read from the the .toml configuration file
+/// configuration for the evaporation crate read from the .toml configuration file
 pub struct EvaporationConfig {
     /// base value for evaporation in L/day
     pub constant1: f32,
@@ -27,7 +27,7 @@ pub struct EvaporationConfig {
     /// starting point for additional evaporation from surface ventilation in °C
     pub constant5: f32,
 
-    // additional temperature-difference dependend evaporation in L/d/°C when surface ventilation is switched on
+    // additional temperature-difference dependent evaporation in L/d/°C when surface ventilation is switched on
     pub constant6: f32,
 }
 
@@ -38,7 +38,7 @@ pub struct Evaporation {
 
 impl Evaporation {
     /// Function calculates an always positive temperature difference value between ambient temperature and a configurable value
-    /// Rationale: evaporation goes from tank to the environment, not vice-versa
+    /// Rationale: evaporation goes from tank to the environment, not vice versa
     ///
     /// # Arguments
     /// * `ambient_temperature` - A parameter representing `ambient_temperature`.

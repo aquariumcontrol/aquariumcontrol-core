@@ -985,7 +985,7 @@ pub mod tests {
     // Test case checks that get_target_dosing_interval returns the correct dosing interval for valid pump IDs 1..=4.
     /// [utest->swreq~mineral_read_profiles~1]
     pub fn test_get_target_dosing_interval_valid_pumps() {
-        let config = crate::mineral::balling_config::BallingConfig {
+        let config = BallingConfig {
             active: true,
             execute: true,
             schedule_check_interval: 1,
@@ -1022,7 +1022,7 @@ pub mod tests {
     // Test case checks that get_target_dosing_interval returns CountdownCalculationInvalidPumpId for invalid pump IDs.
     /// [utest->swreq~mineral_read_profiles~1]
     pub fn test_get_target_dosing_interval_invalid_pump_id() {
-        let config = crate::mineral::balling_config::BallingConfig {
+        let config = BallingConfig {
             active: true,
             execute: true,
             schedule_check_interval: 1,
@@ -1041,7 +1041,7 @@ pub mod tests {
         assert!(matches!(
             res,
             Err(
-                crate::mineral::balling_error::BallingError::CountdownCalculationInvalidPumpId(
+                BallingError::CountdownCalculationInvalidPumpId(
                     _,
                     5
                 )
@@ -1053,7 +1053,7 @@ pub mod tests {
     // Verifies check_valid_dosing_intervals returns correct BallingError variants for invalid dosing intervals.
     // [utest->swreq~mineral_read_profiles~1]
     pub fn test_check_valid_dosing_intervals_validation_errors() {
-        let mut config = crate::mineral::balling_config::BallingConfig {
+        let mut config = BallingConfig {
             active: true,
             execute: true,
             schedule_check_interval: 60,
@@ -1103,7 +1103,7 @@ pub mod tests {
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface).unwrap();
         let conn = sql_interface.get_connection().unwrap();
         let mut sql_interface_balling =
-            crate::database::sql_interface_balling::SqlInterfaceBalling::new(conn, 100, 100)
+            SqlInterfaceBalling::new(conn, 100, 100)
                 .unwrap();
         let new_err = Balling::new(config, Duration::from_secs(60), &mut sql_interface_balling);
         assert!(matches!(
@@ -1149,7 +1149,7 @@ pub mod tests {
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface).unwrap();
         let conn = sql_interface.get_connection().unwrap();
         let mut sql_interface_balling =
-            crate::database::sql_interface_balling::SqlInterfaceBalling::new(conn, 100, 100)
+            SqlInterfaceBalling::new(conn, 100, 100)
                 .unwrap();
 
         let mut config = config_data.balling;
@@ -1181,7 +1181,7 @@ pub mod tests {
                 .unwrap();
         let conn = sql_interface.get_connection().unwrap();
         let mut sql_interface_balling =
-            crate::database::sql_interface_balling::SqlInterfaceBalling::new(conn, 100, 100)
+            SqlInterfaceBalling::new(conn, 100, 100)
                 .unwrap();
 
         let mut balling_config = config_data.balling;
@@ -1238,7 +1238,7 @@ pub mod tests {
                 .unwrap();
         let conn = sql_interface.get_connection().unwrap();
         let mut sql_interface_balling =
-            crate::database::sql_interface_balling::SqlInterfaceBalling::new(conn, 100, 100)
+            SqlInterfaceBalling::new(conn, 100, 100)
                 .unwrap();
 
         let mut balling_config = config_data.balling;

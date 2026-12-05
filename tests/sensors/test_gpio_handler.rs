@@ -14,7 +14,7 @@ use aquarium_control::sensors::gpio_handler::{GpioHandler, GpioHandlerError};
 use aquarium_control::utilities::config::{read_config_file, ConfigData};
 
 #[test]
-// Verifies that valid gpio config.
+// Verifies that gpio config is valid.
 // [itest->swreq~sensors_read_data~1]
 pub fn test_valid_gpio_config() {
     let config: ConfigData =

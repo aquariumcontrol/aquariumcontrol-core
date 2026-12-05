@@ -1,5 +1,11 @@
 #![cfg_attr(coverage_nightly, feature(coverage_attribute))]
 
+// `aquamarine` is a proc-macro crate used only under `#[cfg_attr(doc, aquamarine::aquamarine)]`
+// to render Mermaid diagrams in rustdoc; reference it here so `cargo::unused_dependencies`
+// stays enabled for all other crates without flagging `aquamarine` during non-doc builds.
+#[cfg(not(doc))]
+use aquamarine as _;
+
 /// This container module features all functionality related to RGB LED.
 pub mod beacon;
 /// This is the container module for the database communication.

@@ -82,7 +82,7 @@ Needs: impl, itest
 ### [mineral] Observe Operational Time Window
 `swreq~mineral_observe_schedule~1`
 
-The controller shall monitor the schedule check inhibition status and prevent or suspend mineral dosing operations if the current daytime is outside of the configured allowed operational window.
+The controller shall monitor the schedule check inhibition status and prevent or suspend mineral dosing operations if the current daytime is outside the configured allowed operational window.
 
 Covers:
 

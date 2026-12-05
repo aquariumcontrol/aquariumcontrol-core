@@ -860,7 +860,7 @@ pub mod tests {
         channels
             .signal_handler
             .tx_signal_handler_to_feed
-            .send(crate::utilities::channel_content::InternalCommand::Quit)
+            .send(InternalCommand::Quit)
             .unwrap();
 
         let profile = FeedProfile {
@@ -905,7 +905,7 @@ pub mod tests {
         let mut tx_signal = channels.signal_handler.tx_signal_handler_to_feed.clone();
         tokio::spawn(async move {
             tokio::time::sleep(Duration::from_millis(10)).await;
-            let _ = tx_signal.send(crate::utilities::channel_content::InternalCommand::Quit);
+            let _ = tx_signal.send(InternalCommand::Quit);
         });
 
         let profile = FeedProfile {
