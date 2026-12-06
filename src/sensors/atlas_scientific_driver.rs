@@ -133,28 +133,34 @@ pub trait AtlasScientificDriver: Send + Sync + Debug {
     fn get_mutex_access_duration_exceeded(&self, signal: &AquariumSignal) -> bool;
 }
 
-#[cfg(any(test, feature = "test-utils"))]
-/// Selects the mutex-access-duration-exceeded flag corresponding to the given Atlas Scientific signal.
+/// Generates the `#[cfg(any(test, feature = "test-utils"))]` implementation of
+/// `AtlasScientificDriver::get_mutex_access_duration_exceeded` for drivers that store
+/// per-signal mutex-access-duration flags (`mutex_temperature_access_duration_exceeded`,
+/// `mutex_ph_access_duration_exceeded`, and `mutex_conductivity_access_duration_exceeded`).
 ///
-/// # Arguments
-/// * `signal` - The sensor signal to look up.
-/// * `temperature_exceeded` - Flag for the water temperature mutex.
-/// * `ph_exceeded` - Flag for the pH mutex.
-/// * `conductivity_exceeded` - Flag for the conductivity mutex.
-///
-/// # Panics
-/// Panics if `signal` is not `WaterTemperature`, `pH`, or `Conductivity`.
 /// This code is used for testing purposes only.
-pub(crate) fn select_mutex_access_duration_exceeded(
-    signal: &AquariumSignal,
-    temperature_exceeded: bool,
-    ph_exceeded: bool,
-    conductivity_exceeded: bool,
-) -> bool {
-    match signal {
-        AquariumSignal::WaterTemperature => temperature_exceeded,
-        AquariumSignal::pH => ph_exceeded,
-        AquariumSignal::Conductivity => conductivity_exceeded,
-        _ => panic!("Signal type not supported."),
-    }
+macro_rules! impl_atlas_scientific_mutex_duration_exceeded {
+    () => {
+        /// Retrieves the log flood protection flag for mutex access duration exceeded.
+        ///
+        /// # Arguments
+        /// * `signal` - The sensor signal to look up.
+        ///
+        /// # Returns
+        /// `true` if the mutex access duration threshold was exceeded for `signal`; otherwise `false`.
+        ///
+        /// # Panics
+        /// Panics if `signal` is not `WaterTemperature`, `pH`, or `Conductivity`.
+        #[cfg(any(test, feature = "test-utils"))]
+        fn get_mutex_access_duration_exceeded(&self, signal: &AquariumSignal) -> bool {
+            match signal {
+                AquariumSignal::WaterTemperature => self.mutex_temperature_access_duration_exceeded,
+                AquariumSignal::pH => self.mutex_ph_access_duration_exceeded,
+                AquariumSignal::Conductivity => self.mutex_conductivity_access_duration_exceeded,
+                _ => panic!("Signal type not supported."),
+            }
+        }
+    };
 }
+
+pub(crate) use impl_atlas_scientific_mutex_duration_exceeded;

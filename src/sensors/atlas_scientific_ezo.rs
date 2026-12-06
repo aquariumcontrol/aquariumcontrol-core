@@ -446,19 +446,7 @@ impl AtlasScientificDriver for AtlasScientificEzo {
         Ok(())
     }
 
-    /// Retrieves the log flood protection flag for mutex access duration exceeded.
-    ///
-    /// # Arguments
-    /// * `signal` - sensor type.
-    #[cfg(any(test, feature = "test-utils"))]
-    fn get_mutex_access_duration_exceeded(&self, signal: &AquariumSignal) -> bool {
-        crate::sensors::atlas_scientific_driver::select_mutex_access_duration_exceeded(
-            signal,
-            self.mutex_temperature_access_duration_exceeded,
-            self.mutex_ph_access_duration_exceeded,
-            self.mutex_conductivity_access_duration_exceeded,
-        )
-    }
+    crate::sensors::atlas_scientific_driver::impl_atlas_scientific_mutex_duration_exceeded!();
 }
 
 #[cfg(test)]
