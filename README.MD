@@ -29,7 +29,7 @@ The documentation of the software is available [here](http://vps2483992.servdisc
 
 Development for the main control application requires the [setup of the development environment](setup of the development environment).
 
-There is a [release procedure](Release procedure) which is highly recommended to be followed also by anyone developing the SW further.
+There is a [release procedure](Release procedure) automated by `scripts/prepare_release.sh` (Linux) which is highly recommended to be followed also by anyone developing the SW further.
 
 # Architecture
 ## Startup of the application
@@ -49,8 +49,8 @@ The startup uses a two-layer approach:
 * Publishes process ID to file for client communication
 
 ### Phase 3: Database & Hardware
-* Connects to database (MariaDB)
-* Creates component-specific SQL interfaces (`Schedule`, `Balling`, `Refill`, `Heating`, `Feed`, `Data`)
+* Connects to database (MariaDB) via `SqlInterface`
+* Creates component-specific SQL interfaces (`Schedule`, `Balling`, `Refill`, `MidnightCalculator`, `HeatingStats`, `HeatingSetVals`, `VentilationSetVals`, `Feed`, `Data`)
 * Validates database schema and version compatibility
 * Initializes hardware components if configured:
   * RGB LEDs
@@ -82,41 +82,40 @@ Instantiates all high-level control components:
 * temperature gradient calculation
 * IPC messaging system
 
-### Phase 6: Thread Spawning
-* Uses `std::thread::scope` for guaranteed cleanup
-* Spawns threads conditionally based on `ExecutionConfig` flags
+### Phase 6: Task & Thread Spawning
+* Uses a multi-threaded **Tokio runtime** (`spawn_tokio_task!`) for async subsystem tasks, plus dedicated OS threads (`std::thread::Builder::new().spawn`) for `TcpCommunication` (simulator mode) and `Dht`
+* Spawns tasks and threads conditionally based on `ExecutionConfig` flags
 * Critical: A 3-second startup delay allows sensors to acquire first data before control loops activate
 
-### Architecture of thread configuration
+### Architecture of task/thread configuration
 * The `Channels` module (`src/launch/channels.rs`) acts as a central wiring diagram, with the Signal Handler serving as the main event coordinator.
-* The `ExecutionConfig` decouples configuration from execution - threads only receive flags about which modules are active, not the full config - this also avoids ownership issues.
+* The `ExecutionConfig` decouples configuration from execution - tasks/threads only receive flags about which modules are active, not the full config - this also avoids ownership issues.
 
-## Threads
-The application spawns the following threads:
+## Tasks and Threads
+The application spawns the following Tokio async tasks and OS threads (PID publishing runs synchronously during Phase 2 startup):
 
-| Thread name          | Purpose                                                                                            |
-|----------------------|----------------------------------------------------------------------------------------------------|
-| signal_handler       | Receiving signals from the operating system                                                        |
-| schedule_check       | Polling the database to capture changes of the actuator channel. Informing other threads about it. |
-| sensor_manager       | Data acquisition                                                                                   |
-| relay_manager        | Actuation of relays                                                                                |
-| data_logger          | Recording of data                                                                                  |
-| tank_level_switch    | Postprocessing of tank level switch position signal                                                |
-| refill               | Fresh water refill control                                                                         |
-| heating              | Heating control                                                                                    |
-| ventilation          | Ventilation control                                                                                |
-| balling              | Balling mineral dosing control                                                                     |
-| watchdog             | Sending alive signal to Raspberry Pi hardware watchdog                                             |
-| monitors             | Diagnostics (not implemented as of January, 2026)                                                  |
-| messaging            | Receiving communication via message queue                                                          |
-| memory               | Monitoring memory utilization                                                                      |
-| ds18b20              | Recording data from DS18B20 temperature sensor                                                     |
-| feed                 | Feed control                                                                                       |
-| i2c_interface        | Communication via I2C                                                                              |
-| atlas_scientific     | Recording data from Atlas Scientific temperature sensor                                            |
-| dht                  | Recording data from DHT sensor                                                                     |
-| publish_pid          | Writing PID to lock file                                                                           |
-| temperature_gradient | Temperature gradient calculation                                                                   |
+| Name                 | Runtime       | Purpose                                                                                             |
+|----------------------|---------------|-----------------------------------------------------------------------------------------------------|
+| TcpCommunication     | OS thread     | TCP communication with simulator / test server (only when `use_simulator = true`)                   |
+| Dht                  | OS thread     | Recording ambient temperature and humidity from DHT sensor                                          |
+| signal_handler       | Tokio task    | Receiving signals from the operating system and coordinating graceful shutdown                      |
+| schedule_check       | Tokio task    | Polling the database to capture changes of the actuator schedules and informing other tasks         |
+| sensor_manager       | Tokio task    | Data acquisition and sensor aggregation                                                             |
+| relay_manager        | Tokio task    | Actuation of relays (Controllino, GPIO, or simulator)                                               |
+| data_logger          | Tokio task    | Recording measurement data to SQL database and RAM-disk files                                       |
+| tank_level_switch    | Tokio task    | Postprocessing of tank level switch position signal                                                 |
+| refill               | Tokio task    | Fresh water refill control                                                                          |
+| heating              | Tokio task    | Heating control                                                                                     |
+| ventilation          | Tokio task    | Ventilation control                                                                                 |
+| balling              | Tokio task    | Balling mineral dosing control                                                                      |
+| watchdog             | Tokio task    | Sending alive heartbeat signal to Raspberry Pi hardware watchdog                                    |
+| monitors             | Tokio task    | Diagnostics and rolling-window state history (`RefillMonitorView`, `AtlasScientificMonitorView`)    |
+| messaging            | Tokio task    | Receiving external commands via POSIX message queue (Linux)                                         |
+| ds18b20              | Tokio task    | Recording temperature data from DS18B20 1-wire sensors                                              |
+| feed                 | Tokio task    | Feed control                                                                                        |
+| i2c_interface        | Tokio task    | Communication via I2C                                                                               |
+| atlas_scientific     | Tokio task    | Recording water temperature, pH, and conductivity from Atlas Scientific sensors                     |
+| temperature_gradient | Tokio task    | Temperature gradient calculation                                                                    |
 
 # Measurement using Atlas Scientific circuits
 The core Abstraction (`AtlasScientificDriver` Trait) is defined in `src/sensors/atlas_scientific_driver.rs`, this trait serves as the common interface for all sensor types. It enforces three key behaviors:
@@ -154,18 +153,67 @@ The architecture decouples protocol logic from bus I/O:
 This design enables the system to mix and match sensor types (e.g., an OEM type pH sensor circuit with an EZO type temperature sensor circuit) purely through configuration changes.
 
 # Monitors
-The Monitors module (`src/watchmen/monitors.rs`) is a dedicated thread that aggregates and stores historical system state information.
+The Monitors module (`src/watchmen/monitors.rs`) is a dedicated Tokio task that aggregates and stores historical system state information.
 It interacts with the following modules:
 * Refill
+* Atlas Scientific
 * Signal handler
 
-The Monitors thread receives data from the other thread by polling the channels.
+The Monitors task receives data from the other modules by polling channels.
 
-The data is transferred in specific structs ("Views"), e.g. `RefillView`.
+The data is transferred in specific structs ("Views"), namely `RefillMonitorView` and `AtlasScientificMonitorView`.
 
-`Monitors` contains a deduplication logic: Data is only stored when it differs from previous sample.
+`Monitors` contains deduplication logic: data is only stored when it differs from the previous sample.
 
-The number of samples is also limited (rolling window), to avoid overflow.
+The number of samples is also limited (rolling window) to avoid unbounded memory growth.
 
-# Commissioning
-For the commissioning of the aquarium control, there is a separate binary which resides in `src/bin/commissioning.rs`.
+# Binaries
+The crate builds the following binaries:
+* `aquarium_control` (`src/main.rs`) – Main aquarium control daemon.
+* `aquarium_client` (`src/bin/aquarium_client.rs`) – Terminal client for sending commands via POSIX message queue.
+* `aquarium_commissioning` (`src/bin/aquarium_commissioning.rs`) – Interactive TUI for commissioning the aquarium control hardware.
+* `aquarium_test_server` (`src/bin/aquarium_test_server.rs`) – Simulator / test server providing virtual sensor signals and relay emulation over TCP.
+
+# Building, Testing, and Release
+
+## Cargo Features
+* `test-utils`: Required to compile and run the integration test suites (`database`, `food`, `launch`, `mineral`, `sensors`, `thermal`, `watchmen`, `water`).
+* `target_hw` (Linux only): Enables optional Raspberry Pi hardware dependencies (`rppal`, `ws2818-rgb-led-spi-driver`) for GPIO, I2C, and WS2812B SPI LEDs.
+* `controllino_hw`: Enables Controllino hardware-in-the-loop relay tests.
+
+Common commands:
+```bash
+# Fast unit tests (no MariaDB or /dev/mqueue required)
+cargo test --lib
+
+# Full unit + integration test suite
+cargo test --features test-utils
+
+# Release build for Raspberry Pi 4 (64-bit ARM, Linux)
+cargo build --release --target aarch64-unknown-linux-gnu --features target_hw
+```
+
+## Pre-commit Hooks
+The repository ships a versioned Git pre-commit hook in `.githooks/pre-commit`. Enable it per clone (macOS or Linux/Lima) with:
+```bash
+git config core.hooksPath .githooks
+```
+When Rust or Cargo files are staged, the hook checks staged diff whitespace/conflict markers, `cargo fmt --all -- --check`, `cargo clippy` (default, `--features test-utils`, and on Linux `--features target_hw`), and `cargo test --lib`.
+
+## Requirements Traceability
+System and software requirements are maintained under `doc/req/` (`doc/req/sys/system_requirements.md` and `doc/req/sw/*.md`, including `database.md`) and traced against `[impl->...]`, `[utest->...]`, and `[itest->...]` tags in `src/` and `tests/` using OpenFastTrace (`oft`):
+```bash
+oft trace doc src tests -o Html > doc/req/coverage.html
+```
+
+## Release Preparation
+On Linux, `scripts/prepare_release.sh` automates the release procedure (after bumping and committing the version in `Cargo.toml`):
+1. Verifies required test files and permissions (`/var/local/aquarium-ctrl`, `/var/local/*.pid`, `/var/log/aquarium.log`, `/var/log/watchdog.log`, `/dev/mqueue/aquarium_control.*`).
+2. Executes all tests (`cargo test --features test-utils`).
+3. Generates code coverage reports with `cargo-tarpaulin` (`tests/reports/tarpaulin/<version>/`).
+4. Generates code coverage reports with `cargo +nightly llvm-cov` (`tests/reports/llvm-cov/<version>/`, excluding boilerplate/mock files via `--ignore-filename-regex`).
+5. Generates the OpenFastTrace requirements coverage report (`tests/reports/requirements/<version>/`).
+6. Cross-compiles release binaries for Raspberry Pi 4 (`aarch64-unknown-linux-gnu`, `--features target_hw`).
+7. Creates an annotated SemVer Git tag (`v<version>`).
+
+Run `./scripts/prepare_release.sh --help` or `./scripts/prepare_release.sh --dry-run` for options and pre-flight validation.
