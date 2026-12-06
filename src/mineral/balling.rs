@@ -71,15 +71,12 @@ use log::info;
 
 use std::fmt;
 
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::database::sql_interface_balling::{BallingSetVal, SqlInterfaceBalling};
 use crate::mineral::balling_channels::BallingChannels;
+use crate::utilities::logger::log_thread_started;
 use crate::mineral::balling_config::BallingConfig;
 use crate::mineral::balling_error::BallingError;
 use crate::mineral::mineral_injection::MineralInjectionTrait;
@@ -638,9 +635,7 @@ impl Balling {
         mut sql_interface_balling: SqlInterfaceBalling,
         is_multi_thread: bool,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_hundred_millis = Duration::from_millis(100); // used to reduce the frequency of channel polling
         let sleep_duration_pump_switch =

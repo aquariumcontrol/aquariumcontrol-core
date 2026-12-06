@@ -66,13 +66,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 #[cfg(feature = "debug_sensor_manager")]
 use log::debug;
 
-cfg_if::cfg_if! {
-    if #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] { // only required in real-life execution
-        use nix::unistd::gettid;
-        use log::info;
-    }
-}
-
 use crate::sensors::atlas_scientific::AtlasScientificResultData;
 use crate::sensors::dht::DhtResult;
 use crate::sensors::ds18b20::Ds18b20Result;
@@ -86,7 +79,7 @@ use crate::simulator::tcp_communication_error::TcpCommunicationError;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::{AquariumSignal, InternalCommand};
 use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 use log::error;
@@ -482,9 +475,7 @@ impl SensorManager {
         sensor_manager_channels: &mut SensorManagerChannels,
         mutexes: SensorManagerMutexes,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         if (self.config.use_simulator)
             && (sensor_manager_channels

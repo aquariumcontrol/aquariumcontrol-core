@@ -60,14 +60,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 #[cfg(feature = "debug_schedule_check")]
 use log::debug;
 
-#[cfg(all(not(test), not(feature = "test-utils"), target_os = "linux"))]
-// only required in real-life execution
-use log::info;
-
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
 use log::warn;
 
@@ -83,6 +75,7 @@ use crate::utilities::database_ping_trait::DatabasePingTrait;
 #[cfg(all(not(test), not(feature = "test-utils")))]
 #[cfg(not(tarpaulin_include))]
 use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use std::time::{Duration, Instant};
 
@@ -395,9 +388,7 @@ impl ScheduleCheck {
         execution_config: ExecutionConfig,
         mut sql_interface_schedule: SqlInterfaceSchedule,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_hundred_millis = Duration::from_millis(100);
 

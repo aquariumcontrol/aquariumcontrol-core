@@ -64,15 +64,9 @@ use crate::watchmen::petting::PettingTrait;
 use crate::watchmen::watchdog_channels::WatchDogChannels;
 use std::time::Duration;
 
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use log::info;
-
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
+use crate::utilities::logger::log_thread_started;
 use crate::watchmen::watchdog_config::WatchdogConfig;
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
 use thiserror::Error;
 
 /// Contains the error definition for Watchdog
@@ -207,9 +201,7 @@ impl Watchdog {
         watchdog_channels: &mut WatchDogChannels,
         petting: &mut impl PettingTrait,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration = Duration::from_millis(self.config.heartbeat_duration_millis);
         let mut quit_command_received: bool; // the request to end the application has been received

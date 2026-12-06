@@ -88,14 +88,8 @@ use spin_sleep::SpinSleeper;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 
-cfg_if::cfg_if! {
-    if #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] { // only required in real-life execution
-        use nix::unistd::gettid;
-        use log::info;
-    }
-}
 cfg_if::cfg_if! {
     if #[cfg(all(target_os = "linux", feature = "target_hw"))] {
         use rppal::gpio::{Gpio, Level, Trigger};
@@ -763,9 +757,7 @@ impl Dht {
     /// * `mutex_dht` - Mutex to store the result of the measurement
     /// * `dht_channels` - Mutable reference to the struct containing the channel
     pub fn execute(&mut self, mutex_dht: Arc<Mutex<DhtResult>>, dht_channels: &mut DhtChannels) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         #[allow(unused)]
         let max_mutex_access_duration =

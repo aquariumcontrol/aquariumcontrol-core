@@ -61,9 +61,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
 use log::error;
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use log::info;
 
 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
 use log::warn;
@@ -71,18 +68,13 @@ use log::warn;
 #[cfg(feature = "debug_relay_manager")]
 use log::debug;
 
-// reduce terminal output when testing
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::launch::channels::{AquaChannelError, AquaReceiver, AquaSender};
 use crate::launch::execution_config::ExecutionConfig;
 pub use crate::relays::relay_error::RelayError;
 use crate::relays::relay_manager_channels::RelayManagerChannels;
 use crate::relays::relay_manager_config::RelayManagerConfig;
 use crate::utilities::channel_content::InternalCommand;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use std::time::{Duration, Instant};
 
@@ -349,9 +341,7 @@ impl RelayManager {
         relay_manager_channels: &mut RelayManagerChannels,
         actuator: &mut impl RelayActuationTrait,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let mut last_heartbeat_time = Instant::now();
         let sleep_duration_between_retries =

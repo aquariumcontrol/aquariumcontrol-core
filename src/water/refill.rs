@@ -70,10 +70,6 @@ use log::debug;
 use log::info;
 use log::warn;
 
-#[cfg(all(not(test), target_os = "linux", not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::database::sql_interface::SqlInterface;
 use crate::database::sql_interface_error::SqlInterfaceError;
 use crate::database::sql_interface_refill::{DatabaseInterfaceRefillTrait, SqlInterfaceRefill};
@@ -82,7 +78,7 @@ use crate::sensors::tank_level_switch::TankLevelSwitchSignals;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::config::{read_config_file, read_config_file_with_test_database, ConfigData};
 use crate::utilities::database_ping_trait::DatabasePingTrait;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 use crate::watchmen::monitors::send_monitor_view_if_changed;
@@ -710,9 +706,7 @@ impl Refill {
         mut sql_interface_refill: Box<dyn DatabaseInterfaceRefillTrait + Sync + Send>,
         is_multi_thread: bool,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let cycle_time_duration =
             Duration::from_millis(self.config.check_interval * MILLIS_PER_SEC);

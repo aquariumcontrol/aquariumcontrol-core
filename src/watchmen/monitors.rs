@@ -59,13 +59,10 @@ use log::{error, info};
 #[cfg(feature = "debug_channels")]
 use log::debug;
 
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::launch::channels::AquaChannelError;
 use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::watchmen::monitors_channels::MonitorsChannels;
 use crate::watchmen::monitors_config::MonitorsConfig;
@@ -204,9 +201,7 @@ impl Monitors {
         _mutex_device_scheduler_monitors: Arc<tokio::sync::Mutex<i32>>,
         monitors_channels: &mut MonitorsChannels,
     ) {
-        #[cfg(all(target_os = "linux", not(feature = "test-utils"), not(test)))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_hundred_millis = Duration::from_millis(100);
         let mut quit_command_received: bool;

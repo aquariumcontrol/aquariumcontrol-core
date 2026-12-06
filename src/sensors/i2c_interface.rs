@@ -61,8 +61,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 //!   avoiding repeated, potentially costly memory allocations within the main loop.
 
 use log::error;
-#[cfg(all(not(test), not(feature = "test-utils"), target_os = "linux"))]
-use log::info;
 use std::fmt;
 use std::time::Duration;
 
@@ -70,11 +68,8 @@ use crate::launch::channels::AquaChannelError;
 use crate::sensors::i2c_error::I2cError;
 use crate::sensors::i2c_interface_channels::I2cInterfaceChannels;
 use crate::sensors::i2c_interface_config::I2cInterfaceConfig;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
-
-#[cfg(all(not(test), not(feature = "test-utils"), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
 
 cfg_if::cfg_if! {
     if #[cfg(all(target_os = "linux", feature = "target_hw"))] {
@@ -439,9 +434,7 @@ impl I2cInterface {
     /// # Arguments
     /// * `i2c_interface_channels` - A mutable reference to the struct containing the channels.
     pub async fn execute(&mut self, i2c_interface_channels: &mut I2cInterfaceChannels) {
-        #[cfg(all(not(test), not(feature = "test-utils"), target_os = "linux"))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let mut lock_error_receive_atlas_scientific = false;
         let mut lock_error_send_atlas_scientific = false;

@@ -72,10 +72,6 @@ use log::{info, warn};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::database::sql_interface_heating_stats::{HeatingStatsEntry, SqlInterfaceHeatingStats};
 use crate::database::thermal_set_value_updater_trait::ThermalSetValueUpdaterTrait;
 use crate::thermal::heating_actuation::{switch_off_heater, switch_on_heater};
@@ -89,7 +85,7 @@ use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::ActuatorState;
 use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait;
 use crate::utilities::database_ping_trait::DatabasePingTrait;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::sawtooth_profile::SawToothProfile;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
@@ -501,9 +497,7 @@ impl Heating {
         mut sql_interface_heating: SqlInterfaceHeatingStats,
         is_multi_thread: bool,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let _refill_error = false;
         let sleep_duration_hundred_millis = Duration::from_millis(100);

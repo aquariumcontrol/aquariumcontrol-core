@@ -67,14 +67,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 use log::debug;
 use std::sync::{Arc, Mutex};
 
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use log::error;
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use log::info;
 
 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
 use log::warn;
@@ -96,7 +89,7 @@ use crate::simulator::get_resp_sim::GetResponseFromSimulatorTrait;
 use crate::simulator::tcp_communication_error::TcpCommunicationError;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::{AquariumSignal, InternalCommand};
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 
@@ -521,9 +514,7 @@ impl TankLevelSwitch {
         tank_level_switch_channels: &mut TankLevelSwitchChannels,
         mutex_tank_level_switch_signals: Arc<Mutex<TankLevelSwitchSignals>>,
     ) -> Result<(), TankLevelSwitchError> {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let cycle_time_duration = Duration::from_millis(CYCLE_TIME_TANK_LEVEL_SWITCH_MILLIS);
 

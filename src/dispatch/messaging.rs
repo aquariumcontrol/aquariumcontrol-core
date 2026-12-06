@@ -77,11 +77,10 @@ cfg_if::cfg_if! {
 
         use log::{error, warn};
         use posixmq::PosixMq;
-        #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-        use nix::unistd::gettid;
 
         use crate::dispatch::messaging_domain::MessagingDomain;
         use crate::dispatch::ipc_message::Message;
+        use crate::utilities::logger::log_thread_started;
         use std::io::ErrorKind;
     }
 }
@@ -210,9 +209,7 @@ impl Messaging {
     /// - It encounters a fatal error while receiving from the POSIX message queue (other than a timeout).
     /// - It fails to receive the `Terminate` command from the signal handler during shutdown.
     pub async fn execute(&mut self, messaging_channels: &mut MessagingChannels) {
-        #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let async_mq_opt: Option<tokio::io::unix::AsyncFd<PosixMq>>;
 

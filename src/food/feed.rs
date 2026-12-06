@@ -82,10 +82,6 @@ use log::debug;
 // only required in real-life execution
 use log::debug;
 
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::check_quit_increment_counter_ping_database;
 use crate::database::database_interface_feed_trait::DatabaseInterfaceFeedTrait;
 use crate::food::feed_channels::FeedChannels;
@@ -95,7 +91,7 @@ use crate::food::feed_schedule_entry::FeedScheduleEntry;
 use crate::food::food_injection::FoodInjectionTrait;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::database_ping_trait::DatabasePingTrait;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 use std::sync::Arc;
@@ -399,9 +395,7 @@ impl Feed {
         mut sql_interface_feed: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send>,
         is_multi_thread: bool,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_hundred_millis = Duration::from_millis(100);
 

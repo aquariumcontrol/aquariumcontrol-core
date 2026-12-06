@@ -69,13 +69,10 @@ use log::error;
 ))]
 use log::info;
 
-#[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
-// only required in real-life execution
-use nix::unistd::gettid;
-
 use crate::launch::channels::{AquaReceiver, AquaSender};
 use crate::launch::execution_config::ExecutionConfig;
 use crate::utilities::channel_content::InternalCommand;
+use crate::utilities::logger::log_thread_started;
 pub use crate::utilities::signal_handler_channels::SignalHandlerChannels;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::{sync::Arc, time::Duration};
@@ -215,9 +212,7 @@ pub async fn handle_signals(
     execution_config: ExecutionConfig,
     #[allow(unused)] wait_for_test_shutdown_opt: Option<Duration>,
 ) {
-    #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-    #[cfg(not(tarpaulin_include))]
-    info!(target: module_path!(), "Thread started with TID: {}", gettid());
+    log_thread_started(module_path!());
 
     if signal_handler_channels
         .tx_signal_handler_to_tcp_opt

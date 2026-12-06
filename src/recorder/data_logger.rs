@@ -65,23 +65,17 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 #![allow(non_snake_case)]
 use chrono::{Local, NaiveDateTime};
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use log::info;
 use log::{error, warn};
 
 #[cfg(feature = "debug_data_logger")]
 use log::debug;
-
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
 
 use std::fs;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::database::sql_interface::SqlInterface;
+use crate::utilities::logger::log_thread_started;
 use crate::database::sql_interface_data::SqlInterfaceData;
 use crate::recorder::data_injection::DataInjectionTrait;
 use crate::recorder::data_logger_channels::DataLoggerChannels;
@@ -1121,9 +1115,7 @@ impl DataLogger {
         data_logger_channels: &mut DataLoggerChannels,
         data_logger_mutexes: DataLoggerMutexes,
     ) {
-        #[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let cycle_time_duration =
             Duration::from_millis(self.config.logging_interval * MILLIS_PER_SEC);

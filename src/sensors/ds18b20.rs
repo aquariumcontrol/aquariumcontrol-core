@@ -31,9 +31,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 //! 6.  **Performance Monitoring**: It includes logic to detect and log warnings if
 //!     access to the shared mutexes is blocked for longer than a predefined threshold.
 
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -45,12 +42,10 @@ use crate::sensors::ds18b20_channels::Ds18b20Channels;
 use crate::sensors::ds18b20_config::Ds18b20Config;
 use crate::sensors::ds18b20_error::Ds18b20Error;
 use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 #[cfg(feature = "debug_ds18b20")]
 use log::debug;
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use log::info;
 
 mod ds18b20_constants {
     /// minimum viable temperature used for health check of sensor signal
@@ -339,9 +334,7 @@ impl Ds18b20 {
         mutex_water_temperature: Arc<Mutex<Ds18b20Result>>,
         mutex_ambient_temperature: Arc<Mutex<Ds18b20Result>>,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_main_cycle = Duration::from_millis(100);
         let measurement_interval =

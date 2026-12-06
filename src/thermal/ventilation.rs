@@ -87,11 +87,9 @@ use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait
 #[cfg(all(not(test), not(feature = "test-utils")))]
 #[cfg(not(tarpaulin_include))]
 use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 use crate::{perform_schedule_check, update_thermal_set_values};
-#[cfg(all(not(test), not(feature = "test-utils"), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
 
 const CYCLE_TIME_VENTILATION_MILLIS: u64 = 500;
 
@@ -411,9 +409,7 @@ impl Ventilation {
         ventilation_mutexes: VentilationMutexes,
         is_multi_thread: bool,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let cycle_time_duration = Duration::from_millis(CYCLE_TIME_VENTILATION_MILLIS);
         let sleep_duration_hundred_millis = Duration::from_millis(100);
