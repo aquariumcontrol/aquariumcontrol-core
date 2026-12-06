@@ -121,6 +121,33 @@ pub struct SqlInterfaceFeed {
 }
 
 impl SqlInterfaceFeed {
+    /// Queries a single integer (such as a row count or NULL count) for a feed table,
+    /// mapping any database failure to `SqlInterfaceError::DatabaseCheckFeedSetValsFailure`.
+    ///
+    /// # Arguments
+    /// * `conn` - Mutable reference to the pooled MySQL database connection.
+    /// * `query` - SQL query string returning a single integer value.
+    /// * `table_name` - Name of the table being checked, included in error diagnostics.
+    ///
+    /// # Returns
+    /// The `i64` value returned by the query on success.
+    ///
+    /// # Errors
+    /// Returns `SqlInterfaceError::DatabaseCheckFeedSetValsFailure` if executing the query fails.
+    fn query_feed_table_integer(
+        conn: &mut PooledConn,
+        query: &str,
+        table_name: &str,
+    ) -> Result<i64, SqlInterfaceError> {
+        SqlInterface::get_single_integer_from_database(conn, query).map_err(|e| {
+            SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
+                location: module_path!().to_string(),
+                table_name: table_name.to_string(),
+                source: Box::new(e),
+            }
+        })
+    }
+
     /// Creates a new `SqlInterfaceFeed` instance.
     ///
     /// This constructor initializes the feed management SQL interface with an
@@ -153,54 +180,34 @@ impl SqlInterfaceFeed {
         max_rows_feed_log: u64,
     ) -> Result<Self, SqlInterfaceError> {
         // check if feed profiles table is consistent
-        let count_null_values_feed_profiles = SqlInterface::get_single_integer_from_database(
+        let count_null_values_feed_profiles = Self::query_feed_table_integer(
             &mut conn,
             sql_query_strings::SQL_QUERY_CHECK_FEED_PROFILES_NULL,
-        )
-        .map_err(|e| SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
-            location: module_path!().to_string(),
-            table_name: SQL_TABLE_FEED_PROFILES.to_string(),
-            source: Box::new(e),
-        })?;
-        let count_rows_feed_profiles = SqlInterface::get_single_integer_from_database(
+            SQL_TABLE_FEED_PROFILES,
+        )?;
+        let count_rows_feed_profiles = Self::query_feed_table_integer(
             &mut conn,
             sql_query_strings::SQL_QUERY_CHECK_FEED_PROFILES_COUNT,
-        )
-        .map_err(|e| SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
-            location: module_path!().to_string(),
-            table_name: SQL_TABLE_FEED_PROFILES.to_string(),
-            source: Box::new(e),
-        })?;
+            SQL_TABLE_FEED_PROFILES,
+        )?;
 
         // check if the feed schedule table is consistent
-        let count_null_values_feed_schedule = SqlInterface::get_single_integer_from_database(
+        let count_null_values_feed_schedule = Self::query_feed_table_integer(
             &mut conn,
             sql_query_strings::SQL_QUERY_CHECK_FEED_SCHEDULE_NULL,
-        )
-        .map_err(|e| SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
-            location: module_path!().to_string(),
-            table_name: sql_query_strings::SQL_TABLE_FEED_SCHEDULE.to_string(),
-            source: Box::new(e),
-        })?;
-        let count_rows_feed_schedule = SqlInterface::get_single_integer_from_database(
+            sql_query_strings::SQL_TABLE_FEED_SCHEDULE,
+        )?;
+        let count_rows_feed_schedule = Self::query_feed_table_integer(
             &mut conn,
             sql_query_strings::SQL_QUERY_CHECK_FEED_SCHEDULE_COUNT,
-        )
-        .map_err(|e| SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
-            location: module_path!().to_string(),
-            table_name: SQL_TABLE_FEED_PROFILES.to_string(),
-            source: Box::new(e),
-        })?;
+            sql_query_strings::SQL_TABLE_FEED_SCHEDULE,
+        )?;
 
-        let count_rows_feedlog = SqlInterface::get_single_integer_from_database(
+        let count_rows_feedlog = Self::query_feed_table_integer(
             &mut conn,
             sql_query_strings::SQL_QUERY_CHECK_FEED_LOG_COUNT,
-        )
-        .map_err(|e| SqlInterfaceError::DatabaseCheckFeedSetValsFailure {
-            location: module_path!().to_string(),
-            table_name: sql_test_query_strings::SQL_TABLE_FEED_LOG.to_string(),
-            source: Box::new(e),
-        })?;
+            sql_test_query_strings::SQL_TABLE_FEED_LOG,
+        )?;
 
         // check the query results
         if count_null_values_feed_profiles < 0 || count_rows_feed_profiles < 0 {
