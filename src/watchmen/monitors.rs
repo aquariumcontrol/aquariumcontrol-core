@@ -351,6 +351,47 @@ impl Monitors {
     }
 }
 
+/// Sends a monitor view if it differs from the previously sent view, suppressing repeated error logs.
+///
+/// # Arguments
+/// * `last_sent_view` - Tracks the last successfully transmitted monitor view for deduplication.
+/// * `error_lock` - Log flood protection flag; set on send failure and cleared on success.
+/// * `monitor_view` - The newly constructed monitor view to transmit if changed.
+/// * `module` - Module path passed to `log_error_chain` (typically `module_path!()`).
+/// * `send` - Closure that performs the channel send operation.
+pub fn send_monitor_view_if_changed<T, E, F>(
+    last_sent_view: &mut Option<T>,
+    error_lock: &mut bool,
+    monitor_view: T,
+    module: &str,
+    send: F,
+) where
+    T: PartialEq + Clone,
+    E: std::error::Error,
+    F: FnOnce(T) -> Result<(), E>,
+{
+    if last_sent_view.as_ref() == Some(&monitor_view) {
+        return;
+    }
+
+    match send(monitor_view.clone()) {
+        Ok(_) => {
+            *error_lock = false;
+            *last_sent_view = Some(monitor_view);
+        }
+        Err(e) => {
+            if !*error_lock {
+                crate::utilities::logger::log_error_chain(
+                    module,
+                    "sending view to monitor failed",
+                    e,
+                );
+                *error_lock = true;
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 #[cfg(not(tarpaulin_include))]
 #[cfg_attr(coverage_nightly, coverage(off))]

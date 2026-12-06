@@ -195,6 +195,19 @@ pub fn log_error_chain<E: Error>(module: &str, context: &str, error: E) {
     }
 }
 
+/// Logs the thread start event along with the OS thread ID (TID) on Linux in production builds.
+///
+/// # Arguments
+/// * `module` - Module path where the thread was started (typically `module_path!()`).
+#[cfg(not(tarpaulin_include))]
+#[allow(unused)]
+pub fn log_thread_started(module: &str) {
+    #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))]
+    {
+        log::info!(target: module, "Thread started with TID: {}", nix::unistd::gettid());
+    }
+}
+
 #[cfg(test)]
 #[cfg(not(tarpaulin_include))]
 #[cfg_attr(coverage_nightly, coverage(off))]

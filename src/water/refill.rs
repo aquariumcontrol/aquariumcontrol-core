@@ -85,6 +85,7 @@ use crate::utilities::database_ping_trait::DatabasePingTrait;
 use crate::utilities::logger::log_error_chain;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
+use crate::watchmen::monitors::send_monitor_view_if_changed;
 use crate::water::refill_channels::RefillChannels;
 use crate::water::refill_config::RefillConfig;
 pub use crate::water::refill_error_states::RefillErrorStates;
@@ -1046,27 +1047,14 @@ impl Refill {
         refill_channels: &mut RefillChannels,
         refill_monitor_view: RefillMonitorView,
     ) {
-        let mut monitor_view_is_different = true;
-        if let Some(previous_monitor_view) = &self.last_sent_monitor_view {
-            if &refill_monitor_view == previous_monitor_view {
-                monitor_view_is_different = false;
-            }
-        }
-        if monitor_view_is_different {
-            match refill_channels.send_to_monitor(refill_monitor_view.clone()) {
-                Ok(_) => {
-                    self.lock_error_channel_send_monitors = false;
-                    self.last_sent_monitor_view = Some(refill_monitor_view);
-                }
-                Err(_e) => {
-                    // [impl->swreq~water_log_flood_protection~1]
-                    if !self.lock_error_channel_send_monitors {
-                        log_error_chain(module_path!(), "sending view to monitor failed", _e);
-                        self.lock_error_channel_send_monitors = true;
-                    }
-                }
-            }
-        }
+        // [impl->swreq~water_log_flood_protection~1]
+        send_monitor_view_if_changed(
+            &mut self.last_sent_monitor_view,
+            &mut self.lock_error_channel_send_monitors,
+            refill_monitor_view,
+            module_path!(),
+            |view| refill_channels.send_to_monitor(view),
+        );
     }
 }
 

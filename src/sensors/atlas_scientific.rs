@@ -67,9 +67,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 #![allow(non_snake_case)]
 
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use log::info;
 use std::collections::HashMap;
 use std::fmt;
 
@@ -84,12 +81,10 @@ use crate::sensors::atlas_scientific_oem::AtlasScientificOem;
 use crate::simulator::get_resp_sim::GetResponseFromSimulatorTrait;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::AquariumSignal;
-use crate::utilities::logger::log_error_chain;
+use crate::utilities::logger::{log_error_chain, log_thread_started};
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
-#[cfg(all(not(feature = "test-utils"), not(test), target_os = "linux"))]
-// only required in real-life execution
-use nix::unistd::gettid;
+use crate::watchmen::monitors::send_monitor_view_if_changed;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -487,32 +482,36 @@ impl AtlasScientific {
         };
 
         // Deduplicate: only send if different from last sent
-        let mut should_send = true;
-        if let Some(ref last_view) = self.last_sent_monitor_view {
-            if &monitor_view == last_view {
-                should_send = false;
-            }
-        }
+        // [impl->swreq~sensors_log_flood_protection~1]
+        send_monitor_view_if_changed(
+            &mut self.last_sent_monitor_view,
+            &mut self.lock_error_channel_send_monitors,
+            monitor_view,
+            module_path!(),
+            |view| atlas_scientific_channels.send_to_monitor(view),
+        );
+    }
 
-        if should_send {
-            match atlas_scientific_channels.send_to_monitor(monitor_view.clone()) {
-                Ok(_) => {
-                    self.lock_error_channel_send_monitors = false;
-                    self.last_sent_monitor_view = Some(monitor_view);
-                }
-                Err(_e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
-                    if !self.lock_error_channel_send_monitors {
-                        log_error_chain(
-                            // not required during testing
-                            module_path!(),
-                            "sending view to monitor failed",
-                            _e,
-                        );
-                        self.lock_error_channel_send_monitors = true;
-                    }
-                }
-            }
+    /// Logs a driver-not-found error once per signal to prevent log flooding.
+    ///
+    /// # Arguments
+    /// * `signal` - The aquarium signal whose driver lookup failed.
+    /// * `error` - The error returned by `get_driver`.
+    fn log_driver_not_found_once(&mut self, signal: &AquariumSignal, error: AtlasScientificError) {
+        // [impl->swreq~sensors_log_flood_protection~1]
+        if !self
+            .lock_error_driver_not_found
+            .get(signal)
+            .unwrap_or(&false)
+        {
+            log_error_chain(
+                // not required during testing
+                module_path!(),
+                "Internal error when trying to send signal request: ",
+                error,
+            );
+            self.lock_error_driver_not_found
+                .insert(signal.clone(), true);
         }
     }
 
@@ -558,9 +557,7 @@ impl AtlasScientific {
         mutex_atlas_scientific_ph: Arc<Mutex<AtlasScientificResultData>>,
         mutex_atlas_scientific_conductivity: Arc<Mutex<AtlasScientificResultData>>,
     ) {
-        #[cfg(all(target_os = "linux", not(test), not(feature = "test-utils")))] // only required in real-life execution
-        #[cfg(not(tarpaulin_include))]
-        info!(target: module_path!(), "Thread started with TID: {}", gettid());
+        log_thread_started(module_path!());
 
         let sleep_duration_ten_millis = Duration::from_millis(10);
         let sleep_duration_one_millis = Duration::from_millis(1);
@@ -632,22 +629,8 @@ impl AtlasScientific {
                                 }
                             };
                         }
-                        Err(_e) => {
-                            // [impl->swreq~sensors_log_flood_protection~1]
-                            if !self
-                                .lock_error_driver_not_found
-                                .get(&signal)
-                                .unwrap_or(&false)
-                            {
-                                log_error_chain(
-                                    // not required during testing
-                                    module_path!(),
-                                    "Internal error when trying to send signal request: ",
-                                    _e,
-                                );
-                                self.lock_error_driver_not_found
-                                    .insert(signal.clone(), true);
-                            }
+                        Err(e) => {
+                            self.log_driver_not_found_once(&signal, e);
                         }
                     };
 
@@ -719,21 +702,8 @@ impl AtlasScientific {
                                 receive_counter = receive_counter.saturating_add(1);
                             }
                         }
-                        Err(_e) => {
-                            if !self
-                                .lock_error_driver_not_found
-                                .get(&signal)
-                                .unwrap_or(&false)
-                            {
-                                log_error_chain(
-                                    // not required during testing
-                                    module_path!(),
-                                    "Internal error when trying to send signal request: ",
-                                    _e,
-                                );
-                                self.lock_error_driver_not_found
-                                    .insert(signal.clone(), true);
-                            }
+                        Err(e) => {
+                            self.log_driver_not_found_once(&signal, e);
                         }
                     };
                 }
@@ -985,18 +955,9 @@ pub mod tests {
         assert!(!complete);
     }
 
-    #[test]
-    /// Verifies lock_error_channel_send_monitors and lock_error_driver_not_found log flood protection behavior.
-    ///
-    /// [utest->swreq~sensors_log_flood_protection~1]
-    fn test_atlas_scientific_lock_flags_log_flood_protection() {
-        use crate::launch::channels::channel;
-        use crate::sensors::atlas_scientific_channels::AtlasScientificChannels;
-        use crate::sensors::atlas_scientific_config::AtlasScientificConfig;
-        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
-        use std::collections::HashMap;
-
-        let config = AtlasScientificConfig {
+    /// Creates a standard `AtlasScientificConfig` for unit tests.
+    fn create_test_config() -> crate::sensors::atlas_scientific_config::AtlasScientificConfig {
+        crate::sensors::atlas_scientific_config::AtlasScientificConfig {
             active: true,
             execute: true,
             address_atlas_scientific_ph: 0x63,
@@ -1015,9 +976,43 @@ pub mod tests {
             sensor_type_temperature: "oem".to_string(),
             sensor_type_ph: "oem".to_string(),
             sensor_type_conductivity: "oem".to_string(),
-        };
+        }
+    }
 
-        let mut atlas = AtlasScientific::new(config, HashMap::new());
+    /// Creates an `AtlasScientificChannels` bundle and monitor receiver for unit tests.
+    fn create_test_channels() -> (
+        AtlasScientificChannels,
+        crate::launch::channels::AquaReceiver<
+            crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView,
+        >,
+    ) {
+        use crate::launch::channels::channel;
+        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
+
+        let (tx_mon, rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
+        let (tx_i2c, _rx_i2c) = channel(10, false);
+        let (_tx_i2c_res, rx_i2c_res) = channel(10, false);
+        let (_tx_sig, rx_sig) = channel(10, false);
+        let (tx_ack, _rx_ack) = channel(10, false);
+
+        let channels = AtlasScientificChannels {
+            tx_atlas_scientific_to_i2c_interface: tx_i2c,
+            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
+            tx_atlas_scientific_to_signal_handler: tx_ack,
+            rx_atlas_scientific_from_signal_handler: rx_sig,
+            tx_atlas_scientific_to_monitors: tx_mon,
+        };
+        (channels, rx_mon)
+    }
+
+    #[test]
+    /// Verifies lock_error_channel_send_monitors and lock_error_driver_not_found log flood protection behavior.
+    ///
+    /// [utest->swreq~sensors_log_flood_protection~1]
+    fn test_atlas_scientific_lock_flags_log_flood_protection() {
+        use std::collections::HashMap;
+
+        let mut atlas = AtlasScientific::new(create_test_config(), HashMap::new());
 
         // 1. Verify initial lock states
         assert!(!atlas.lock_error_channel_send_monitors);
@@ -1028,21 +1023,8 @@ pub mod tests {
             .unwrap_or(false));
 
         // 2. Test check_and_send_monitor_view log flood protection with disconnected monitor channel
-        let (tx_mon, rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
+        let (mut channels, rx_mon) = create_test_channels();
         drop(rx_mon); // Disconnect monitor receiver channel
-
-        let (tx_i2c, _rx_i2c) = channel(10, false);
-        let (_tx_i2c_res, rx_i2c_res) = channel(10, false);
-        let (_tx_sig, rx_sig) = channel(10, false);
-        let (tx_ack, _rx_ack) = channel(10, false);
-
-        let mut channels = AtlasScientificChannels {
-            tx_atlas_scientific_to_i2c_interface: tx_i2c,
-            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
-            tx_atlas_scientific_to_signal_handler: tx_ack,
-            rx_atlas_scientific_from_signal_handler: rx_sig,
-            tx_atlas_scientific_to_monitors: tx_mon,
-        };
 
         // Populate mutexes with an out-of-range value to trigger monitor view transmission
         let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(10.0))); // Out of range (< 20.0)
@@ -1087,48 +1069,10 @@ pub mod tests {
     // [utest->swreq~sensors_read_data~1]
     // Verifies monitor view transmission, deduplication of unchanged views, and skipping invalid sensor data.
     fn test_check_and_send_monitor_view_deduplication_and_invalid() {
-        use crate::launch::channels::channel;
-        use crate::sensors::atlas_scientific_channels::AtlasScientificChannels;
-        use crate::sensors::atlas_scientific_config::AtlasScientificConfig;
-        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
         use std::collections::HashMap;
 
-        let config = AtlasScientificConfig {
-            active: true,
-            execute: true,
-            address_atlas_scientific_ph: 0x63,
-            address_atlas_scientific_conductivity: 0x64,
-            address_atlas_scientific_temperature: 0x66,
-            sleep_time_millis_ph: 10,
-            sleep_time_millis_conductivity: 10,
-            sleep_time_millis_temperature: 10,
-            max_val_atlas_scientific_ph: 8.5,
-            min_val_atlas_scientific_ph: 6.5,
-            max_val_atlas_scientific_temperature: 30.0,
-            min_val_atlas_scientific_temperature: 20.0,
-            max_val_atlas_scientific_conductivity: 60000.0,
-            min_val_atlas_scientific_conductivity: 40000.0,
-            measurement_interval_millis: 100,
-            sensor_type_temperature: "oem".to_string(),
-            sensor_type_ph: "oem".to_string(),
-            sensor_type_conductivity: "oem".to_string(),
-        };
-
-        let mut atlas = AtlasScientific::new(config, HashMap::new());
-
-        let (tx_mon, mut rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
-        let (tx_i2c, _rx_i2c) = channel(10, false);
-        let (_tx_i2c_res, rx_i2c_res) = channel(10, false);
-        let (_tx_sig, rx_sig) = channel(10, false);
-        let (tx_ack, _rx_ack) = channel(10, false);
-
-        let mut channels = AtlasScientificChannels {
-            tx_atlas_scientific_to_i2c_interface: tx_i2c,
-            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
-            tx_atlas_scientific_to_signal_handler: tx_ack,
-            rx_atlas_scientific_from_signal_handler: rx_sig,
-            tx_atlas_scientific_to_monitors: tx_mon,
-        };
+        let mut atlas = AtlasScientific::new(create_test_config(), HashMap::new());
+        let (mut channels, mut rx_mon) = create_test_channels();
 
         let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(10.0))); // Out of range (< 20.0)
         let mutex_ph = Arc::new(Mutex::new(AtlasScientificResultData::new(7.0)));
@@ -1170,48 +1114,10 @@ pub mod tests {
     // [utest->swreq~sensors_read_data~1]
     // Verifies graceful early return in check_and_send_monitor_view when a mutex lock is poisoned.
     fn test_check_and_send_monitor_view_poisoned_mutex() {
-        use crate::launch::channels::channel;
-        use crate::sensors::atlas_scientific_channels::AtlasScientificChannels;
-        use crate::sensors::atlas_scientific_config::AtlasScientificConfig;
-        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
         use std::collections::HashMap;
 
-        let config = AtlasScientificConfig {
-            active: true,
-            execute: true,
-            address_atlas_scientific_ph: 0x63,
-            address_atlas_scientific_conductivity: 0x64,
-            address_atlas_scientific_temperature: 0x66,
-            sleep_time_millis_ph: 10,
-            sleep_time_millis_conductivity: 10,
-            sleep_time_millis_temperature: 10,
-            max_val_atlas_scientific_ph: 8.5,
-            min_val_atlas_scientific_ph: 6.5,
-            max_val_atlas_scientific_temperature: 30.0,
-            min_val_atlas_scientific_temperature: 20.0,
-            max_val_atlas_scientific_conductivity: 60000.0,
-            min_val_atlas_scientific_conductivity: 40000.0,
-            measurement_interval_millis: 100,
-            sensor_type_temperature: "oem".to_string(),
-            sensor_type_ph: "oem".to_string(),
-            sensor_type_conductivity: "oem".to_string(),
-        };
-
-        let mut atlas = AtlasScientific::new(config, HashMap::new());
-
-        let (tx_mon, _rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
-        let (tx_i2c, _rx_i2c) = channel(10, false);
-        let (_tx_i2c_res, rx_i2c_res) = channel(10, false);
-        let (_tx_sig, rx_sig) = channel(10, false);
-        let (tx_ack, _rx_ack) = channel(10, false);
-
-        let mut channels = AtlasScientificChannels {
-            tx_atlas_scientific_to_i2c_interface: tx_i2c,
-            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
-            tx_atlas_scientific_to_signal_handler: tx_ack,
-            rx_atlas_scientific_from_signal_handler: rx_sig,
-            tx_atlas_scientific_to_monitors: tx_mon,
-        };
+        let mut atlas = AtlasScientific::new(create_test_config(), HashMap::new());
+        let (mut channels, _rx_mon) = create_test_channels();
 
         let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(25.0)));
         let mutex_ph = Arc::new(Mutex::new(AtlasScientificResultData::new(7.0)));
@@ -1265,38 +1171,12 @@ pub mod tests {
     // [utest->swreq~sensors_read_data~1]
     // Verifies driver lookup success/failure and init_devices execution across registered drivers.
     fn test_get_driver_and_init_devices() {
-        use crate::launch::channels::channel;
-        use crate::sensors::atlas_scientific_channels::AtlasScientificChannels;
-        use crate::sensors::atlas_scientific_config::AtlasScientificConfig;
-        use crate::sensors::atlas_scientific_driver::AtlasScientificDriver;
-        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
         use std::collections::HashMap;
-
-        let config = AtlasScientificConfig {
-            active: true,
-            execute: true,
-            address_atlas_scientific_ph: 0x63,
-            address_atlas_scientific_conductivity: 0x64,
-            address_atlas_scientific_temperature: 0x66,
-            sleep_time_millis_ph: 10,
-            sleep_time_millis_conductivity: 10,
-            sleep_time_millis_temperature: 10,
-            max_val_atlas_scientific_ph: 8.5,
-            min_val_atlas_scientific_ph: 6.5,
-            max_val_atlas_scientific_temperature: 30.0,
-            min_val_atlas_scientific_temperature: 20.0,
-            max_val_atlas_scientific_conductivity: 60000.0,
-            min_val_atlas_scientific_conductivity: 40000.0,
-            measurement_interval_millis: 100,
-            sensor_type_temperature: "oem".to_string(),
-            sensor_type_ph: "oem".to_string(),
-            sensor_type_conductivity: "oem".to_string(),
-        };
 
         let mut drivers: HashMap<AquariumSignal, Box<dyn AtlasScientificDriver>> = HashMap::new();
         drivers.insert(AquariumSignal::WaterTemperature, Box::new(DummyDriver));
 
-        let mut atlas = AtlasScientific::new(config, drivers);
+        let mut atlas = AtlasScientific::new(create_test_config(), drivers);
 
         // Get driver success for WaterTemperature
         assert!(atlas.get_driver(&AquariumSignal::WaterTemperature).is_ok());
@@ -1308,19 +1188,7 @@ pub mod tests {
             Err(AtlasScientificError::DriverNotFound { .. })
         ));
 
-        let (tx_mon, _rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
-        let (tx_i2c, _rx_i2c) = channel(10, false);
-        let (_tx_i2c_res, rx_i2c_res) = channel(10, false);
-        let (_tx_sig, rx_sig) = channel(10, false);
-        let (tx_ack, _rx_ack) = channel(10, false);
-
-        let mut channels = AtlasScientificChannels {
-            tx_atlas_scientific_to_i2c_interface: tx_i2c,
-            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
-            tx_atlas_scientific_to_signal_handler: tx_ack,
-            rx_atlas_scientific_from_signal_handler: rx_sig,
-            tx_atlas_scientific_to_monitors: tx_mon,
-        };
+        let (mut channels, _rx_mon) = create_test_channels();
 
         // init_devices invokes device_init on drivers
         assert!(atlas.init_devices(&mut channels).is_ok());
