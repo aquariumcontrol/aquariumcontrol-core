@@ -437,159 +437,98 @@ impl CheckMutexAccessDurationTrait for Ds18b20 {
         "ds18b20"
     }
 }
-impl CheckMutexAccessDurationTrait for AtlasScientificEzo {
-    /// Retrieves the warn lock.
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    fn get_warn_lock(&self, key_opt: &Option<&AquariumSignal>) -> bool {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.lock_warn_max_mutex_access_duration_temperature
+macro_rules! impl_check_mutex_access_duration_for_atlas_scientific {
+    ($ty:ty, $location:expr) => {
+        impl CheckMutexAccessDurationTrait for $ty {
+            /// Retrieves the warn lock.
+            ///
+            /// # Arguments
+            /// * `key_opt` - An optional configuration key.
+            fn get_warn_lock(&self, key_opt: &Option<&AquariumSignal>) -> bool {
+                if let Some(key) = key_opt {
+                    match key {
+                        AquariumSignal::WaterTemperature => {
+                            self.lock_warn_max_mutex_access_duration_temperature
+                        }
+                        AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph,
+                        AquariumSignal::Conductivity => {
+                            self.lock_warn_max_mutex_access_duration_conductivity
+                        }
+                        _ => false, // Default for unhandled signals
+                    }
+                } else {
+                    // defensive programming: this case should not occur
+                    true
                 }
-                AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph,
-                AquariumSignal::Conductivity => {
-                    self.lock_warn_max_mutex_access_duration_conductivity
-                }
-                _ => false, // Default for unhandled signals
             }
-        } else {
-            // defensive programming: this case should not occur
-            true
-        }
-    }
 
-    /// Sets the warn lock.
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    /// * `value` - The value to set.
-    fn set_warn_lock(&mut self, key_opt: &Option<&AquariumSignal>, value: bool) {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.lock_warn_max_mutex_access_duration_temperature = value
+            /// Sets the warn lock.
+            ///
+            /// # Arguments
+            /// * `key_opt` - An optional configuration key.
+            /// * `value` - The value to set.
+            fn set_warn_lock(&mut self, key_opt: &Option<&AquariumSignal>, value: bool) {
+                if let Some(key) = key_opt {
+                    match key {
+                        AquariumSignal::WaterTemperature => {
+                            self.lock_warn_max_mutex_access_duration_temperature = value
+                        }
+                        AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph = value,
+                        AquariumSignal::Conductivity => {
+                            self.lock_warn_max_mutex_access_duration_conductivity = value
+                        }
+                        _ => {} // Do nothing for unhandled signals
+                    }
                 }
-                AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph = value,
-                AquariumSignal::Conductivity => {
-                    self.lock_warn_max_mutex_access_duration_conductivity = value
+            }
+
+            /// Method connects the default trait implementation with the specific implementation
+            /// for recording access duration violation
+            ///
+            /// # Arguments
+            /// * `key_opt` - An optional configuration key.
+            #[cfg(any(test, feature = "test-utils"))]
+            fn record_access_duration_violation(&mut self, key_opt: &Option<&AquariumSignal>) {
+                if let Some(key) = key_opt {
+                    match key {
+                        AquariumSignal::WaterTemperature => {
+                            self.mutex_temperature_access_duration_exceeded = true
+                        }
+                        AquariumSignal::pH => self.mutex_ph_access_duration_exceeded = true,
+                        AquariumSignal::Conductivity => {
+                            self.mutex_conductivity_access_duration_exceeded = true
+                        }
+                        _ => { /* do nothing for unrecognized signal */ }
+                    }
                 }
-                _ => {} // Do nothing for unhandled signals
+            }
+
+            /// Method connects the default trait implementation with the specific implementation
+            /// for getting maximum permissible access duration
+            fn get_max_mutex_access_duration(&self) -> Duration {
+                self.max_mutex_access_duration
+            }
+
+            /// inform the location of the warning for logging purposes
+            #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
+            fn get_location(&self) -> &str {
+                $location
             }
         }
-    }
-
-    #[cfg(any(test, feature = "test-utils"))]
-    /// Method connects the default trait implementation with the specific implementation
-    /// for recording access duration violation
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    fn record_access_duration_violation(&mut self, key_opt: &Option<&AquariumSignal>) {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.mutex_temperature_access_duration_exceeded = true
-                }
-                AquariumSignal::pH => self.mutex_ph_access_duration_exceeded = true,
-                AquariumSignal::Conductivity => {
-                    self.mutex_conductivity_access_duration_exceeded = true
-                }
-                _ => { /* do nothing for unrecognized signal */ }
-            }
-        }
-    }
-
-    /// Method connects the default trait implementation with the specific implementation
-    /// for getting maximum permissible access duration
-    fn get_max_mutex_access_duration(&self) -> Duration {
-        self.max_mutex_access_duration
-    }
-
-    /// inform the location of the warning for logging purposes
-    #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-    fn get_location(&self) -> &str {
-        "atlas_scientific_ezo"
-    }
+    };
 }
 
-impl CheckMutexAccessDurationTrait for AtlasScientificOem {
-    /// Retrieves the warn lock.
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    fn get_warn_lock(&self, key_opt: &Option<&AquariumSignal>) -> bool {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.lock_warn_max_mutex_access_duration_temperature
-                }
-                AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph,
-                AquariumSignal::Conductivity => {
-                    self.lock_warn_max_mutex_access_duration_conductivity
-                }
-                _ => false, // Default for unhandled signals
-            }
-        } else {
-            // defensive programming: this case should not occur
-            true
-        }
-    }
+// usage of macro avoids code duplication warning
+impl_check_mutex_access_duration_for_atlas_scientific!(
+    AtlasScientificEzo,
+    "atlas_scientific_ezo"
+);
 
-    /// Sets the warn lock.
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    /// * `value` - The value to set.
-    fn set_warn_lock(&mut self, key_opt: &Option<&AquariumSignal>, value: bool) {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.lock_warn_max_mutex_access_duration_temperature = value
-                }
-                AquariumSignal::pH => self.lock_warn_max_mutex_access_duration_ph = value,
-                AquariumSignal::Conductivity => {
-                    self.lock_warn_max_mutex_access_duration_conductivity = value
-                }
-                _ => {} // Do nothing for unhandled signals
-            }
-        }
-    }
-
-    /// Method connects the default trait implementation with the specific implementation
-    /// for recording access duration violation
-    ///
-    /// # Arguments
-    /// * `key_opt` - An optional configuration key.
-    #[cfg(any(test, feature = "test-utils"))]
-    fn record_access_duration_violation(&mut self, key_opt: &Option<&AquariumSignal>) {
-        if let Some(key) = key_opt {
-            match key {
-                AquariumSignal::WaterTemperature => {
-                    self.mutex_temperature_access_duration_exceeded = true
-                }
-                AquariumSignal::pH => self.mutex_ph_access_duration_exceeded = true,
-                AquariumSignal::Conductivity => {
-                    self.mutex_conductivity_access_duration_exceeded = true
-                }
-                _ => { /* do nothing for unrecognized signal */ }
-            }
-        }
-    }
-
-    /// Method connects the default trait implementation with the specific implementation
-    /// for getting maximum permissible access duration
-    fn get_max_mutex_access_duration(&self) -> Duration {
-        self.max_mutex_access_duration
-    }
-
-    /// inform the location of the warning for logging purposes
-    #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-    fn get_location(&self) -> &str {
-        "atlas_scientific_oem"
-    }
-}
+// usage of macro avoids code duplication warning
+impl_check_mutex_access_duration_for_atlas_scientific!(
+    AtlasScientificOem,
+    "atlas_scientific_oem"
+);
 
 #[cfg(test)]
 mod tests {
