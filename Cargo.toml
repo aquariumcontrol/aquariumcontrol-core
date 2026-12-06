@@ -35,11 +35,10 @@ tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "time", "sync
 
 [target.'cfg(all(target_os = "linux"))'.dependencies]
 nix = { version = "0.32.0", features = ["user", "process", "signal"] }
-ws2818-rgb-led-spi-driver = "=2.0.0"
-rppal = "0.22.1"
+ws2818-rgb-led-spi-driver = { version = "=2.0.0", optional = true }
+rppal = { version = "0.22.1", optional = true }
 signal-hook = "0.4.1"
 posixmq = "1.0.0"
-ds18b20 = "1.0.0"
 
 [dev-dependencies]
 assert_float_eq = "1.2"
@@ -49,7 +48,7 @@ tempfile = "3.27.0"
 [features]
 default = []
 test-utils = []
-target_hw = []
+target_hw = ["dep:rppal", "dep:ws2818-rgb-led-spi-driver"]
 controllino_hw = []
 debug_schedule_check = []
 debug_signal_handler = []
@@ -75,5 +74,33 @@ commissioning_prep = []
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(tarpaulin_include)', 'cfg(coverage,coverage_nightly)']}
 
 [[test]]
+name = "database"
+required-features = ["test-utils"]
+
+[[test]]
+name = "food"
+required-features = ["test-utils"]
+
+[[test]]
 name = "launch"
+required-features = ["test-utils"]
+
+[[test]]
+name = "mineral"
+required-features = ["test-utils"]
+
+[[test]]
+name = "sensors"
+required-features = ["test-utils"]
+
+[[test]]
+name = "thermal"
+required-features = ["test-utils"]
+
+[[test]]
+name = "watchmen"
+required-features = ["test-utils"]
+
+[[test]]
+name = "water"
 required-features = ["test-utils"]
