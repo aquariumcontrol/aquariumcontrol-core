@@ -214,7 +214,9 @@ impl Messaging {
         let async_mq_opt: Option<tokio::io::unix::AsyncFd<PosixMq>>;
 
         async_mq_opt = match self.mq.take() {
-            Some(mq) => match tokio::io::unix::AsyncFd::new(mq) {
+            // SAFETY: `mq` owns a valid, open Linux POSIX message queue descriptor whose
+            // raw fd stays constant and is not closed or replaced while owned by `AsyncFd`.
+            Some(mq) => match unsafe { tokio::io::unix::AsyncFd::register(mq) } {
                 Ok(async_mq) => Some(async_mq),
                 Err(e) => {
                     error!(
