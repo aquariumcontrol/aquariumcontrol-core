@@ -96,7 +96,7 @@ Upon startup, the control system shall verify that the target temperature window
 Covers:
 
 * sysreq~thermal10~1
-Needs: impl, utest
+Needs: impl, itest, utest
 
 ### [thermal] Connect to Database for Heating Statistics
 `swreq~thermal_connect_heating_stats~1`

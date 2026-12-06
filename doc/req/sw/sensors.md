@@ -23,7 +23,7 @@ The software shall perform preprocessing on the raw digital input from the tank 
 Covers:
 
 * sysreq~sensors1~1
-Needs: impl, itest
+Needs: impl, itest, utest
 
 ### [sensors] Tank Level Switch Signal Invalid behavior
 `swreq~sensors_tank_level_switch_invalid~1`

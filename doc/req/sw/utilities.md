@@ -16,7 +16,7 @@ The application shall parse configuration parameters from a local TOML configura
 Covers:
 
 * sysreq~utilities2~1
-Needs: impl, utest
+Needs: impl, itest, utest
 
 ### [utilities] Check Database Version Compatibility
 `swreq~utilities_check_version_compatibility~1`
@@ -26,7 +26,7 @@ The application shall compare its compiled version information and hash against 
 Covers:
 
 * sysreq~utilities3~1
-Needs: impl, utest
+Needs: impl, itest, utest
 
 ### [utilities] Write PID File
 `swreq~utilities_write_pid_file~1`

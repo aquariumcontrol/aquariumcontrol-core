@@ -6,7 +6,7 @@ The TCP communication component shall connect to an external TCP simulator and r
 Covers:
 
 * sysreq~simulator1~1
-Needs: impl, utest
+Needs: impl, itest, utest
 
 ### [simulator] Set Simulated Relay Actuator States
 `swreq~simulator_relay_actuation~1`
@@ -16,4 +16,4 @@ The TCP communication component shall transmit relay actuation commands (`SetRel
 Covers:
 
 * sysreq~simulator2~1
-Needs: impl, utest
+Needs: impl, itest, utest
