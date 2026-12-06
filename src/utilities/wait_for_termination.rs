@@ -66,61 +66,8 @@ pub trait WaitForTerminationTrait {
         let spin_sleeper = SpinSleeper::default();
         let mut termination_command_received = false;
         while !termination_command_received {
-            termination_command_received = match rx_waiting_thread_from_signal_handler.try_recv() {
-                Ok(c) => match c {
-                    InternalCommand::Terminate => {
-                        *self.get_warn_lock_mut() = false;
-                        true
-                    }
-                    _ => {
-                        // [impl->swreq~water_log_flood_protection~1]
-                        // [impl->swreq~food_log_flood_protection~1]
-                        // [impl->swreq~dispatch_log_flood_protection~1]
-                        // [impl->swreq~mineral_log_flood_protection~1]
-                        // [impl->swreq~recorder_log_flood_protection~1]
-                        // [impl->swreq~relays_log_flood_protection~1]
-                        // [impl->swreq~schedule_log_flood_protection~1]
-                        // [impl->swreq~sensors_log_flood_protection~1]
-                        // [impl->swreq~thermal_log_flood_protection~1]
-                        // [impl->swreq~watchmen_log_flood_protection~1]
-                        if !*self.get_warn_lock_mut() {
-                            warn!(
-                                target: origin,
-                                "ignoring inapplicable command from signal handler ({c})"
-                            );
-                            *self.get_warn_lock_mut() = true;
-                        }
-                        false
-                    }
-                },
-                Err(e) => {
-                    match e {
-                        #[cfg(feature = "debug_channels")]
-                        AquaChannelError::Full => { /* Not applicable. Do nothing */ }
-                        AquaChannelError::Empty => { /* do nothing */ }
-                        AquaChannelError::Disconnected => {
-                            // [impl->swreq~water_log_flood_protection~1]
-                            // [impl->swreq~food_log_flood_protection~1]
-                            // [impl->swreq~dispatch_log_flood_protection~1]
-                            // [impl->swreq~mineral_log_flood_protection~1]
-                            // [impl->swreq~recorder_log_flood_protection~1]
-                            // [impl->swreq~relays_log_flood_protection~1]
-                            // [impl->swreq~schedule_log_flood_protection~1]
-                            // [impl->swreq~sensors_log_flood_protection~1]
-                            // [impl->swreq~thermal_log_flood_protection~1]
-                            // [impl->swreq~watchmen_log_flood_protection~1]
-                            if !*self.get_error_lock_mut() {
-                                error!(
-                                    target: origin,
-                                    "receiving termination signal from signal handler failed ({e:?})"
-                                );
-                                *self.get_error_lock_mut() = true;
-                            }
-                        }
-                    }
-                    false
-                }
-            };
+            termination_command_received =
+                poll_termination_command(self, rx_waiting_thread_from_signal_handler, origin);
             spin_sleeper.sleep(sleep_duration);
         }
     }
@@ -154,64 +101,85 @@ pub trait WaitForTerminationTrait {
     ) {
         let mut termination_command_received = false;
         while !termination_command_received {
-            termination_command_received = match rx_waiting_thread_from_signal_handler.try_recv() {
-                Ok(c) => match c {
-                    InternalCommand::Terminate => {
-                        *self.get_warn_lock_mut() = false;
-                        true
-                    }
-                    _ => {
-                        // [impl->swreq~water_log_flood_protection~1]
-                        // [impl->swreq~food_log_flood_protection~1]
-                        // [impl->swreq~dispatch_log_flood_protection~1]
-                        // [impl->swreq~mineral_log_flood_protection~1]
-                        // [impl->swreq~recorder_log_flood_protection~1]
-                        // [impl->swreq~relays_log_flood_protection~1]
-                        // [impl->swreq~schedule_log_flood_protection~1]
-                        // [impl->swreq~sensors_log_flood_protection~1]
-                        // [impl->swreq~thermal_log_flood_protection~1]
-                        // [impl->swreq~watchmen_log_flood_protection~1]
-                        if !*self.get_warn_lock_mut() {
-                            warn!(
-                                target: origin,
-                                "ignoring inapplicable command from signal handler ({c})"
-                            );
-                            *self.get_warn_lock_mut() = true;
-                        }
-                        false
-                    }
-                },
-                Err(e) => {
-                    match e {
-                        #[cfg(feature = "debug_channels")]
-                        AquaChannelError::Full => { /* Not applicable. Do nothing */ }
-                        AquaChannelError::Empty => { /* do nothing */ }
-                        AquaChannelError::Disconnected => {
-                            // [impl->swreq~water_log_flood_protection~1]
-                            // [impl->swreq~food_log_flood_protection~1]
-                            // [impl->swreq~dispatch_log_flood_protection~1]
-                            // [impl->swreq~mineral_log_flood_protection~1]
-                            // [impl->swreq~recorder_log_flood_protection~1]
-                            // [impl->swreq~relays_log_flood_protection~1]
-                            // [impl->swreq~schedule_log_flood_protection~1]
-                            // [impl->swreq~sensors_log_flood_protection~1]
-                            // [impl->swreq~thermal_log_flood_protection~1]
-                            // [impl->swreq~watchmen_log_flood_protection~1]
-                            if !*self.get_error_lock_mut() {
-                                error!(
-                                    target: origin,
-                                    "receiving termination signal from signal handler failed ({e:?})"
-                                );
-                                *self.get_error_lock_mut() = true;
-                            }
-                        }
-                    }
-                    false
-                }
-            };
+            termination_command_received =
+                poll_termination_command(self, rx_waiting_thread_from_signal_handler, origin);
             if !termination_command_received {
                 tokio::time::sleep(sleep_duration).await;
             }
+        }
+    }
+}
+
+/// Performs a single non-blocking check for `InternalCommand::Terminate` on the signal handler channel.
+///
+/// Logs a flood-protected warning if an inapplicable command is received, or a flood-protected error
+/// if the channel is disconnected.
+///
+/// # Arguments
+/// * `waiter` - The object implementing `WaitForTerminationTrait` whose warn/error lock flags are updated.
+/// * `rx_waiting_thread_from_signal_handler` - The channel receiver to poll for commands.
+/// * `origin` - Module name used as the logging target.
+///
+/// # Returns
+/// `true` if `InternalCommand::Terminate` was received; otherwise `false`.
+fn poll_termination_command<T: WaitForTerminationTrait + ?Sized>(
+    waiter: &mut T,
+    rx_waiting_thread_from_signal_handler: &mut AquaReceiver<InternalCommand>,
+    origin: &str,
+) -> bool {
+    match rx_waiting_thread_from_signal_handler.try_recv() {
+        Ok(c) => match c {
+            InternalCommand::Terminate => {
+                *waiter.get_warn_lock_mut() = false;
+                true
+            }
+            _ => {
+                // [impl->swreq~water_log_flood_protection~1]
+                // [impl->swreq~food_log_flood_protection~1]
+                // [impl->swreq~dispatch_log_flood_protection~1]
+                // [impl->swreq~mineral_log_flood_protection~1]
+                // [impl->swreq~recorder_log_flood_protection~1]
+                // [impl->swreq~relays_log_flood_protection~1]
+                // [impl->swreq~schedule_log_flood_protection~1]
+                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->swreq~thermal_log_flood_protection~1]
+                // [impl->swreq~watchmen_log_flood_protection~1]
+                if !*waiter.get_warn_lock_mut() {
+                    warn!(
+                        target: origin,
+                        "ignoring inapplicable command from signal handler ({c})"
+                    );
+                    *waiter.get_warn_lock_mut() = true;
+                }
+                false
+            }
+        },
+        Err(e) => {
+            match e {
+                #[cfg(feature = "debug_channels")]
+                AquaChannelError::Full => { /* Not applicable. Do nothing */ }
+                AquaChannelError::Empty => { /* do nothing */ }
+                AquaChannelError::Disconnected => {
+                    // [impl->swreq~water_log_flood_protection~1]
+                    // [impl->swreq~food_log_flood_protection~1]
+                    // [impl->swreq~dispatch_log_flood_protection~1]
+                    // [impl->swreq~mineral_log_flood_protection~1]
+                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->swreq~relays_log_flood_protection~1]
+                    // [impl->swreq~schedule_log_flood_protection~1]
+                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->swreq~thermal_log_flood_protection~1]
+                    // [impl->swreq~watchmen_log_flood_protection~1]
+                    if !*waiter.get_error_lock_mut() {
+                        error!(
+                            target: origin,
+                            "receiving termination signal from signal handler failed ({e:?})"
+                        );
+                        *waiter.get_error_lock_mut() = true;
+                    }
+                }
+            }
+            false
         }
     }
 }
