@@ -92,18 +92,10 @@ pub mod tests {
                             }
                         }
                         Err(e) => {
-                            match e {
-                                #[cfg(feature = "debug_channels")]
-                                AquaChannelError::Full => { /* do nothing */ }
-                                AquaChannelError::Empty => { /* empty buffer - no action required */
-                                }
-                                AquaChannelError::Disconnected => {
-                                    panic!(
-                                        "{}: Error in trying to receive command from test environment: {e:?}",
-                                        module_path!()
-                                    );
-                                }
-                            }
+                            crate::mocks::mock_common::mock_common_handle_test_env_recv_error(
+                                e,
+                                module_path!(),
+                            );
                         }
                     }
                 }

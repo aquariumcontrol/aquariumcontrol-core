@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 pub mod tests {
     use crate::database::sql_interface_error::SqlInterfaceError;
     use crate::database::thermal_set_value_updater_trait::ThermalSetValueUpdaterTrait;
-    use crate::launch::channels::{AquaChannelError, AquaReceiver};
+    use crate::launch::channels::AquaReceiver;
     use crate::mocks::mock_common::mock_common_receive_from_signal_handler;
     use crate::mocks::mock_signal::tests::MockSignal;
     use crate::mocks::test_command::tests::TestCommand;
@@ -81,16 +81,10 @@ pub mod tests {
                             }
                         }
                         Err(e) => {
-                            match e {
-                                AquaChannelError::Empty => { /* empty buffer - no action required */
-                                }
-                                AquaChannelError::Disconnected => {
-                                    panic!(
-                                        "{}: Error in trying to receive command from test environment: {e:?}",
-                                        module_path!()
-                                    );
-                                }
-                            }
+                            crate::mocks::mock_common::mock_common_handle_test_env_recv_error(
+                                e,
+                                module_path!(),
+                            );
                         }
                     }
                 }

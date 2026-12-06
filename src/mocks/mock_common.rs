@@ -28,3 +28,26 @@ pub fn mock_common_receive_from_signal_handler(
         },
     }
 }
+
+/// Handles a channel receive error from the test environment, panicking if the channel
+/// is disconnected and ignoring empty or full channel states.
+///
+/// # Arguments
+/// * `error` - The `AquaChannelError` returned by `try_recv()`.
+/// * `sourced_from` - Module path identifying the calling mock (typically `module_path!()`).
+///
+/// # Panics
+/// Panics if `error` is `AquaChannelError::Disconnected`.
+#[allow(unused)]
+pub fn mock_common_handle_test_env_recv_error(error: AquaChannelError, sourced_from: &str) {
+    match error {
+        #[cfg(feature = "debug_channels")]
+        AquaChannelError::Full => { /* do nothing */ }
+        AquaChannelError::Empty => { /* empty buffer - no action required */ }
+        AquaChannelError::Disconnected => {
+            panic!(
+                "{sourced_from}: Error in trying to receive command from test environment: {error:?}"
+            );
+        }
+    }
+}
