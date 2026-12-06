@@ -78,6 +78,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::thermal::temperature_gradient_monitor::TemperatureGradientMonitorTrait;
+use crate::thermal::thermal_control_status::ThermalControlStatus;
 use crate::thermal::ventilation_channels::VentilationChannels;
 use crate::thermal::ventilation_config::VentilationConfig;
 use crate::thermal::ventilation_mutexes::VentilationMutexes;
@@ -605,26 +606,13 @@ impl Ventilation {
             }
 
             let instant_before_locking_mutex = Instant::now();
-            let mut instant_after_locking_mutex = Instant::now(); // initialization is overwritten
-
             // Write signal to mutex
-            {
-                match ventilation_mutexes.mutex_ventilation_status.lock() {
-                    Ok(mut ventilation_status) => {
-                        instant_after_locking_mutex = Instant::now();
-                        ventilation_status.actuator_switched_on = match ventilation_state {
-                            ActuatorState::On => true,
-                            ActuatorState::Off => false,
-                            _ => false,
-                        };
-                        ventilation_status.actuator_disabled = self.actuator_disabled;
-                        ventilation_status.actuator_ineffective = actuator_ineffective;
-                    }
-                    Err(_) => {
-                        // Do nothing
-                    }
-                }
-            }
+            let instant_after_locking_mutex = ThermalControlStatus::update_locked_status(
+                &ventilation_mutexes.mutex_ventilation_status,
+                &ventilation_state,
+                self.actuator_disabled,
+                actuator_ineffective,
+            );
 
             // check if access to mutex took too long
             self.check_mutex_access_duration(

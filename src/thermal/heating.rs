@@ -84,6 +84,7 @@ use crate::thermal::heating_config::HeatingConfig;
 use crate::thermal::heating_mutexes::HeatingMutexes;
 pub(crate) use crate::thermal::heating_stats_data_transfer_trait::HeatingStatsDataTransferTrait;
 use crate::thermal::temperature_gradient_monitor::TemperatureGradientMonitorTrait;
+use crate::thermal::thermal_control_status::ThermalControlStatus;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::ActuatorState;
 use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait;
@@ -799,26 +800,13 @@ impl Heating {
             }
 
             let instant_before_locking_mutex = Instant::now();
-            let mut instant_after_locking_mutex = Instant::now(); // initialization is overwritten
-
             // Write signal to mutex
-            {
-                match heating_mutexes.mutex_heating_status.lock() {
-                    Ok(mut heating_status) => {
-                        instant_after_locking_mutex = Instant::now();
-                        heating_status.actuator_switched_on = match heater_state {
-                            ActuatorState::On => true,
-                            ActuatorState::Off => false,
-                            _ => false,
-                        };
-                        heating_status.actuator_disabled = self.actuator_disabled;
-                        heating_status.actuator_ineffective = actuator_ineffective;
-                    }
-                    Err(_) => {
-                        // Do nothing
-                    }
-                }
-            }
+            let instant_after_locking_mutex = ThermalControlStatus::update_locked_status(
+                &heating_mutexes.mutex_heating_status,
+                &heater_state,
+                self.actuator_disabled,
+                actuator_ineffective,
+            );
 
             // check if access to mutex took too long
             self.check_mutex_access_duration(
