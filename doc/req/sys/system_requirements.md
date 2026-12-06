@@ -357,3 +357,10 @@ Needs: swreq
 
 If configured to do so, the control system shall communicate actuator commands to a test server application instead of the real actuators.
 Needs: swreq
+
+## sys-database: Database
+### [database] Low-Level Database Communication Interface
+`sysreq~database1~1`
+
+The control system shall provide a reliable low-level database communication interface supporting connection pooling, startup schema and timeout validation, connection keep-alive checks, and typed query and timestamp helpers shared across all subsystems.
+Needs: swreq

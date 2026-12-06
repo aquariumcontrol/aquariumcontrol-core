@@ -112,6 +112,8 @@ impl SqlInterface {
     ///   due to an invalid URL, incorrect credentials, or network issues.
     /// - An initial connection cannot be retrieved from the pool (`SqlInterfaceError::ConnectionFromPool`).
     /// - The database's `wait_timeout` setting is too low (`SqlInterfaceError::WaitTimeoutTooLow`).
+    ///
+    /// [impl->swreq~database_low_level_interface~1]
     pub fn new(config: SqlInterfaceConfig) -> Result<SqlInterface, SqlInterfaceError> {
         // Create the connection pool
         let url = "mysql://".to_owned()
