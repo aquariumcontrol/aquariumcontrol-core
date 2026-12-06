@@ -76,13 +76,13 @@ use std::time::{Duration, Instant};
 
 use crate::database::sql_interface_balling::{BallingSetVal, SqlInterfaceBalling};
 use crate::mineral::balling_channels::BallingChannels;
-use crate::utilities::logger::log_thread_started;
 use crate::mineral::balling_config::BallingConfig;
 use crate::mineral::balling_error::BallingError;
 use crate::mineral::mineral_injection::MineralInjectionTrait;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::AquariumDevice;
 use crate::utilities::database_ping_trait::DatabasePingTrait;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 use crate::{check_quit_increment_counter_ping_database, perform_schedule_check};
@@ -1035,12 +1035,7 @@ pub mod tests {
         let res = Balling::get_target_dosing_interval(&config, 5);
         assert!(matches!(
             res,
-            Err(
-                BallingError::CountdownCalculationInvalidPumpId(
-                    _,
-                    5
-                )
-            )
+            Err(BallingError::CountdownCalculationInvalidPumpId(_, 5))
         ));
     }
 
@@ -1097,9 +1092,7 @@ pub mod tests {
         let sql_interface =
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface).unwrap();
         let conn = sql_interface.get_connection().unwrap();
-        let mut sql_interface_balling =
-            SqlInterfaceBalling::new(conn, 100, 100)
-                .unwrap();
+        let mut sql_interface_balling = SqlInterfaceBalling::new(conn, 100, 100).unwrap();
         let new_err = Balling::new(config, Duration::from_secs(60), &mut sql_interface_balling);
         assert!(matches!(
             new_err,
@@ -1143,9 +1136,7 @@ pub mod tests {
         let sql_interface =
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface).unwrap();
         let conn = sql_interface.get_connection().unwrap();
-        let mut sql_interface_balling =
-            SqlInterfaceBalling::new(conn, 100, 100)
-                .unwrap();
+        let mut sql_interface_balling = SqlInterfaceBalling::new(conn, 100, 100).unwrap();
 
         let mut config = config_data.balling;
         config.dosing_interval_pump1 = 0;
@@ -1175,9 +1166,7 @@ pub mod tests {
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface.clone())
                 .unwrap();
         let conn = sql_interface.get_connection().unwrap();
-        let mut sql_interface_balling =
-            SqlInterfaceBalling::new(conn, 100, 100)
-                .unwrap();
+        let mut sql_interface_balling = SqlInterfaceBalling::new(conn, 100, 100).unwrap();
 
         let mut balling_config = config_data.balling;
         balling_config.pump1_active = false;
@@ -1232,9 +1221,7 @@ pub mod tests {
             crate::database::sql_interface::SqlInterface::new(config_data.sql_interface.clone())
                 .unwrap();
         let conn = sql_interface.get_connection().unwrap();
-        let mut sql_interface_balling =
-            SqlInterfaceBalling::new(conn, 100, 100)
-                .unwrap();
+        let mut sql_interface_balling = SqlInterfaceBalling::new(conn, 100, 100).unwrap();
 
         let mut balling_config = config_data.balling;
         balling_config.pump1_active = false;

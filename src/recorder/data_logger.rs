@@ -75,7 +75,6 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::database::sql_interface::SqlInterface;
-use crate::utilities::logger::log_thread_started;
 use crate::database::sql_interface_data::SqlInterfaceData;
 use crate::recorder::data_injection::DataInjectionTrait;
 use crate::recorder::data_logger_channels::DataLoggerChannels;
@@ -88,6 +87,7 @@ use crate::sensors::tank_level_switch::TankLevelSwitchSignals;
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::channel_content::AquariumSignal;
 use crate::utilities::iir_filter::IIRFilter;
+use crate::utilities::logger::log_thread_started;
 use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
 use crate::utilities::wait_for_termination::WaitForTerminationTrait;
 

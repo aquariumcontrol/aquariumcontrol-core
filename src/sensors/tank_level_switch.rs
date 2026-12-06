@@ -400,10 +400,12 @@ impl TankLevelSwitch {
                     rx_tank_level_switch_from_tcp,
                     InternalCommand::RequestSignal(signal.clone()),
                 )
-                .map_err(|e| TankLevelSwitchError::SimulatorCommunicationError {
-                    location: module_path!().to_string(),
-                    signal,
-                    source: e,
+                .map_err(|e| {
+                    TankLevelSwitchError::SimulatorCommunicationError {
+                        location: module_path!().to_string(),
+                        signal,
+                        source: e,
+                    }
                 })?;
                 *target = value > 0.0;
             }

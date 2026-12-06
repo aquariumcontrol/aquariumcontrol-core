@@ -786,7 +786,7 @@ fn ui(f: &mut Frame, app: &mut App) {
         let block = Block::default()
             .title("Aquarium Control Commissioning")
             .borders(Borders::ALL);
-        let area = centered_rect( 40, f.area());
+        let area = centered_rect(40, f.area());
         f.render_widget(Clear, area); // this clears out the background
         f.render_widget(block, area);
 
@@ -825,7 +825,8 @@ fn default_layout(percent_y: u16) -> Layout {
                 Constraint::Percentage((100 - percent_y) / 2),
                 Constraint::Percentage(percent_y),
                 Constraint::Percentage((100 - percent_y) / 2),
-            ].as_ref(),
+            ]
+            .as_ref(),
         )
 }
 

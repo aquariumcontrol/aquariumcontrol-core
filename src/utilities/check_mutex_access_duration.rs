@@ -519,16 +519,10 @@ macro_rules! impl_check_mutex_access_duration_for_atlas_scientific {
 }
 
 // usage of macro avoids code duplication warning
-impl_check_mutex_access_duration_for_atlas_scientific!(
-    AtlasScientificEzo,
-    "atlas_scientific_ezo"
-);
+impl_check_mutex_access_duration_for_atlas_scientific!(AtlasScientificEzo, "atlas_scientific_ezo");
 
 // usage of macro avoids code duplication warning
-impl_check_mutex_access_duration_for_atlas_scientific!(
-    AtlasScientificOem,
-    "atlas_scientific_oem"
-);
+impl_check_mutex_access_duration_for_atlas_scientific!(AtlasScientificOem, "atlas_scientific_oem");
 
 #[cfg(test)]
 mod tests {
