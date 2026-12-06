@@ -423,61 +423,33 @@ impl SensorManager {
             .as_mut()
             .unwrap();
 
-        self.ambient_temperature = Self::get_response_from_simulator_blocking(
-            module_path!().to_string(),
-            tx_sensor_manager_to_simulator,
-            rx_sensor_manager_from_simulator,
-            InternalCommand::RequestSignal(AquariumSignal::AmbientTemperature),
-        )
-        .map_err(|e| SensorManagerError::SimulatorCommunicationError {
-            location: module_path!().to_string(),
-            signal: AquariumSignal::AmbientTemperature,
-            source: e,
-        })?;
-        self.ambient_humidity = Self::get_response_from_simulator_blocking(
-            module_path!().to_string(),
-            tx_sensor_manager_to_simulator,
-            rx_sensor_manager_from_simulator,
-            InternalCommand::RequestSignal(AquariumSignal::AmbientHumidity),
-        )
-        .map_err(|e| SensorManagerError::SimulatorCommunicationError {
-            location: module_path!().to_string(),
-            signal: AquariumSignal::AmbientHumidity,
-            source: e,
-        })?;
-        self.water_temperature = Self::get_response_from_simulator_blocking(
-            module_path!().to_string(),
-            tx_sensor_manager_to_simulator,
-            rx_sensor_manager_from_simulator,
-            InternalCommand::RequestSignal(AquariumSignal::WaterTemperature),
-        )
-        .map_err(|e| SensorManagerError::SimulatorCommunicationError {
-            location: module_path!().to_string(),
-            signal: AquariumSignal::WaterTemperature,
-            source: e,
-        })?;
-        self.conductivity = Self::get_response_from_simulator_blocking(
-            module_path!().to_string(),
-            tx_sensor_manager_to_simulator,
-            rx_sensor_manager_from_simulator,
-            InternalCommand::RequestSignal(AquariumSignal::Conductivity),
-        )
-        .map_err(|e| SensorManagerError::SimulatorCommunicationError {
-            location: module_path!().to_string(),
-            signal: AquariumSignal::Conductivity,
-            source: e,
-        })?;
-        self.pH = Self::get_response_from_simulator_blocking(
-            module_path!().to_string(),
-            tx_sensor_manager_to_simulator,
-            rx_sensor_manager_from_simulator,
-            InternalCommand::RequestSignal(AquariumSignal::pH),
-        )
-        .map_err(|e| SensorManagerError::SimulatorCommunicationError {
-            location: module_path!().to_string(),
-            signal: AquariumSignal::pH,
-            source: e,
-        })?;
+        let requests: [(AquariumSignal, &mut f32); 5] = [
+            (
+                AquariumSignal::AmbientTemperature,
+                &mut self.ambient_temperature,
+            ),
+            (AquariumSignal::AmbientHumidity, &mut self.ambient_humidity),
+            (
+                AquariumSignal::WaterTemperature,
+                &mut self.water_temperature,
+            ),
+            (AquariumSignal::Conductivity, &mut self.conductivity),
+            (AquariumSignal::pH, &mut self.pH),
+        ];
+
+        for (signal, target) in requests {
+            *target = Self::get_response_from_simulator_blocking(
+                module_path!().to_string(),
+                tx_sensor_manager_to_simulator,
+                rx_sensor_manager_from_simulator,
+                InternalCommand::RequestSignal(signal.clone()),
+            )
+            .map_err(|e| SensorManagerError::SimulatorCommunicationError {
+                location: module_path!().to_string(),
+                signal,
+                source: e,
+            })?;
+        }
 
         Ok(())
     }
@@ -753,11 +725,9 @@ pub mod tests {
     use super::*;
     use crate::sensors::sensor_manager_config::SensorManagerConfig;
 
-    #[test]
-    // Verifies that SensorManager initializes all mutex lock flags to false and handles log flood protection.
-    // [utest->swreq~sensors_log_flood_protection~1]
-    fn test_sensor_manager_lock_flags_log_flood_protection() {
-        let config = SensorManagerConfig {
+    /// Creates a standard `SensorManagerConfig` for unit tests.
+    fn create_test_config() -> SensorManagerConfig {
+        SensorManagerConfig {
             use_simulator: false,
             execute: true,
             replacement_value_ambient_temperature: 20.0,
@@ -768,7 +738,18 @@ pub mod tests {
             source_water_temperature:
                 sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_DS18B20.to_string(),
             source_ambient_temperature:
+                sensor_manager_source_constants::SOURCE_AMBIENT_TEMPERATURE_DHT.to_string(),
+        }
+    }
+
+    #[test]
+    // Verifies that SensorManager initializes all mutex lock flags to false and handles log flood protection.
+    // [utest->swreq~sensors_log_flood_protection~1]
+    fn test_sensor_manager_lock_flags_log_flood_protection() {
+        let config = SensorManagerConfig {
+            source_ambient_temperature:
                 sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_DS18B20.to_string(),
+            ..create_test_config()
         };
 
         let mut sensor_manager = SensorManager::new(config).unwrap();
@@ -884,17 +865,12 @@ pub mod tests {
     /// [utest->swreq~sensors_read_data~1]
     fn test_sensor_manager_signals_new() {
         let config = SensorManagerConfig {
-            use_simulator: false,
-            execute: true,
             replacement_value_ambient_temperature: 22.5,
             replacement_value_ambient_humidity: 55.0,
             replacement_value_water_temperature: 25.5,
             replacement_value_ph: 8.1,
             replacement_value_conductivity: 51000.0,
-            source_water_temperature:
-                sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_DS18B20.to_string(),
-            source_ambient_temperature:
-                sensor_manager_source_constants::SOURCE_AMBIENT_TEMPERATURE_DHT.to_string(),
+            ..create_test_config()
         };
 
         let signals = SensorManagerSignals::new(&config);
@@ -909,19 +885,7 @@ pub mod tests {
     // Verifies SensorManager::new returns correct error variants for invalid ambient or water temperature sensor sources.
     /// [utest->swreq~sensors_read_data~1]
     fn test_sensor_manager_new_invalid_config_errors() {
-        let mut config = SensorManagerConfig {
-            use_simulator: false,
-            execute: true,
-            replacement_value_ambient_temperature: 20.0,
-            replacement_value_ambient_humidity: 50.0,
-            replacement_value_water_temperature: 25.0,
-            replacement_value_ph: 8.0,
-            replacement_value_conductivity: 50000.0,
-            source_water_temperature:
-                sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_DS18B20.to_string(),
-            source_ambient_temperature:
-                sensor_manager_source_constants::SOURCE_AMBIENT_TEMPERATURE_DHT.to_string(),
-        };
+        let mut config = create_test_config();
 
         // 1. Invalid ambient temperature source
         config.source_ambient_temperature = "invalid_amb".to_string();
@@ -947,18 +911,10 @@ pub mod tests {
     /// [utest->swreq~sensors_read_data~1]
     fn test_read_sensor_values_alternate_sources() {
         let config = SensorManagerConfig {
-            use_simulator: false,
-            execute: true,
-            replacement_value_ambient_temperature: 20.0,
-            replacement_value_ambient_humidity: 50.0,
-            replacement_value_water_temperature: 25.0,
-            replacement_value_ph: 8.0,
-            replacement_value_conductivity: 50000.0,
             source_water_temperature:
                 sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_ATLAS_SCIENTIFIC
                     .to_string(),
-            source_ambient_temperature:
-                sensor_manager_source_constants::SOURCE_AMBIENT_TEMPERATURE_DHT.to_string(),
+            ..create_test_config()
         };
 
         let mut sensor_manager = SensorManager::new(config).unwrap();
@@ -990,16 +946,7 @@ pub mod tests {
 
         let config = SensorManagerConfig {
             use_simulator: true,
-            execute: true,
-            replacement_value_ambient_temperature: 20.0,
-            replacement_value_ambient_humidity: 50.0,
-            replacement_value_water_temperature: 25.0,
-            replacement_value_ph: 8.0,
-            replacement_value_conductivity: 50000.0,
-            source_water_temperature:
-                sensor_manager_source_constants::SOURCE_WATER_TEMPERATURE_DS18B20.to_string(),
-            source_ambient_temperature:
-                sensor_manager_source_constants::SOURCE_AMBIENT_TEMPERATURE_DHT.to_string(),
+            ..create_test_config()
         };
 
         let mut sensor_manager = SensorManager::new(config).unwrap();
