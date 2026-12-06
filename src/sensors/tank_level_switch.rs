@@ -388,35 +388,32 @@ impl TankLevelSwitch {
                     TankLevelSwitchError::SimulatorChannelNotProvided(module_path!().to_string())
                 })?;
 
-            // Fetch the position signal.
-            let position_signal = AquariumSignal::TankLevelSwitchPosition;
-            let position_val = Self::get_response_from_simulator_blocking(
-                module_path!().to_string(),
-                tx_tank_level_switch_to_tcp,
-                rx_tank_level_switch_from_tcp,
-                InternalCommand::RequestSignal(position_signal.clone()),
-            )
-            .map_err(|e| TankLevelSwitchError::SimulatorCommunicationError {
-                location: module_path!().to_string(),
-                signal: position_signal,
-                source: e,
-            })?;
-            self.tank_level_switch_position = position_val > 0.0;
+            // Fetch the position and invalid signals from the simulator.
+            let requests: [(AquariumSignal, &mut bool); 2] = [
+                (
+                    AquariumSignal::TankLevelSwitchPosition,
+                    &mut self.tank_level_switch_position,
+                ),
+                (
+                    AquariumSignal::TankLevelSwitchInvalid,
+                    &mut self.tank_level_switch_invalid,
+                ),
+            ];
 
-            // Fetch the invalid signal.
-            let invalid_signal = AquariumSignal::TankLevelSwitchInvalid;
-            let invalid_val = Self::get_response_from_simulator_blocking(
-                module_path!().to_string(),
-                tx_tank_level_switch_to_tcp,
-                rx_tank_level_switch_from_tcp,
-                InternalCommand::RequestSignal(invalid_signal.clone()),
-            )
-            .map_err(|e| TankLevelSwitchError::SimulatorCommunicationError {
-                location: module_path!().to_string(),
-                signal: invalid_signal,
-                source: e,
-            })?;
-            self.tank_level_switch_invalid = invalid_val > 0.0;
+            for (signal, target) in requests {
+                let value = Self::get_response_from_simulator_blocking(
+                    module_path!().to_string(),
+                    tx_tank_level_switch_to_tcp,
+                    rx_tank_level_switch_from_tcp,
+                    InternalCommand::RequestSignal(signal.clone()),
+                )
+                .map_err(|e| TankLevelSwitchError::SimulatorCommunicationError {
+                    location: module_path!().to_string(),
+                    signal,
+                    source: e,
+                })?;
+                *target = value > 0.0;
+            }
         } else {
             #[cfg(all(target_os = "linux", feature = "target_hw"))]
             {
