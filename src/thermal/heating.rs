@@ -419,19 +419,34 @@ impl Heating {
                     );
                 }
                 // Reset heating stats
-                let new_stats = if is_multi_thread {
-                    tokio::task::block_in_place(|| {
-                        HeatingStatsEntry::new(&mut sql_interface_heating.conn)
-                    })
-                } else {
-                    HeatingStatsEntry::new(&mut sql_interface_heating.conn)
-                };
+                let new_stats =
+                    Self::create_heating_stats_entry(sql_interface_heating, is_multi_thread);
                 *heating_stats_opt = Some(new_stats);
                 *midnight_instant = Instant::now()
                     + Duration::from_secs(
                         self.get_duration_until_midnight(sql_interface_heating, is_multi_thread),
                     );
             }
+        }
+    }
+
+    /// Creates a new `HeatingStatsEntry` using the database connection, running inside
+    /// `tokio::task::block_in_place` when executing on a multithreaded Tokio runtime.
+    ///
+    /// # Arguments
+    /// * `sql_interface_heating` - Mutable reference to the heating stats SQL interface providing the database connection.
+    /// * `is_multi_thread` - Whether the current Tokio runtime is running in multithreaded mode.
+    ///
+    /// # Returns
+    /// A newly initialized `HeatingStatsEntry`.
+    fn create_heating_stats_entry(
+        sql_interface_heating: &mut SqlInterfaceHeatingStats,
+        is_multi_thread: bool,
+    ) -> HeatingStatsEntry {
+        if is_multi_thread {
+            tokio::task::block_in_place(|| HeatingStatsEntry::new(&mut sql_interface_heating.conn))
+        } else {
+            HeatingStatsEntry::new(&mut sql_interface_heating.conn)
         }
     }
 
@@ -521,16 +536,10 @@ impl Heating {
 
         let mut heating_stats_opt = match get_heating_stats_res {
             Ok(c) => Some(c),
-            Err(_) => {
-                let entry = if is_multi_thread {
-                    tokio::task::block_in_place(|| {
-                        HeatingStatsEntry::new(&mut sql_interface_heating.conn)
-                    })
-                } else {
-                    HeatingStatsEntry::new(&mut sql_interface_heating.conn)
-                };
-                Some(entry)
-            }
+            Err(_) => Some(Self::create_heating_stats_entry(
+                &mut sql_interface_heating,
+                is_multi_thread,
+            )),
         };
 
         let mut start_time = Instant::now();
@@ -733,64 +742,36 @@ impl Heating {
                                 }
                             }
                         }
-                    } else if heating_inhibited {
-                        // the external request to stop heating control has been received
-                        match self.config.switch_on_when_external_stop {
-                            true => {
-                                // switch on the heater if not already on
-                                if heater_state != ActuatorState::On {
-                                    switch_on_heater(
-                                        &mutex_device_scheduler_heating,
-                                        &mut actuation_mutex_was_blocked_during_actuation,
-                                        heating_channels,
-                                        is_multi_thread,
-                                    )
-                                    .await;
-                                    heater_state = ActuatorState::On;
-                                }
-                            }
-                            false => {
-                                // switch off the heater if not already off
-                                if heater_state != ActuatorState::Off {
-                                    switch_off_heater(
-                                        &mutex_device_scheduler_heating,
-                                        &mut actuation_mutex_was_blocked_during_actuation,
-                                        heating_channels,
-                                        is_multi_thread,
-                                    )
-                                    .await;
-                                    heater_state = ActuatorState::Off;
-                                }
-                            }
-                        }
                     } else {
-                        // schedule check said that we are not allowed to actuate
-                        match self.config.switch_on_when_out_of_schedule {
-                            true => {
-                                // switch on the heater if not already on
-                                if heater_state != ActuatorState::On {
-                                    switch_on_heater(
-                                        &mutex_device_scheduler_heating,
-                                        &mut actuation_mutex_was_blocked_during_actuation,
-                                        heating_channels,
-                                        is_multi_thread,
-                                    )
-                                    .await;
-                                    heater_state = ActuatorState::On;
-                                }
+                        // Heating is either externally stopped or outside its allowed schedule
+                        let should_switch_on = if heating_inhibited {
+                            self.config.switch_on_when_external_stop
+                        } else {
+                            self.config.switch_on_when_out_of_schedule
+                        };
+                        if should_switch_on {
+                            // switch on the heater if not already on
+                            if heater_state != ActuatorState::On {
+                                switch_on_heater(
+                                    &mutex_device_scheduler_heating,
+                                    &mut actuation_mutex_was_blocked_during_actuation,
+                                    heating_channels,
+                                    is_multi_thread,
+                                )
+                                .await;
+                                heater_state = ActuatorState::On;
                             }
-                            false => {
-                                // switch off the heater if not already off
-                                if heater_state != ActuatorState::Off {
-                                    switch_off_heater(
-                                        &mutex_device_scheduler_heating,
-                                        &mut actuation_mutex_was_blocked_during_actuation,
-                                        heating_channels,
-                                        is_multi_thread,
-                                    )
-                                    .await;
-                                    heater_state = ActuatorState::Off;
-                                }
+                        } else {
+                            // switch off the heater if not already off
+                            if heater_state != ActuatorState::Off {
+                                switch_off_heater(
+                                    &mutex_device_scheduler_heating,
+                                    &mut actuation_mutex_was_blocked_during_actuation,
+                                    heating_channels,
+                                    is_multi_thread,
+                                )
+                                .await;
+                                heater_state = ActuatorState::Off;
                             }
                         }
                     }
