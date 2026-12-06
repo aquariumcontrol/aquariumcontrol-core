@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# Pre-commit hook for aquariumcontrol-core.
+#
+# Install / enable in any clone (macOS or Linux/Lima) with:
+#   git config core.hooksPath .githooks
+#
+# Bypass for an emergency WIP commit with:
+#   git commit --no-verify
+#
+set -euo pipefail
+
+# Ensure cargo/rustup are on PATH even when invoked from GUI Git clients (e.g. RustRover)
+if [[ -d "$HOME/.cargo/bin" ]]; then
+    export PATH="$HOME/.cargo/bin:$PATH"
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# 1. Always check staged changes for conflict markers / malformed whitespace
+echo "==> [pre-commit] Checking staged diff for conflict markers..."
+git diff --cached --check
+
+# Skip Rust/Cargo checks if no Rust or Cargo files are staged
+STAGED_RUST_FILES="$(git diff --cached --name-only --diff-filter=ACMR -- '*.rs' 'Cargo.toml' 'Cargo.lock' || true)"
+if [[ -z "$STAGED_RUST_FILES" ]]; then
+    echo "==> [pre-commit] No Rust/Cargo files staged; skipping Cargo checks."
+    exit 0
+fi
+
+command -v cargo >/dev/null 2>&1 || {
+    echo "❌ Error: 'cargo' not found on PATH." >&2
+    exit 1
+}
+
+# 2. Formatting check (non-mutating so partially staged files are never altered unexpectedly)
+echo "==> [pre-commit] Running cargo fmt --all -- --check..."
+if ! cargo fmt --all -- --check; then
+    echo "" >&2
+    echo "❌ Formatting check failed. Run 'cargo fmt --all' and re-stage your changes." >&2
+    exit 1
+fi
+
+# 3. Compile & lint check (clippy performs a full `cargo check` plus lints; falls back to `cargo check` if unavailable)
+if cargo clippy --version >/dev/null 2>&1; then
+    echo "==> [pre-commit] Running cargo clippy (--lib --bins)..."
+    cargo clippy --lib --bins -- -D warnings
+
+    echo "==> [pre-commit] Running cargo clippy (--lib --bins --features test-utils)..."
+    cargo clippy --lib --bins --features test-utils -- -D warnings
+
+    if [[ "$(uname -s)" == "Linux" ]]; then
+        echo "==> [pre-commit] Running cargo clippy (--lib --bins --features target_hw)..."
+        cargo clippy --lib --bins --features target_hw -- -D warnings
+    fi
+else
+    echo "==> [pre-commit] clippy not found; running cargo check..."
+    cargo check --lib --bins
+    cargo check --lib --bins --features test-utils
+    if [[ "$(uname -s)" == "Linux" ]]; then
+        cargo check --lib --bins --features target_hw
+    fi
+fi
+
+# 4. Fast pure unit tests (no MariaDB or /dev/mqueue required)
+echo "==> [pre-commit] Running cargo test --lib..."
+cargo test --lib --quiet
+
+echo "✅ [pre-commit] All checks passed."
