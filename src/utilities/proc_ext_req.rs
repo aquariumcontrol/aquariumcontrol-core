@@ -185,6 +185,50 @@ pub trait ProcessExternalRequestTrait {
     }
 }
 
+/// Checks whether a command received from the signal handler is `InternalCommand::Quit`,
+/// logging a warning for any other command.
+///
+/// # Arguments
+/// * `command` - The `InternalCommand` received from the signal handler channel.
+///
+/// # Returns
+/// `true` if `command` is `InternalCommand::Quit`; otherwise `false`.
+fn handle_quit_command(command: InternalCommand) -> bool {
+    match command {
+        InternalCommand::Quit => true,
+        _ => {
+            #[cfg(any(not(test), feature = "debug_signal_handler"))] // only required in real-life execution
+            #[cfg(not(tarpaulin_include))]
+            warn!(
+                target: module_path!(),
+                "ignoring inapplicable command from signal handler."
+            );
+            false
+        }
+    }
+}
+
+/// Handles an error returned by `try_recv()` on a signal handler channel, logging an error
+/// if the channel was disconnected in production builds.
+///
+/// # Arguments
+/// * `error` - The `AquaChannelError` returned when attempting to receive from the signal handler channel.
+fn handle_signal_handler_recv_error(error: AquaChannelError) {
+    match error {
+        #[cfg(feature = "debug_channels")]
+        AquaChannelError::Full => { /* Not applicable. Do nothing */ }
+        AquaChannelError::Empty => { /* empty buffer - no action required */ }
+        AquaChannelError::Disconnected => {
+            #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
+            #[cfg(not(tarpaulin_include))]
+            error!(
+                target: module_path!(),
+                "receiving command from signal handler failed ({error:?})"
+            );
+        }
+    }
+}
+
 impl ProcessExternalRequestTrait for Refill {
     /// Checks for and processes new commands relevant to the Refill control module from external channels.
     ///
@@ -210,32 +254,9 @@ impl ProcessExternalRequestTrait for Refill {
         rx_from_messaging_opt: Option<&mut AquaReceiver<InternalCommand>>,
     ) -> (bool, bool, bool) {
         let quit_command_received = match rx_from_signal_handler.try_recv() {
-            Ok(c) => match c {
-                InternalCommand::Quit => true,
-                _ => {
-                    #[cfg(any(not(test), feature = "debug_signal_handler"))] // only required in real-life execution
-                    #[cfg(not(tarpaulin_include))]
-                    warn!(
-                        target: module_path!(),
-                        "ignoring inapplicable command from signal handler."
-                    );
-                    false
-                }
-            },
+            Ok(c) => handle_quit_command(c),
             Err(e) => {
-                match e {
-                    #[cfg(feature = "debug_channels")]
-                    AquaChannelError::Full => { /* Not applicable. Do nothing */ }
-                    AquaChannelError::Empty => { /* empty buffer - no action required */ }
-                    AquaChannelError::Disconnected => {
-                        #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-                        #[cfg(not(tarpaulin_include))]
-                        error!(
-                            target: module_path!(),
-                            "receiving command from signal handler failed ({e:?})"
-                        );
-                    }
-                }
+                handle_signal_handler_recv_error(e);
                 false
             }
         };
@@ -317,18 +338,7 @@ fn process_external_request_without_messaging(
     sender: String,
 ) -> (bool, bool, bool) {
     let quit_command_received = match rx_from_signal_handler.try_recv() {
-        Ok(c) => match c {
-            InternalCommand::Quit => true,
-            _ => {
-                #[cfg(any(not(test), feature = "debug_signal_handler"))] // only required in real-life execution
-                #[cfg(not(tarpaulin_include))]
-                warn!(
-                    target: module_path!(),
-                    "ignoring inapplicable command from signal handler."
-                );
-                false
-            }
-        },
+        Ok(c) => handle_quit_command(c),
         Err(e) => {
             match e {
                 #[cfg(feature = "debug_channels")]
@@ -364,8 +374,7 @@ fn process_external_request_without_messaging(
 fn process_standard_request(rx_from_signal_handler: &mut AquaReceiver<InternalCommand>) -> bool {
     match rx_from_signal_handler.try_recv() {
         Ok(c) => match c {
-            InternalCommand::Terminate => true,
-            InternalCommand::Quit => true,
+            InternalCommand::Terminate | InternalCommand::Quit => true,
             _ => {
                 #[cfg(any(not(test), feature = "debug_signal_handler"))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -377,19 +386,7 @@ fn process_standard_request(rx_from_signal_handler: &mut AquaReceiver<InternalCo
             }
         },
         Err(e) => {
-            match e {
-                #[cfg(feature = "debug_channels")]
-                AquaChannelError::Full => { /* Not applicable. Do nothing */ }
-                AquaChannelError::Empty => { /* empty buffer - no action required */ }
-                AquaChannelError::Disconnected => {
-                    #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
-                    #[cfg(not(tarpaulin_include))]
-                    error!(
-                        target: module_path!(),
-                        "receiving command from signal handler failed ({e:?})"
-                    );
-                }
-            }
+            handle_signal_handler_recv_error(e);
             false
         }
     }
