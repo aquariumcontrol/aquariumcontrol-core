@@ -259,7 +259,7 @@ impl DatabaseInterfaceFeedTrait for SqlInterfaceFeed {
     ) -> mysql::Result<(), SqlInterfaceError> {
         let mut result = Ok(()); // an initial value - will be overwritten by any error occurred
         for feedschedule_entry in feedschedule_entries {
-            if feedschedule_entry.repeat_daily {
+            let exec_result = if feedschedule_entry.repeat_daily {
                 // the feed schedule shall be repeated daily, so update the entry with
                 // - tomorrow's date
                 // - the same time of day as the entry
@@ -282,39 +282,30 @@ impl DatabaseInterfaceFeedTrait for SqlInterfaceFeed {
                     timestamp_tomorrow_date_only,
                     feedschedule_entry.timestamp.time(),
                 );
-                match self.conn.exec_drop::<_, _>(
+                self.conn.exec_drop::<_, _>(
                     sql_query_string,
                     params! {
                         "timestamp_new" => timestamp_tomorrow,
                         "timestamp_old" => feedschedule_entry.timestamp,
                     },
-                ) {
-                    Ok(_) => { /* do nothing */ }
-                    Err(e) => {
-                        result = Err(SqlInterfaceError::FeedScheduleDropFailure {
-                            location: module_path!().to_string(),
-                            source: e,
-                        });
-                    }
-                };
+                )
             } else {
                 // feed schedule shall not be repeated daily, delete the entry from the database
                 let sql_query_string =
                     sql_query_strings::SQL_QUERY_DELETE_FEED_SCHEDULE_ENTRY.to_owned();
-                match self.conn.exec_drop::<_, _>(
+                self.conn.exec_drop::<_, _>(
                     sql_query_string,
                     params! {
                         "timestamp" => feedschedule_entry.timestamp,
                     },
-                ) {
-                    Ok(_) => { /* do nothing */ }
-                    Err(e) => {
-                        result = Err(SqlInterfaceError::FeedScheduleDropFailure {
-                            location: module_path!().to_string(),
-                            source: e,
-                        });
-                    }
-                };
+                )
+            };
+
+            if let Err(e) = exec_result {
+                result = Err(SqlInterfaceError::FeedScheduleDropFailure {
+                    location: module_path!().to_string(),
+                    source: e,
+                });
             }
         }
         result
