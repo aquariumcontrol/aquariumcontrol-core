@@ -28,6 +28,27 @@ pub enum ParseErr {
     SendFailure,
 }
 
+/// Sends a relay command to the model environment if the relay ID was valid.
+///
+/// # Arguments
+///
+/// * `relay_id` - id of the relay being actuated (reported on `InvalidRelayId`)
+/// * `command` - optional internal command returned by the Controllino emulator
+/// * `tx_to_model` - channel to communicate to model environment
+fn send_relay_command(
+    relay_id: u16,
+    command: Option<TestServerInternalCommand>,
+    tx_to_model: &SenderLogger<TestServerInternalCommand>,
+) -> Result<Option<String>, ParseErr> {
+    match command {
+        Some(internal_command) => tx_to_model
+            .send_and_log(internal_command)
+            .map(|_| None)
+            .map_err(|_| ParseErr::SendFailure),
+        None => Err(ParseErr::InvalidRelayId(relay_id)),
+    }
+}
+
 /// Helper function to evaluate command for switching on/switching off relay.
 /// It returns a result type where the Ok result is always None because relay actuation does not produce any data.
 ///
@@ -49,13 +70,7 @@ fn modify_relay_state(
     } else {
         controllino.unset_relay(relay_id)
     };
-    match result {
-        Some(internal_command) => match tx_to_model.send_and_log(internal_command) {
-            Ok(_) => Ok(None),
-            Err(_) => Err(ParseErr::SendFailure),
-        },
-        None => Err(ParseErr::InvalidRelayId(relay_id)),
-    }
+    send_relay_command(relay_id, result, tx_to_model)
 }
 
 /// Helper function to pulse a relay.
@@ -80,13 +95,7 @@ fn pulse_relay(
     } else {
         return Err(ParseErr::InvalidPulseTime(duration_ms));
     };
-    match result {
-        Some(internal_command) => match tx_to_model.send_and_log(internal_command) {
-            Ok(_) => Ok(None),
-            Err(_) => Err(ParseErr::SendFailure),
-        },
-        None => Err(ParseErr::InvalidRelayId(relay_id)),
-    }
+    send_relay_command(relay_id, result, tx_to_model)
 }
 
 /// Evaluation of commands received via TCP
