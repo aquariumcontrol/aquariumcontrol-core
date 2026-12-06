@@ -416,6 +416,22 @@ pub mod tests {
     // unit tests shall not appear in code coverage measurement
     use crate::sensors::ds18b20::{Ds18b20, Ds18b20Config, Ds18b20Error};
 
+    /// Creates a valid default `Ds18b20Config` for unit tests.
+    fn create_test_config() -> Ds18b20Config {
+        Ds18b20Config {
+            active: true,
+            water_temperature_sensor_id: "28-000001".to_string(),
+            ambient_temperature_sensor_id: "28-000002".to_string(),
+            system_driver_base_path: "/sys/bus/w1/devices".to_string(),
+            system_driver_sensor_path_prefix: "28-".to_string(),
+            system_driver_file_name: "w1_slave".to_string(),
+            max_retries: 3,
+            retry_pause_duration_millis: 100,
+            measurement_pause_duration_millis: 1000,
+            execute: true,
+        }
+    }
+
     #[test]
     // Verifies that new fails with identical sensor ids.
     /// [utest->swreq~sensors_read_data~1]
@@ -424,17 +440,9 @@ pub mod tests {
         // are assigned the exact same ID.
         let identical_id = "28-00000abcdef12".to_string();
         let config = Ds18b20Config {
-            active: true,
             water_temperature_sensor_id: identical_id.clone(),
             ambient_temperature_sensor_id: identical_id,
-            // Provide valid paths to pass other validation checks.
-            system_driver_base_path: "/sys/bus/w1/devices".to_string(),
-            system_driver_sensor_path_prefix: "28-".to_string(),
-            system_driver_file_name: "w1_slave".to_string(),
-            max_retries: 3,
-            retry_pause_duration_millis: 100,
-            measurement_pause_duration_millis: 1000,
-            execute: true,
+            ..create_test_config()
         };
 
         // Act: Attempt to create a new Ds18b20 instance with the invalid config.
@@ -458,18 +466,7 @@ pub mod tests {
     // Verifies Ds18b20::new returns correct errors for empty base path, empty sensor prefix, empty file name, and missing sensor IDs.
     /// [utest->swreq~sensors_read_data~1]
     fn test_new_configuration_validation_errors() {
-        let mut config = Ds18b20Config {
-            active: true,
-            water_temperature_sensor_id: "28-000001".to_string(),
-            ambient_temperature_sensor_id: "28-000002".to_string(),
-            system_driver_base_path: "/sys/bus/w1/devices".to_string(),
-            system_driver_sensor_path_prefix: "28-".to_string(),
-            system_driver_file_name: "w1_slave".to_string(),
-            max_retries: 3,
-            retry_pause_duration_millis: 100,
-            measurement_pause_duration_millis: 1000,
-            execute: true,
-        };
+        let mut config = create_test_config();
 
         // 1. SystemDriverBasePathEmpty
         config.system_driver_base_path = "".to_string();
@@ -508,20 +505,7 @@ pub mod tests {
     // Verifies parse_contents returns TemperatureParseError for non-numeric input and TemperatureOutOfRange for values outside valid bounds.
     /// [utest->swreq~sensors_read_data~1]
     fn test_parse_contents_error_branches() {
-        let config = Ds18b20Config {
-            active: true,
-            water_temperature_sensor_id: "28-000001".to_string(),
-            ambient_temperature_sensor_id: "28-000002".to_string(),
-            system_driver_base_path: "/sys/bus/w1/devices".to_string(),
-            system_driver_sensor_path_prefix: "28-".to_string(),
-            system_driver_file_name: "w1_slave".to_string(),
-            max_retries: 3,
-            retry_pause_duration_millis: 100,
-            measurement_pause_duration_millis: 1000,
-            execute: true,
-        };
-
-        let ds18b20 = Ds18b20::new(config).unwrap();
+        let ds18b20 = Ds18b20::new(create_test_config()).unwrap();
 
         // 1. TemperatureParseError (non-numeric after t=)
         let invalid_num_contents =
