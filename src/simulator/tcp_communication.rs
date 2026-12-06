@@ -504,10 +504,16 @@ impl TcpCommunication {
                 match tcp_communication_channels.rx_tcp_communication_from_relay_manager_opt {
                     Some(ref mut rx_tcp_communication_from_relay_manager) => {
                         match rx_tcp_communication_from_relay_manager.try_recv() {
-                            Ok(c) => match c {
-                                InternalCommand::SetRelay(c) => {
-                                    let response = self.change_relay(c, true);
-                                    if let Err(_response_err) = response {
+                            Ok(c) => {
+                                let relay_change = match c {
+                                    InternalCommand::SetRelay(relay_id) => Some((relay_id, true)),
+                                    InternalCommand::UnsetRelay(relay_id) => {
+                                        Some((relay_id, false))
+                                    }
+                                    _ => None, // ignore all other commands
+                                };
+                                if let Some((relay_id, state)) = relay_change {
+                                    if let Err(_response_err) = self.change_relay(relay_id, state) {
                                         #[cfg(all(not(test), not(feature = "test-utils")))]
                                         #[cfg(not(tarpaulin_include))]
                                         log_error_chain(
@@ -518,21 +524,7 @@ impl TcpCommunication {
                                         );
                                     }
                                 }
-                                InternalCommand::UnsetRelay(c) => {
-                                    let response = self.change_relay(c, false);
-                                    if let Err(_response_err) = response {
-                                        #[cfg(all(not(test), not(feature = "test-utils")))]
-                                        #[cfg(not(tarpaulin_include))]
-                                        log_error_chain(
-                                            // not required for testing
-                                            module_path!(),
-                                            "Error in communication to relay manager",
-                                            _response_err,
-                                        );
-                                    }
-                                }
-                                _ => { /* ignore all other commands */ }
-                            },
+                            }
                             #[cfg(feature = "debug_channels")]
                             Err(AquaChannelError::Full) => { /* Not applicable - do nothing */ }
                             Err(AquaChannelError::Empty) => { /* empty buffer - no action required */
