@@ -132,3 +132,29 @@ pub trait AtlasScientificDriver: Send + Sync + Debug {
     /// * `false` - Otherwise.
     fn get_mutex_access_duration_exceeded(&self, signal: &AquariumSignal) -> bool;
 }
+
+#[cfg(any(test, feature = "test-utils"))]
+/// Selects the mutex-access-duration-exceeded flag corresponding to the given Atlas Scientific signal.
+///
+/// # Arguments
+/// * `signal` - The sensor signal to look up.
+/// * `temperature_exceeded` - Flag for the water temperature mutex.
+/// * `ph_exceeded` - Flag for the pH mutex.
+/// * `conductivity_exceeded` - Flag for the conductivity mutex.
+///
+/// # Panics
+/// Panics if `signal` is not `WaterTemperature`, `pH`, or `Conductivity`.
+/// This code is used for testing purposes only.
+pub(crate) fn select_mutex_access_duration_exceeded(
+    signal: &AquariumSignal,
+    temperature_exceeded: bool,
+    ph_exceeded: bool,
+    conductivity_exceeded: bool,
+) -> bool {
+    match signal {
+        AquariumSignal::WaterTemperature => temperature_exceeded,
+        AquariumSignal::pH => ph_exceeded,
+        AquariumSignal::Conductivity => conductivity_exceeded,
+        _ => panic!("Signal type not supported."),
+    }
+}
