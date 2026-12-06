@@ -47,10 +47,84 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 //!   standard function that returns a value, without needing to manage asynchronous
 //!   callbacks or futures for this specific interaction.
 
-use crate::launch::channels::{AquaReceiver, AquaSender};
+use crate::launch::channels::{AquaChannelError, AquaReceiver, AquaSender};
 use crate::simulator::tcp_communication_error::TcpCommunicationError;
 use crate::utilities::channel_content::InternalCommand;
 use log::warn;
+
+/// Sends a `RequestSignal` command to the simulator thread.
+///
+/// Validates that `internal_command` is a `RequestSignal` variant before transmitting it
+/// over `tx_to_tcp`. Non-`RequestSignal` commands are logged as a warning and ignored.
+///
+/// # Arguments
+/// * `requester` - A string slice identifying the calling module, used for logging and error context.
+/// * `tx_to_tcp` - The sender end of the channel to the simulator thread.
+/// * `internal_command` - The command to send, expected to be an `InternalCommand::RequestSignal` variant.
+///
+/// # Returns
+/// A `Result` indicating whether a request was transmitted:
+/// - `Ok(true)`: If `internal_command` was a `RequestSignal` and was successfully sent.
+/// - `Ok(false)`: If `internal_command` was not a `RequestSignal` and was ignored after logging a warning.
+///
+/// # Errors
+/// Returns `TcpCommunicationError::SendingToTCPThreadFailed` if sending the command
+/// over `tx_to_tcp` fails (e.g., the simulator thread has shut down and the channel is disconnected).
+fn send_simulator_request(
+    requester: &str,
+    tx_to_tcp: &mut AquaSender<InternalCommand>,
+    internal_command: InternalCommand,
+) -> Result<bool, TcpCommunicationError> {
+    match internal_command {
+        InternalCommand::RequestSignal(_) => {
+            tx_to_tcp.send(internal_command).map_err(|e| {
+                TcpCommunicationError::SendingToTCPThreadFailed {
+                    location: module_path!().to_string(),
+                    requester: requester.to_string(),
+                    source: e,
+                }
+            })?;
+            Ok(true)
+        }
+        _ => {
+            warn!(
+                target: module_path!(),
+                "ignoring not applicable internal command ({internal_command}) from {requester}"
+            );
+            Ok(false)
+        }
+    }
+}
+
+/// Maps the channel receive result from the simulator thread into the final sensor reading `Result`.
+///
+/// Converts any channel-level receive failure into `TcpCommunicationError::ReceivingFromTCPThreadFailed`
+/// and unwraps the outer channel `Result` so that the inner simulator response is returned directly.
+///
+/// # Arguments
+/// * `requester` - A `String` identifying the calling module, included in error context if receiving fails.
+/// * `recv_result` - The nested `Result` produced by receiving from the simulator response channel,
+///   containing either the simulator's `Result<f32, TcpCommunicationError>` payload or an `AquaChannelError`.
+///
+/// # Returns
+/// A `Result` containing the simulated sensor value:
+/// - `Ok(f32)`: The floating-point value received from the simulator.
+///
+/// # Errors
+/// Returns a `TcpCommunicationError` if receiving or simulator processing failed:
+/// - `TcpCommunicationError::ReceivingFromTCPThreadFailed`: If `recv_result` is `Err(AquaChannelError)`
+///   (e.g., the simulator channel was disconnected).
+/// - Any inner `TcpCommunicationError` propagated directly from the simulator payload.
+fn map_simulator_response(
+    requester: String,
+    recv_result: Result<Result<f32, TcpCommunicationError>, AquaChannelError>,
+) -> Result<f32, TcpCommunicationError> {
+    recv_result.map_err(|e| TcpCommunicationError::ReceivingFromTCPThreadFailed {
+        location: module_path!().to_string(),
+        requester,
+        source: e,
+    })?
+}
 
 /// A trait that provides a generic method for communicating with a simulator.
 pub trait GetResponseFromSimulatorTrait {
@@ -87,35 +161,10 @@ pub trait GetResponseFromSimulatorTrait {
         rx_from_tcp: &mut AquaReceiver<Result<f32, TcpCommunicationError>>,
         internal_command: InternalCommand,
     ) -> Result<f32, TcpCommunicationError> {
-        match internal_command {
-            InternalCommand::RequestSignal(_) => {
-                // 1. Try to send the command, mapping the error if it fails.
-                tx_to_tcp.send(internal_command).map_err(|e| {
-                    TcpCommunicationError::SendingToTCPThreadFailed {
-                        location: module_path!().to_string(),
-                        requester: requester.clone(), // Clone for this error path
-                        source: e,
-                    }
-                })?;
-
-                // 2. Block and wait for the response, mapping the error if it fails.
-                // The inner `Result` is the actual payload from the simulator.
-                rx_from_tcp.recv().await.map_err(|e| {
-                    TcpCommunicationError::ReceivingFromTCPThreadFailed {
-                        location: module_path!().to_string(),
-                        requester, // Move the original requester string here
-                        source: e,
-                    }
-                })? // This '?' unwraps the outer Result<_, RecvError>
-            }
-            _ => {
-                warn!(
-                    target: module_path!(),
-                    "ignoring not applicable internal command ({internal_command}) from {requester}"
-                );
-                Ok(0.0)
-            }
+        if !send_simulator_request(&requester, tx_to_tcp, internal_command)? {
+            return Ok(0.0);
         }
+        map_simulator_response(requester, rx_from_tcp.recv().await)
     }
 
     fn get_response_from_simulator_blocking(
@@ -124,35 +173,10 @@ pub trait GetResponseFromSimulatorTrait {
         rx_from_tcp: &mut AquaReceiver<Result<f32, TcpCommunicationError>>,
         internal_command: InternalCommand,
     ) -> Result<f32, TcpCommunicationError> {
-        match internal_command {
-            InternalCommand::RequestSignal(_) => {
-                // 1. Try to send the command, mapping the error if it fails.
-                tx_to_tcp.send(internal_command).map_err(|e| {
-                    TcpCommunicationError::SendingToTCPThreadFailed {
-                        location: module_path!().to_string(),
-                        requester: requester.clone(), // Clone for this error path
-                        source: e,
-                    }
-                })?;
-
-                // 2. Block and wait for the response, mapping the error if it fails.
-                // The inner `Result` is the actual payload from the simulator.
-                rx_from_tcp.blocking_recv().map_err(|e| {
-                    TcpCommunicationError::ReceivingFromTCPThreadFailed {
-                        location: module_path!().to_string(),
-                        requester, // Move the original requester string here
-                        source: e,
-                    }
-                })? // This '?' unwraps the outer Result<_, RecvError>
-            }
-            _ => {
-                warn!(
-                    target: module_path!(),
-                    "ignoring not applicable internal command ({internal_command}) from {requester}"
-                );
-                Ok(0.0)
-            }
+        if !send_simulator_request(&requester, tx_to_tcp, internal_command)? {
+            return Ok(0.0);
         }
+        map_simulator_response(requester, rx_from_tcp.blocking_recv())
     }
 }
 
