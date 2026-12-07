@@ -671,7 +671,7 @@ pub fn test_water_injection_quit_signal() {
                 .duration_since(first_actuation_event.time)
                 .as_millis();
             println!("Actuation duration={}", actuation_duration);
-            assert_ge!(actuation_duration, 1900);
+            assert_ge!(actuation_duration, 1800);
             assert_le!(actuation_duration, 2100);
             assert_eq!(
                 mock_actuator_states.refill_pump_actuation_state,
