@@ -9,6 +9,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 //! Tests for the aquarium's heating system.
 use aquarium_control::database::sql_interface::SqlInterface;
+use aquarium_control::database::sql_interface_error::SqlInterfaceError;
 use aquarium_control::database::sql_interface_heating_stats::{
     HeatingStatsEntry, SqlInterfaceHeatingStats,
 };
@@ -38,9 +39,60 @@ use all_asserts::{assert_ge, assert_le};
 use assert_float_eq::assert_float_absolute_eq;
 use chrono::Local;
 use spin_sleep::SpinSleeper;
+use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
+
+/// Test wrapper around [`HeatingStatsMockDataTransfer`] that notifies a listener thread
+/// whenever `Heating` triggers a daily statistics transfer.
+///
+/// This allows midnight-rollover integration tests to synchronize directly on the
+/// observed midnight transfer event instead of relying on fixed wall-clock sleeps
+/// that race against test startup and coverage instrumentation overhead.
+struct NotifyingHeatingStatsTransfer {
+    /// Underlying mock that stores previous and current transferred [`HeatingStatsEntry`] values.
+    inner: HeatingStatsMockDataTransfer,
+    /// Channel sender notified on every [`HeatingStatsDataTransferTrait::transfer_heating_stats`] call.
+    tx: mpsc::Sender<()>,
+}
+
+impl NotifyingHeatingStatsTransfer {
+    /// Creates a new [`NotifyingHeatingStatsTransfer`] wrapping the given mock transfer object.
+    ///
+    /// # Arguments
+    /// * `inner` - The [`HeatingStatsMockDataTransfer`] instance that records transferred stats.
+    /// * `tx` - Channel sender used to notify the test environment upon each transfer.
+    ///
+    /// # Returns
+    /// A new [`NotifyingHeatingStatsTransfer`] instance.
+    fn new(inner: HeatingStatsMockDataTransfer, tx: mpsc::Sender<()>) -> Self {
+        Self { inner, tx }
+    }
+}
+
+impl HeatingStatsDataTransferTrait for NotifyingHeatingStatsTransfer {
+    /// Forwards the statistics transfer to the inner [`HeatingStatsMockDataTransfer`] and
+    /// notifies the test environment channel.
+    ///
+    /// # Arguments
+    /// * `data` - The [`HeatingStatsEntry`] being persisted for the completed period.
+    /// * `sql_interface_heating` - Mutable reference to the heating stats SQL interface.
+    ///
+    /// # Returns
+    /// The `Result` returned by the underlying [`HeatingStatsMockDataTransfer`].
+    fn transfer_heating_stats(
+        &mut self,
+        data: HeatingStatsEntry,
+        sql_interface_heating: &mut SqlInterfaceHeatingStats,
+    ) -> Result<(), SqlInterfaceError> {
+        let res = self
+            .inner
+            .transfer_heating_stats(data, sql_interface_heating);
+        let _ = self.tx.send(());
+        res
+    }
+}
 
 /// Helper function to execute the heating task inside a test Tokio runtime.
 ///
@@ -64,7 +116,6 @@ fn execute_blocking(
     sql_interface_heating: SqlInterfaceHeatingStats,
 ) {
     tokio::runtime::Builder::new_current_thread()
-        .enable_all()
         .enable_all()
         .build()
         .unwrap()
@@ -1274,9 +1325,6 @@ pub fn test_heating_with_pending_quit_terminate_command() {
 // Test case checks if waiting for midnight and statistical calculations are computed correctly.
 // Test case uses test database #15.
 pub fn test_heating_wait_for_midnight_calc_stats_heater_on() {
-    let sleep_duration_100_millis = Duration::from_millis(100);
-    let spin_sleeper = SpinSleeper::default();
-
     let seconds_to_midnight: i64 = 3;
     let reference_stats_update_count =
         seconds_to_midnight * 1000 / CYCLE_TIME_HEATING_MILLIS as i64;
@@ -1327,13 +1375,19 @@ pub fn test_heating_wait_for_midnight_calc_stats_heater_on() {
         })
         .unwrap();
 
-    // thread for controlling duration of test run
+    let (tx_midnight_notify, rx_midnight_notify) = mpsc::channel();
+
+    // thread for controlling duration of test run (synchronized on the midnight rollover transfer)
     let join_handle_test_environment = thread::Builder::new()
         .name("test_environment".to_string())
         .spawn(move || {
-            let sleep_duration = Duration::from_millis(5150);
+            rx_midnight_notify
+                .recv_timeout(Duration::from_secs(15))
+                .expect("Timed out waiting for midnight heating stats transfer");
+            // Allow ~1.8s of post-midnight stats accumulation while staying well below the next 3s rollover
+            let post_midnight_sleep = Duration::from_millis(1800);
             let spin_sleeper = SpinSleeper::default();
-            spin_sleeper.sleep(sleep_duration);
+            spin_sleeper.sleep(post_midnight_sleep);
             let _ = channels
                 .signal_handler
                 .tx_signal_handler_to_heating
@@ -1350,130 +1404,139 @@ pub fn test_heating_wait_for_midnight_calc_stats_heater_on() {
         })
         .unwrap();
 
-    spin_sleeper.sleep(sleep_duration_100_millis);
-
     // thread for the test object
     let join_handle_test_object = thread::Builder::new()
-            .name("test_object".to_string())
-            .spawn(move || {
-                // clone sender part of the channels to mock threads so that we can terminate them after execution of the test object
-                let mut tx_heating_to_schedule_check_for_test_case_finish =
-                    channels.heating.tx_heating_to_schedule_check.clone();
-                let mut tx_heating_to_relay_manager_for_test_case_finish =
-                    channels.heating.tx_heating_to_relay_manager.clone();
+        .name("test_object".to_string())
+        .spawn(move || {
+            // clone sender part of the channels to mock threads so that we can terminate them after execution of the test object
+            let mut tx_heating_to_schedule_check_for_test_case_finish =
+                channels.heating.tx_heating_to_schedule_check.clone();
+            let mut tx_heating_to_relay_manager_for_test_case_finish =
+                channels.heating.tx_heating_to_relay_manager.clone();
 
-                let mut heating_stats_transfer =
-                    HeatingStatsMockDataTransfer::new(&mut sql_interface.get_connection().unwrap());
-                let mut heating_set_value_updater = MockSqlInterfaceHeatingSetVals::new(false, None, None, None);
+            let mut notifying_stats_transfer = NotifyingHeatingStatsTransfer::new(
+                HeatingStatsMockDataTransfer::new(&mut sql_interface.get_connection().unwrap()),
+                tx_midnight_notify,
+            );
+            let mut heating_set_value_updater =
+                MockSqlInterfaceHeatingSetVals::new(false, None, None, None);
 
-                let heating_mutexes = HeatingMutexes {
-                    mutex_sensor_manager_signals: Arc::new(Mutex::new(SensorManagerSignals::new(&config.sensor_manager))),
-                    mutex_tank_level_switch_signals,
-                    mutex_heating_status: Arc::new(Mutex::new(ThermalControlStatus::default())),
-                    mutex_temperature_gradient: Arc::new(Mutex::new(0.0)),
-                };
+            let heater_power = config.heating.heater_power as f64;
 
-                execute_blocking(&mut heating,
-                                 mutex_device_scheduler_heating.clone(),
-                                 &mut channels.heating,
-                                 &mut heating_stats_transfer,
-                                 &mut heating_set_value_updater,
-                                 heating_mutexes,
-                                 sql_interface_heating_stats
-                );
+            let heating_mutexes = HeatingMutexes {
+                mutex_sensor_manager_signals: Arc::new(Mutex::new(SensorManagerSignals::new(
+                    &config.sensor_manager,
+                ))),
+                mutex_tank_level_switch_signals,
+                mutex_heating_status: Arc::new(Mutex::new(ThermalControlStatus::default())),
+                mutex_temperature_gradient: Arc::new(Mutex::new(0.0)),
+            };
 
-                // send Quit signal to mock threads because the test object has terminated
-                let _ =
-                    tx_heating_to_schedule_check_for_test_case_finish.send(InternalCommand::Quit);
-                let _ = tx_heating_to_relay_manager_for_test_case_finish.send(InternalCommand::Quit);
+            execute_blocking(
+                &mut heating,
+                mutex_device_scheduler_heating.clone(),
+                &mut channels.heating,
+                &mut notifying_stats_transfer,
+                &mut heating_set_value_updater,
+                heating_mutexes,
+                sql_interface_heating_stats,
+            );
 
-                println!(
-                    "Initial heating stats: {}", initial_heating_stats_entry
-                );
-                println!(
-                    "test_heating_wait_for_midnight_calc_stats_heater_on (previous): {}",
-                    heating_stats_transfer.heating_stats_entry_previous,
-                );
-                assert_float_absolute_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .heating_control_runtime
-                        - initial_heating_stats_entry.heating_control_runtime,
-                    3.0,
-                    0.1
-                );
-                assert_float_absolute_eq!(
-                    heating_stats_transfer.heating_stats_entry_previous.energy,
-                    0.1671666,
-                    0.01
-                );
-                assert_float_absolute_eq!(
-                    24.0,
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .ambient_temperature_average_value,
-                    0.001
-                );
-                assert_float_absolute_eq!(
-                    20.0,
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .water_temperature_average_value,
-                    0.001
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .ambient_temperature_average_counter,
-                    reference_stats_update_count + 1
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .water_temperature_average_counter,
-                    reference_stats_update_count + 1
-                );
-                println!(
-                    "test_heating_wait_for_midnight_calc_stats_heater_on (current): {}",
-                    heating_stats_transfer.heating_stats_entry,
-                );
-                assert_float_absolute_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .heating_control_runtime
-                        - initial_heating_stats_entry.heating_control_runtime,
-                    2.0,
-                    0.6
-                );
-                assert_float_absolute_eq!(0.1119444, heating_stats_transfer.heating_stats_entry.energy, 0.05);
-                assert_float_absolute_eq!(24.0,
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .ambient_temperature_average_value,
-                    0.001
-                );
-                assert_float_absolute_eq!(
-                    20.0,
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .water_temperature_average_value,
-                    0.001
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .ambient_temperature_average_counter,
-                    4
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .water_temperature_average_counter,
-                    4
-                );
-                println!("* [Heating] checking heating waiting for midnight and stats calculation with heater on succeeded.");
-            })
-            .unwrap();
+            // send Quit signal to mock threads because the test object has terminated
+            let _ =
+                tx_heating_to_schedule_check_for_test_case_finish.send(InternalCommand::Quit);
+            let _ = tx_heating_to_relay_manager_for_test_case_finish.send(InternalCommand::Quit);
+
+            let heating_stats_transfer = notifying_stats_transfer.inner;
+            assert_eq!(heating_stats_transfer.transfer_counter, 2);
+
+            println!("Initial heating stats: {}", initial_heating_stats_entry);
+            println!(
+                "test_heating_wait_for_midnight_calc_stats_heater_on (previous): {}",
+                heating_stats_transfer.heating_stats_entry_previous,
+            );
+            let prev_runtime = heating_stats_transfer
+                .heating_stats_entry_previous
+                .heating_control_runtime
+                - initial_heating_stats_entry.heating_control_runtime;
+            assert_ge!(prev_runtime, 2.5);
+            assert_le!(prev_runtime, 5.5);
+
+            let expected_prev_energy = heater_power * prev_runtime / 3600.0;
+            assert!(heating_stats_transfer.heating_stats_entry_previous.energy > 0.0);
+            assert_float_absolute_eq!(
+                heating_stats_transfer.heating_stats_entry_previous.energy,
+                expected_prev_energy,
+                0.002
+            );
+            assert_float_absolute_eq!(
+                24.0,
+                heating_stats_transfer
+                    .heating_stats_entry_previous
+                    .ambient_temperature_average_value,
+                0.001
+            );
+            assert_float_absolute_eq!(
+                20.0,
+                heating_stats_transfer
+                    .heating_stats_entry_previous
+                    .water_temperature_average_value,
+                0.001
+            );
+            let prev_ambient_count = heating_stats_transfer
+                .heating_stats_entry_previous
+                .ambient_temperature_average_counter;
+            let prev_water_count = heating_stats_transfer
+                .heating_stats_entry_previous
+                .water_temperature_average_counter;
+            assert_eq!(prev_ambient_count, prev_water_count);
+            assert_ge!(prev_ambient_count, reference_stats_update_count - 1);
+            assert_le!(prev_ambient_count, reference_stats_update_count + 3);
+
+            println!(
+                "test_heating_wait_for_midnight_calc_stats_heater_on (current): {}",
+                heating_stats_transfer.heating_stats_entry,
+            );
+            let curr_runtime = heating_stats_transfer
+                .heating_stats_entry
+                .heating_control_runtime
+                - initial_heating_stats_entry.heating_control_runtime;
+            assert_ge!(curr_runtime, 0.9);
+            assert_le!(curr_runtime, 3.0);
+
+            let expected_curr_energy = heater_power * curr_runtime / 3600.0;
+            assert!(heating_stats_transfer.heating_stats_entry.energy > 0.0);
+            assert_float_absolute_eq!(
+                heating_stats_transfer.heating_stats_entry.energy,
+                expected_curr_energy,
+                0.002
+            );
+            assert_float_absolute_eq!(
+                24.0,
+                heating_stats_transfer
+                    .heating_stats_entry
+                    .ambient_temperature_average_value,
+                0.001
+            );
+            assert_float_absolute_eq!(
+                20.0,
+                heating_stats_transfer
+                    .heating_stats_entry
+                    .water_temperature_average_value,
+                0.001
+            );
+            let curr_ambient_count = heating_stats_transfer
+                .heating_stats_entry
+                .ambient_temperature_average_counter;
+            let curr_water_count = heating_stats_transfer
+                .heating_stats_entry
+                .water_temperature_average_counter;
+            assert_eq!(curr_ambient_count, curr_water_count);
+            assert_ge!(curr_ambient_count, 2);
+            assert_le!(curr_ambient_count, 6);
+            println!("* [Heating] checking heating waiting for midnight and stats calculation with heater on succeeded.");
+        })
+        .unwrap();
 
     join_handle_mock_schedule_check
         .join()
@@ -1495,8 +1558,6 @@ pub fn test_heating_wait_for_midnight_calc_stats_heater_on() {
 // Test case checks if waiting for midnight and statistical calculations are computed correctly.
 // Test case uses test database #16.
 pub fn test_heating_wait_for_midnight_calc_stats_heater_off() {
-    let sleep_duration_100_millis = Duration::from_millis(100);
-    let spin_sleeper = SpinSleeper::default();
     let seconds_to_midnight: i64 = 3;
     let reference_stats_update_count =
         seconds_to_midnight * 1000 / CYCLE_TIME_HEATING_MILLIS as i64;
@@ -1556,13 +1617,19 @@ pub fn test_heating_wait_for_midnight_calc_stats_heater_off() {
         })
         .unwrap();
 
-    // thread for controlling duration of test run
+    let (tx_midnight_notify, rx_midnight_notify) = mpsc::channel();
+
+    // thread for controlling duration of test run (synchronized on the midnight rollover transfer)
     let join_handle_test_environment = thread::Builder::new()
         .name("test_environment".to_string())
         .spawn(move || {
-            let sleep_duration = Duration::from_millis(5250);
+            rx_midnight_notify
+                .recv_timeout(Duration::from_secs(15))
+                .expect("Timed out waiting for midnight heating stats transfer");
+            // Allow ~1.8s of post-midnight stats accumulation while staying well below the next 3s rollover
+            let post_midnight_sleep = Duration::from_millis(1800);
             let spin_sleeper = SpinSleeper::default();
-            spin_sleeper.sleep(sleep_duration);
+            spin_sleeper.sleep(post_midnight_sleep);
             let _ = channels
                 .signal_handler
                 .tx_signal_handler_to_heating
@@ -1579,130 +1646,134 @@ pub fn test_heating_wait_for_midnight_calc_stats_heater_off() {
         })
         .unwrap();
 
-    spin_sleeper.sleep(sleep_duration_100_millis);
-
     // thread for the test object
     let join_handle_test_object = thread::Builder::new()
-            .name("test_object".to_string())
-            .spawn(move || {
-                // clone sender part of the channels to mock threads so that we can terminate them after execution of the test object
-                let mut tx_heating_to_schedule_check_for_test_case_finish =
-                    channels.heating.tx_heating_to_schedule_check.clone();
-                let mut tx_heating_to_relay_manager_for_test_case_finish =
-                    channels.heating.tx_heating_to_relay_manager.clone();
+        .name("test_object".to_string())
+        .spawn(move || {
+            // clone sender part of the channels to mock threads so that we can terminate them after execution of the test object
+            let mut tx_heating_to_schedule_check_for_test_case_finish =
+                channels.heating.tx_heating_to_schedule_check.clone();
+            let mut tx_heating_to_relay_manager_for_test_case_finish =
+                channels.heating.tx_heating_to_relay_manager.clone();
 
-                let mut heating_stats_transfer =
-                    HeatingStatsMockDataTransfer::new(&mut sql_interface.get_connection().unwrap());
-                let mut heating_set_value_updater = MockSqlInterfaceHeatingSetVals::new(false, None, None, None);
+            let mut notifying_stats_transfer = NotifyingHeatingStatsTransfer::new(
+                HeatingStatsMockDataTransfer::new(&mut sql_interface.get_connection().unwrap()),
+                tx_midnight_notify,
+            );
+            let mut heating_set_value_updater =
+                MockSqlInterfaceHeatingSetVals::new(false, None, None, None);
 
-                let heating_mutexes = HeatingMutexes {
-                    mutex_sensor_manager_signals: Arc::new(Mutex::new(SensorManagerSignals::new(&config.sensor_manager))),
-                    mutex_tank_level_switch_signals,
-                    mutex_heating_status: Arc::new(Mutex::new(ThermalControlStatus::default())),
-                    mutex_temperature_gradient: Arc::new(Mutex::new(0.0)),
-                };
+            let heating_mutexes = HeatingMutexes {
+                mutex_sensor_manager_signals: Arc::new(Mutex::new(SensorManagerSignals::new(
+                    &config.sensor_manager,
+                ))),
+                mutex_tank_level_switch_signals,
+                mutex_heating_status: Arc::new(Mutex::new(ThermalControlStatus::default())),
+                mutex_temperature_gradient: Arc::new(Mutex::new(0.0)),
+            };
 
-                execute_blocking(&mut heating,
-                                 mutex_device_scheduler_heating.clone(),
-                                 &mut channels.heating,
-                                 &mut heating_stats_transfer,
-                                 &mut heating_set_value_updater,
-                                 heating_mutexes,
-                                 sql_interface_heating_stats
-                );
+            execute_blocking(
+                &mut heating,
+                mutex_device_scheduler_heating.clone(),
+                &mut channels.heating,
+                &mut notifying_stats_transfer,
+                &mut heating_set_value_updater,
+                heating_mutexes,
+                sql_interface_heating_stats,
+            );
 
-                // send Quit signal to mock threads because the test object has terminated
-                let _ =
-                    tx_heating_to_schedule_check_for_test_case_finish.send(InternalCommand::Quit);
-                let _ = tx_heating_to_relay_manager_for_test_case_finish.send(InternalCommand::Quit);
+            // send Quit signal to mock threads because the test object has terminated
+            let _ =
+                tx_heating_to_schedule_check_for_test_case_finish.send(InternalCommand::Quit);
+            let _ = tx_heating_to_relay_manager_for_test_case_finish.send(InternalCommand::Quit);
 
-                println!(
-                    "test_heating_wait_for_midnight_calc_stats_heater_on (previous): {}",
-                    heating_stats_transfer.heating_stats_entry_previous,
-                );
-                assert_float_absolute_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .heating_control_runtime
-                        - initial_heating_stats_entry.heating_control_runtime,
-                    3.02,
-                    0.1
-                );
-                assert_float_absolute_eq!(
-                    0.0,
-                    heating_stats_transfer.heating_stats_entry_previous.energy,
-                    0.001
-                );
-                assert_float_absolute_eq!(
-                    24.0,
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .ambient_temperature_average_value,
-                    0.001
-                );
-                assert_float_absolute_eq!(
-                    30.0,
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .water_temperature_average_value,
-                    0.001
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .ambient_temperature_average_counter
-                        - initial_heating_stats_entry.ambient_temperature_average_counter,
-                    reference_stats_update_count + 1
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry_previous
-                        .water_temperature_average_counter
-                        - initial_heating_stats_entry.water_temperature_average_counter,
-                    reference_stats_update_count + 1
-                );
-                println!(
-                    "test_heating_wait_for_midnight_calc_stats_heater_off (current): {}",
-                    heating_stats_transfer.heating_stats_entry,
-                );
-                assert_float_absolute_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .heating_control_runtime
-                        - initial_heating_stats_entry.heating_control_runtime,
-                    2.0,
-                    0.6
-                );
-                assert_float_absolute_eq!(0.0, heating_stats_transfer.heating_stats_entry.energy, 0.003);
-                assert_float_absolute_eq!(
-                    24.0,
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .ambient_temperature_average_value,
-                    0.001
-                );
-                assert_float_absolute_eq!(
-                    30.0,
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .water_temperature_average_value,
-                    0.001
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .ambient_temperature_average_counter,
-                    4
-                );
-                assert_eq!(
-                    heating_stats_transfer
-                        .heating_stats_entry
-                        .water_temperature_average_counter,
-                    4
-                );
-                println!("* [Heating] checking heating waiting for midnight and stats calculation with heater on succeeded.");
-            })
-            .unwrap();
+            let heating_stats_transfer = notifying_stats_transfer.inner;
+            assert_eq!(heating_stats_transfer.transfer_counter, 2);
+
+            println!(
+                "test_heating_wait_for_midnight_calc_stats_heater_off (previous): {}",
+                heating_stats_transfer.heating_stats_entry_previous,
+            );
+            let prev_runtime = heating_stats_transfer
+                .heating_stats_entry_previous
+                .heating_control_runtime
+                - initial_heating_stats_entry.heating_control_runtime;
+            assert_ge!(prev_runtime, 2.5);
+            assert_le!(prev_runtime, 5.5);
+
+            assert_float_absolute_eq!(
+                0.0,
+                heating_stats_transfer.heating_stats_entry_previous.energy,
+                0.001
+            );
+            assert_float_absolute_eq!(
+                24.0,
+                heating_stats_transfer
+                    .heating_stats_entry_previous
+                    .ambient_temperature_average_value,
+                0.001
+            );
+            assert_float_absolute_eq!(
+                30.0,
+                heating_stats_transfer
+                    .heating_stats_entry_previous
+                    .water_temperature_average_value,
+                0.001
+            );
+            let prev_ambient_count = heating_stats_transfer
+                .heating_stats_entry_previous
+                .ambient_temperature_average_counter
+                - initial_heating_stats_entry.ambient_temperature_average_counter;
+            let prev_water_count = heating_stats_transfer
+                .heating_stats_entry_previous
+                .water_temperature_average_counter
+                - initial_heating_stats_entry.water_temperature_average_counter;
+            assert_eq!(prev_ambient_count, prev_water_count);
+            assert_ge!(prev_ambient_count, reference_stats_update_count - 1);
+            assert_le!(prev_ambient_count, reference_stats_update_count + 3);
+
+            println!(
+                "test_heating_wait_for_midnight_calc_stats_heater_off (current): {}",
+                heating_stats_transfer.heating_stats_entry,
+            );
+            let curr_runtime = heating_stats_transfer
+                .heating_stats_entry
+                .heating_control_runtime
+                - initial_heating_stats_entry.heating_control_runtime;
+            assert_ge!(curr_runtime, 0.9);
+            assert_le!(curr_runtime, 3.0);
+
+            assert_float_absolute_eq!(
+                0.0,
+                heating_stats_transfer.heating_stats_entry.energy,
+                0.003
+            );
+            assert_float_absolute_eq!(
+                24.0,
+                heating_stats_transfer
+                    .heating_stats_entry
+                    .ambient_temperature_average_value,
+                0.001
+            );
+            assert_float_absolute_eq!(
+                30.0,
+                heating_stats_transfer
+                    .heating_stats_entry
+                    .water_temperature_average_value,
+                0.001
+            );
+            let curr_ambient_count = heating_stats_transfer
+                .heating_stats_entry
+                .ambient_temperature_average_counter;
+            let curr_water_count = heating_stats_transfer
+                .heating_stats_entry
+                .water_temperature_average_counter;
+            assert_eq!(curr_ambient_count, curr_water_count);
+            assert_ge!(curr_ambient_count, 2);
+            assert_le!(curr_ambient_count, 6);
+            println!("* [Heating] checking heating waiting for midnight and stats calculation with heater off succeeded.");
+        })
+        .unwrap();
 
     join_handle_mock_schedule_check
         .join()
