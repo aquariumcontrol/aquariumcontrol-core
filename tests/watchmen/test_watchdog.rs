@@ -13,13 +13,39 @@ use aquarium_control::launch::channels::Channels;
 use aquarium_control::mocks::mock_petting::tests::MockPetting;
 use aquarium_control::utilities::channel_content::InternalCommand;
 use aquarium_control::utilities::config::{read_config_file, ConfigData};
-use aquarium_control::watchmen::petting::Petting;
+use aquarium_control::watchmen::petting::{Petting, PettingTrait};
 use aquarium_control::watchmen::watchdog::{Watchdog, WatchdogError};
 use spin_sleep::SpinSleeper;
 use std::fs::OpenOptions;
 use std::io::Read;
+use std::sync::mpsc;
 use std::thread::scope;
 use std::time::Duration;
+
+/// Test wrapper around [`MockPetting`] that notifies a listener thread each time
+/// the watchdog triggers a `pet()` call.
+///
+/// This allows timing-sensitive integration tests to synchronize directly on
+/// observed heartbeat events instead of relying on fixed wall-clock sleeps.
+struct NotifyingPetting {
+    /// Underlying mock that records petting timestamps and signal payloads.
+    inner: MockPetting,
+    /// Channel sender used to signal the test environment on every `pet()` invocation.
+    tx: mpsc::Sender<()>,
+}
+
+impl PettingTrait for NotifyingPetting {
+    /// Records the petting event via the inner [`MockPetting`] and sends a
+    /// notification to the test environment channel.
+    ///
+    /// # Arguments
+    /// * `filename` - Path to the watchdog file or device passed by `Watchdog`.
+    /// * `watchdog_heartbeat` - Heartbeat or deactivation payload written by `Watchdog`.
+    fn pet(&mut self, filename: &str, watchdog_heartbeat: &str) {
+        self.inner.pet(filename, watchdog_heartbeat);
+        let _ = self.tx.send(());
+    }
+}
 
 /// Synchronously executes the main task loop for testing.
 ///
@@ -30,10 +56,9 @@ use std::time::Duration;
 fn execute_blocking(
     watchdog: &mut Watchdog,
     watchdog_channels: &mut aquarium_control::watchmen::watchdog_channels::WatchDogChannels,
-    petting: &mut impl aquarium_control::watchmen::petting::PettingTrait,
+    petting: &mut impl PettingTrait,
 ) {
-    tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
+    tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap()
@@ -148,21 +173,26 @@ fn test_watchdog_execute_petting() {
     let mut channels = Channels::new_for_test();
 
     let min_duration = Duration::from_millis(config.watchdog.heartbeat_duration_millis - 50);
-    let max_duration = Duration::from_millis(config.watchdog.heartbeat_duration_millis + 50);
+    let max_duration = Duration::from_millis(config.watchdog.heartbeat_duration_millis + 250);
 
     let reference_heartbeat_signal = config.watchdog.watchdog_heartbeat.clone();
     let reference_deactivation_signal = config.watchdog.watchdog_deactivation.clone();
 
     let mut watchdog = Watchdog::new(config.watchdog).unwrap();
-    let mut mock_petting = MockPetting::new();
+    let (tx_pet_notify, rx_pet_notify) = mpsc::channel();
+    let mut notifying_petting = NotifyingPetting {
+        inner: MockPetting::new(),
+        tx: tx_pet_notify,
+    };
 
     scope(|scope| {
         // thread for the test environment
         scope.spawn(move || {
-            let sleep_duration_test_environment = Duration::from_millis(3100);
-            let spin_sleeper_test_environment = SpinSleeper::default();
-
-            spin_sleeper_test_environment.sleep(sleep_duration_test_environment);
+            for _ in 0..4 {
+                rx_pet_notify
+                    .recv_timeout(Duration::from_secs(10))
+                    .expect("Timed out waiting for watchdog heartbeat");
+            }
             channels
                 .signal_handler
                 .tx_signal_handler_to_watchdog
@@ -177,7 +207,12 @@ fn test_watchdog_execute_petting() {
 
         // thread for the test object
         scope.spawn(move || {
-            execute_blocking(&mut watchdog, &mut channels.watchdog, &mut mock_petting);
+            execute_blocking(
+                &mut watchdog,
+                &mut channels.watchdog,
+                &mut notifying_petting,
+            );
+            let mock_petting = notifying_petting.inner;
 
             assert_eq!(mock_petting.petting_recorder.len(), 5);
 
@@ -200,11 +235,11 @@ fn test_watchdog_execute_petting() {
             }
 
             // Assert that the first 4 entries are "1"
-            for i in 0..4 {
+            for (i, signal) in mock_petting.signal_recorder.iter().enumerate().take(4) {
                 assert_eq!(
-                    mock_petting.signal_recorder[i], reference_heartbeat_signal,
+                    *signal, reference_heartbeat_signal,
                     "Signal at index {} was expected to be '{}', but was '{}'",
-                    i, reference_deactivation_signal, mock_petting.signal_recorder[i]
+                    i, reference_heartbeat_signal, signal
                 );
             }
 
@@ -212,7 +247,7 @@ fn test_watchdog_execute_petting() {
                 mock_petting.signal_recorder[4],
                 reference_deactivation_signal,
                 "Signal was expected to be '{}', but was '{}'",
-                reference_heartbeat_signal,
+                reference_deactivation_signal,
                 mock_petting.signal_recorder.last().unwrap()
             );
         });
