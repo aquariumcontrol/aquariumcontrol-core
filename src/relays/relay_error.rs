@@ -65,6 +65,14 @@ pub enum RelayError {
     #[error("[{0}] Encountered an incorrect checksum in communication with relay provider")]
     IncorrectChecksum(String),
 
+    /// Controllino reported that the received command could not be interpreted (error code `'E'`).
+    #[error("[{0}] Controllino reported an unrecognized command error ('E')")]
+    ControllinoCommandError(String),
+
+    /// Received a checksum-valid response from Controllino that does not match the sent request.
+    #[error("[{0}] Received unexpected response frame from Controllino")]
+    UnexpectedResponse(String),
+
     /// The pulse-command is not allowed for the device.
     #[error("[{0}] The pulse-command is not allowed for the device {1}")]
     PulseNotAllowedForDevice(String, AquariumDevice),

@@ -286,7 +286,12 @@ impl RelayManager {
                     return Ok(());
                 }
                 Err(e) => {
-                    if matches!(e, RelayError::IncorrectChecksum(_)) {
+                    if matches!(
+                        e,
+                        RelayError::IncorrectChecksum(_)
+                            | RelayError::ControllinoCommandError(_)
+                            | RelayError::UnexpectedResponse(_)
+                    ) {
                         let flush_result = tokio::task::block_in_place(|| actuator.flush_buffer());
                         if let Err(f) = flush_result {
                             // if we cannot flush the buffer, mission abort

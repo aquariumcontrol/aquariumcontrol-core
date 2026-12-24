@@ -107,6 +107,12 @@ pub mod controllino_constants {
     /// command for getting digital IO status
     pub const COMMAND_GET_DIGITAL_OUT_STATUS: char = 'G';
 
+    /// response code indicating Controllino rejected request due to invalid checksums
+    pub const RESPONSE_CHECKSUMS_INVALID: u8 = b'C';
+
+    /// response code indicating Controllino could not interpret the command
+    pub const RESPONSE_COMMAND_ERROR: u8 = b'E';
+
     /// initial wait period after resetting DTR
     pub const SLEEP_AFTER_DTR_RESET_MILLIS: u64 = 1000;
 
@@ -148,6 +154,70 @@ pub(crate) fn check_controllino_checksums(data: &[u8]) -> bool {
         );
     }
     ok_result
+}
+
+/// Validates an 8-byte response frame received from the Controllino against the sent request frame.
+///
+/// Verifies four conditions in order:
+/// 1. Both XOR checksums in `received` are valid (`check_controllino_checksums`).
+/// 2. The Controllino did not reply with checksum error code `'C'` (`RESPONSE_CHECKSUMS_INVALID`).
+/// 3. The Controllino did not reply with unknown-command error code `'E'` (`RESPONSE_COMMAND_ERROR`).
+/// 4. The echoed response matches the transmitted actuation request bytes (`received == sent`),
+///    preventing stale or desynchronized frames in the RX buffer from being accepted as success.
+///
+/// # Arguments
+/// * `sent` - The 8-byte actuation command frame that was written to the Controllino.
+/// * `received` - The 8-byte response frame read back from the Controllino.
+///
+/// # Returns
+/// `Ok(())` if the response has valid checksums and matches the sent actuation frame.
+///
+/// # Errors
+/// - `RelayError::IncorrectChecksum`: If `received` has invalid XOR checksums or carries error code `'C'`.
+/// - `RelayError::ControllinoCommandError`: If `received` carries Controllino error code `'E'`.
+/// - `RelayError::UnexpectedResponse`: If `received` has valid checksums but does not match `sent`.
+///
+/// [impl->SW_REQ__relays__actuate_controllino]
+pub(crate) fn validate_controllino_response(
+    sent: &[u8],
+    received: &[u8],
+) -> Result<(), RelayError> {
+    if !check_controllino_checksums(received) {
+        warn!(
+            target: module_path!(),
+            "Received response from device with incorrect checksums"
+        );
+        return Err(RelayError::IncorrectChecksum(module_path!().to_string()));
+    }
+
+    if received[0] == controllino_constants::RESPONSE_CHECKSUMS_INVALID {
+        warn!(
+            target: module_path!(),
+            "Controllino rejected request due to invalid checksums (response 'C')"
+        );
+        return Err(RelayError::IncorrectChecksum(module_path!().to_string()));
+    }
+
+    if received[0] == controllino_constants::RESPONSE_COMMAND_ERROR {
+        warn!(
+            target: module_path!(),
+            "Controllino reported unrecognized command error (response 'E') for sent command 0x{:02X}",
+            sent[0]
+        );
+        return Err(RelayError::ControllinoCommandError(
+            module_path!().to_string(),
+        ));
+    }
+
+    if received != sent {
+        warn!(
+            target: module_path!(),
+            "Received unexpected Controllino response {received:?}, expected {sent:?}"
+        );
+        return Err(RelayError::UnexpectedResponse(module_path!().to_string()));
+    }
+
+    Ok(())
 }
 
 /// Contains relay configuration and trait implementation for actuation using Controllino hardware
@@ -347,7 +417,9 @@ impl RelayActuationTrait for ActuateControllino {
     /// - `FailureCommandMessageCreation`: If there's an issue preparing the Controllino message.
     /// - `WriteError`: If the command cannot be written to the serial port.
     /// - `ReadError`: If a response cannot be read from the serial port within the timeout.
-    /// - `IncorrectChecksum`: If the received response has an invalid checksum, indicating data corruption.
+    /// - `IncorrectChecksum`: If the received response has an invalid checksum or Controllino replies `'C'`.
+    /// - `ControllinoCommandError`: If Controllino replies `'E'` (unrecognized command).
+    /// - `UnexpectedResponse`: If a checksum-valid response does not match the transmitted command frame.
     /// - `SerialPortNotConfigured`: If the serial port was not initialized (e.g., `active` is false in config).
     /// - `IrrelevantCommand`: If an inapplicable command (e.g., `ResetAllErrors`) is provided.
     ///
@@ -412,15 +484,7 @@ impl RelayActuationTrait for ActuateControllino {
                     let mut serial_buf: Vec<u8> = vec![0; controllino_constants::MESSAGE_SIZE];
                     match serial_port.read_exact(serial_buf.as_mut_slice()) {
                         Ok(()) => {
-                            if !check_controllino_checksums(serial_buf.as_slice()) {
-                                warn!(
-                                    target: module_path!(),
-                                    "Received response from device with incorrect checksums"
-                                );
-                                Err(RelayError::IncorrectChecksum(module_path!().to_string()))
-                            } else {
-                                Ok(())
-                            }
+                            validate_controllino_response(&message.data, serial_buf.as_slice())
                         }
                         Err(_) => {
                             error!(
@@ -865,6 +929,223 @@ mod tests {
         assert!(matches!(
             res_fail_msg,
             Err(RelayError::FailureCommandMessageCreation(_))
+        ));
+    }
+
+    /// Minimal in-memory `SerialPort` mock for deterministic unit testing of `ActuateControllino::actuate()`.
+    struct MockSerialPort {
+        written: Vec<u8>,
+        read_queue: std::collections::VecDeque<u8>,
+    }
+
+    impl MockSerialPort {
+        fn with_response(response: &[u8]) -> Self {
+            Self {
+                written: Vec::new(),
+                read_queue: response.iter().copied().collect(),
+            }
+        }
+    }
+
+    impl std::io::Read for MockSerialPort {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let mut count = 0;
+            for slot in buf.iter_mut() {
+                if let Some(byte) = self.read_queue.pop_front() {
+                    *slot = byte;
+                    count += 1;
+                } else {
+                    break;
+                }
+            }
+            if count == 0 && !buf.is_empty() {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::TimedOut,
+                    "mock serial read queue empty",
+                ));
+            }
+            Ok(count)
+        }
+    }
+
+    impl std::io::Write for MockSerialPort {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.written.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl SerialPort for MockSerialPort {
+        fn name(&self) -> Option<String> {
+            Some("mock".to_string())
+        }
+        fn baud_rate(&self) -> serialport::Result<u32> {
+            Ok(9600)
+        }
+        fn data_bits(&self) -> serialport::Result<serialport::DataBits> {
+            Ok(serialport::DataBits::Eight)
+        }
+        fn flow_control(&self) -> serialport::Result<serialport::FlowControl> {
+            Ok(serialport::FlowControl::None)
+        }
+        fn parity(&self) -> serialport::Result<serialport::Parity> {
+            Ok(serialport::Parity::None)
+        }
+        fn stop_bits(&self) -> serialport::Result<serialport::StopBits> {
+            Ok(serialport::StopBits::One)
+        }
+        fn timeout(&self) -> Duration {
+            Duration::from_millis(100)
+        }
+        fn set_baud_rate(&mut self, _: u32) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn set_data_bits(&mut self, _: serialport::DataBits) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn set_flow_control(&mut self, _: serialport::FlowControl) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn set_parity(&mut self, _: serialport::Parity) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn set_stop_bits(&mut self, _: serialport::StopBits) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn set_timeout(&mut self, _: Duration) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn write_request_to_send(&mut self, _: bool) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn write_data_terminal_ready(&mut self, _: bool) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn read_clear_to_send(&mut self) -> serialport::Result<bool> {
+            Ok(false)
+        }
+        fn read_data_set_ready(&mut self) -> serialport::Result<bool> {
+            Ok(false)
+        }
+        fn read_ring_indicator(&mut self) -> serialport::Result<bool> {
+            Ok(false)
+        }
+        fn read_carrier_detect(&mut self) -> serialport::Result<bool> {
+            Ok(false)
+        }
+        fn bytes_to_read(&self) -> serialport::Result<u32> {
+            Ok(self.read_queue.len() as u32)
+        }
+        fn bytes_to_write(&self) -> serialport::Result<u32> {
+            Ok(0)
+        }
+        fn clear(&self, _: ClearBuffer) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn try_clone(&self) -> serialport::Result<Box<dyn SerialPort>> {
+            Err(serialport::Error::new(
+                serialport::ErrorKind::Unknown,
+                "try_clone not supported in MockSerialPort",
+            ))
+        }
+        fn set_break(&self) -> serialport::Result<()> {
+            Ok(())
+        }
+        fn clear_break(&self) -> serialport::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    // Verifies validate_controllino_response accepts matching echoes and rejects 'C', 'E', bad checksums, and stale frames.
+    /// [utest->SW_REQ__relays__actuate_controllino]
+    fn test_validate_controllino_response() {
+        let sent = ControllinoMessage::new(ControllinoMessageContent::new('S', 4, 0));
+
+        // 1. Exact echoed frame with valid checksums succeeds
+        assert!(validate_controllino_response(&sent.data, &sent.data).is_ok());
+
+        // 2. Corrupted XOR checksum fails with IncorrectChecksum
+        let mut bad_cs = sent.data;
+        bad_cs[3] ^= 0xFF;
+        assert!(matches!(
+            validate_controllino_response(&sent.data, &bad_cs),
+            Err(RelayError::IncorrectChecksum(_))
+        ));
+
+        // 3. Controllino 'C' (answerChecksumsInvalid) frame has valid XOR checksums,
+        //    yet must be rejected as IncorrectChecksum
+        let err_c = [b'C', 0, 0, b'C', 0, 0, 0, 0];
+        assert!(check_controllino_checksums(&err_c));
+        assert!(matches!(
+            validate_controllino_response(&sent.data, &err_c),
+            Err(RelayError::IncorrectChecksum(_))
+        ));
+
+        // 4. Controllino 'E' (answerError) frame has valid XOR checksums,
+        //    yet must be rejected as ControllinoCommandError
+        let err_e = ControllinoMessage::new(ControllinoMessageContent::new('E', 4, 0));
+        assert!(check_controllino_checksums(&err_e.data));
+        assert!(matches!(
+            validate_controllino_response(&sent.data, &err_e.data),
+            Err(RelayError::ControllinoCommandError(_))
+        ));
+
+        // 5. Valid-checksum frame from a different command/relay (e.g. stale frame in RX buffer)
+        //    must be rejected as UnexpectedResponse
+        let stale = ControllinoMessage::new(ControllinoMessageContent::new('U', 4, 0));
+        assert!(check_controllino_checksums(&stale.data));
+        assert!(matches!(
+            validate_controllino_response(&sent.data, &stale.data),
+            Err(RelayError::UnexpectedResponse(_))
+        ));
+    }
+
+    #[test]
+    // Verifies ActuateControllino::actuate() rejects 'C', 'E', and mismatched responses end-to-end.
+    /// [utest->SW_REQ__relays__actuate_controllino]
+    fn test_actuate_controllino_rejects_error_and_mismatched_responses() {
+        let mut config: ConfigData =
+            read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
+        config.controllino_relay.active = false;
+        config.controllino_relay.controllino_processing_millis = 0;
+
+        let cmd = InternalCommand::SwitchOn(AquariumDevice::Heater);
+        let expected_sent = create_command_message(cmd.clone(), &config.controllino_relay).unwrap();
+
+        let mut actuator = ActuateControllino::new(config.controllino_relay.clone()).unwrap();
+
+        // Valid echo -> Ok(())
+        actuator.serial_port_opt =
+            Some(Box::new(MockSerialPort::with_response(&expected_sent.data)));
+        assert!(actuator.actuate(&cmd).is_ok());
+
+        // Controllino 'C' (invalid request checksums) -> Err(IncorrectChecksum)
+        let err_c = [b'C', 0, 0, b'C', 0, 0, 0, 0];
+        actuator.serial_port_opt = Some(Box::new(MockSerialPort::with_response(&err_c)));
+        assert!(matches!(
+            actuator.actuate(&cmd),
+            Err(RelayError::IncorrectChecksum(_))
+        ));
+
+        // Controllino 'E' (unrecognized command) -> Err(ControllinoCommandError)
+        let err_e = ControllinoMessage::new(ControllinoMessageContent::new('E', 0, 0));
+        actuator.serial_port_opt = Some(Box::new(MockSerialPort::with_response(&err_e.data)));
+        assert!(matches!(
+            actuator.actuate(&cmd),
+            Err(RelayError::ControllinoCommandError(_))
+        ));
+
+        // Stale / mismatched frame -> Err(UnexpectedResponse)
+        let stale = ControllinoMessage::new(ControllinoMessageContent::new('H', 0, 0));
+        actuator.serial_port_opt = Some(Box::new(MockSerialPort::with_response(&stale.data)));
+        assert!(matches!(
+            actuator.actuate(&cmd),
+            Err(RelayError::UnexpectedResponse(_))
         ));
     }
 }
