@@ -96,7 +96,7 @@ pub trait FoodInjectionTrait {
     /// - An attempt to set a device to an undefined state (e.g., `UndefinedTargetStateSkimmer`).
     ///
     #[allow(async_fn_in_trait)]
-    /// [impl->swreq~food_execute_schedule~1]
+    /// [impl->SW_REQ__food__execute_schedule]
     async fn inject_food(
         &mut self,
         feed_channels: &mut FeedChannels,
@@ -696,7 +696,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies switch_skimmer_pumps_feeder returns UndefinedTargetState error when actuators are set to Undefined.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_switch_skimmer_pumps_feeder_undefined_states() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -734,7 +734,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies switch_skimmer_pumps_feeder returns RelayManagerSend error when channel send fails.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_switch_skimmer_pumps_feeder_send_error() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -766,7 +766,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies switch_skimmer_pumps_feeder returns RelayManagerReceive error when relay manager response channel is closed.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_switch_skimmer_pumps_feeder_receive_error() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -802,7 +802,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies inject_food executes feed phases, switches actuator states, and performs final cleanup on success.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_inject_food_happy_path() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -842,7 +842,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies inject_food returns quit flag true when Quit signal is present before starting phase.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_inject_food_quit_interruption() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -888,7 +888,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies inject_food aborts immediately when Quit command is received during pause or feed sleep loops.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_inject_food_mid_phase_quit_interruption() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
@@ -933,7 +933,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies inject_food aborts further feed phases on switching error while accumulating errors during cleanup.
-    // [utest->swreq~food_execute_schedule~1]
+    // [utest->SW_REQ__food__execute_schedule]
     async fn test_inject_food_switch_error_aborts_and_cleans_up() {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);

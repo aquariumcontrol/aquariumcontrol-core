@@ -213,7 +213,7 @@ impl RelayManager {
     /// and communicate with other modules.    
     /// * `execution_config` - An execution configuration instance.
     ///
-    /// [impl->swreq~relay_control_actuators~1]
+    /// [impl->SW_REQ__relays__control_actuators]
     pub fn new(config: RelayManagerConfig, execution_config: ExecutionConfig) -> RelayManager {
         RelayManager {
             config,
@@ -563,7 +563,7 @@ impl RelayManager {
                     }
                 }
                 if let Err(_e) = tx.send(true) {
-                    // [impl->swreq~relays_log_flood_protection~1]
+                    // [impl->SW_REQ__relays__log_flood_protection]
                     if !lock_send {
                         #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                         #[cfg(not(tarpaulin_include))]
@@ -584,7 +584,7 @@ impl RelayManager {
                     lock_receive = false;
                 }
                 AquaChannelError::Disconnected => {
-                    // [impl->swreq~relays_log_flood_protection~1]
+                    // [impl->SW_REQ__relays__log_flood_protection]
                     if !lock_receive {
                         #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                         #[cfg(not(tarpaulin_include))]
@@ -634,7 +634,7 @@ pub mod tests {
     #[test]
     /// Verifies that `RelayManager::new()` initializes all channel lock flags to false.
     ///
-    /// [utest->swreq~relays_log_flood_protection~1]
+    /// [utest->SW_REQ__relays__log_flood_protection]
     fn test_relay_manager_lock_flags_initialization() {
         let config = RelayManagerConfig {
             active: true,
@@ -663,7 +663,7 @@ pub mod tests {
     #[tokio::test(flavor = "multi_thread")]
     /// Verifies that `process_actuation_request` sets and resets lock flags properly for log flood protection.
     ///
-    /// [utest->swreq~relays_log_flood_protection~1]
+    /// [utest->SW_REQ__relays__log_flood_protection]
     async fn test_relay_manager_process_actuation_request_log_flood_protection() {
         let config = RelayManagerConfig {
             active: true,
@@ -884,7 +884,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__control_actuators]
     async fn test_actuate_with_retries_retry_success() {
         let config = RelayManagerConfig {
             active: true,
@@ -911,7 +911,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__control_actuators]
     async fn test_actuate_with_retries_all_attempts_fail() {
         let config = RelayManagerConfig {
             active: true,
@@ -937,7 +937,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__control_actuators]
     async fn test_actuate_with_retries_checksum_flush_success() {
         let config = RelayManagerConfig {
             active: true,
@@ -968,7 +968,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__control_actuators]
     async fn test_actuate_with_retries_checksum_flush_fail() {
         let config = RelayManagerConfig {
             active: true,
@@ -1011,7 +1011,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__control_actuators]
     // [utest->SW_REQ__relays__controllino_heartbeat]
     async fn test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure() {
         let config = RelayManagerConfig {

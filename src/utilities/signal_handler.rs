@@ -205,7 +205,7 @@ pub async fn send_command(
 /// ```
 /// * `execution_config` - An execution configuration instance.
 ///
-/// [impl->swreq~utilities_process_signals~1]
+/// [impl->SW_REQ__utilities__process_signals]
 pub async fn handle_signals(
     term: Arc<AtomicBool>,
     mut signal_handler_channels: SignalHandlerChannels,
@@ -618,14 +618,14 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies send_command handles None channel options gracefully.
-    // [utest->swreq~utilities_process_signals~1]
+    // [utest->SW_REQ__utilities__process_signals]
     async fn test_send_command_none_channels() {
         send_command(InternalCommand::Quit, None, None, "test_thread").await;
     }
 
     #[tokio::test]
     // Verifies send_command sends command and receives acknowledgment successfully.
-    // [utest->swreq~utilities_process_signals~1]
+    // [utest->SW_REQ__utilities__process_signals]
     async fn test_send_command_success_with_ack() {
         let (mut tx_cmd, mut rx_cmd) = channel::<InternalCommand>(1, true);
         let (mut tx_ack, mut rx_ack) = channel::<bool>(1, true);
@@ -650,7 +650,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies send_command handles acknowledgment channel disconnection gracefully without panicking.
-    // [utest->swreq~utilities_process_signals~1]
+    // [utest->SW_REQ__utilities__process_signals]
     async fn test_send_command_ack_recv_error() {
         let (mut tx_cmd, _rx_cmd) = channel::<InternalCommand>(1, true);
         let (tx_ack, mut rx_ack) = channel::<bool>(1, true);
@@ -670,7 +670,7 @@ pub mod tests {
     #[tokio::test]
     #[should_panic(expected = "inconsistent channel parameters")]
     // Verifies handle_signals panics when TCP communication channels are inconsistent.
-    // [utest->swreq~utilities_process_signals~1]
+    // [utest->SW_REQ__utilities__process_signals]
     async fn test_handle_signals_inconsistent_tcp_channels_panics() {
         let term = Arc::new(AtomicBool::new(false));
         let mut channels = Channels::new_for_test();

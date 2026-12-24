@@ -273,7 +273,7 @@ impl SqlInterfaceHeatingStats {
     /// - The `heatingstats` table contains entries with `NULL` values (`DatabaseHeatingStatsTableContainsNull`).
     /// - The number of rows in the `heatingstats` table exceeds `max_rows_heating_stats` (`DatabaseHeatingStatsTableContainsTooManyRows`).
     ///
-    /// [impl->swreq~thermal_connect_heating_stats~1]
+    /// [impl->SW_REQ__thermal__connect_heating_stats]
     pub fn new(
         mut conn: PooledConn,
         max_rows_heating_stats: u64,

@@ -74,7 +74,7 @@ impl RefillChannels {
     /// # Arguments
     /// * `command` - The command string to verify.
     ///
-    /// [impl->swreq~water_channel_communication~1]
+    /// [impl->SW_REQ__water__channel_communication]
     pub fn send_to_relay_manager(
         &mut self,
         command: InternalCommand,

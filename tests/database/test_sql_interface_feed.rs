@@ -37,7 +37,7 @@ pub struct FeedEvent {
     feed_profile_id: i32,
 }
 
-/// [itest->swreq~food_connect_database~1]
+/// [itest->SW_REQ__food__connect_database]
 #[test]
 // This test case verifies the validation logic within the `SqlInterfaceFeed::new()` constructor.
 // It covers the following scenarios:
@@ -214,7 +214,7 @@ fn test_sql_interface_feed_new() {
     println!("* Succeeded: Initialization fails when connection is killed.");
 }
 
-/// [itest->swreq~food_read_profiles~1]
+/// [itest->SW_REQ__food__read_profiles]
 #[test]
 pub fn test_sql_interface_feed_profiles() {
     let config: ConfigData = read_config_file_with_test_database(
@@ -580,7 +580,7 @@ pub fn test_sql_interface_feed_profiles() {
     );
 }
 
-/// [itest->swreq~food_log_database~1]
+/// [itest->SW_REQ__food__log_database]
 #[test]
 // Test case includes all checks for this table combined in one function to limit the number of additional databases.
 // Test case uses test database #34.
@@ -693,7 +693,7 @@ pub fn test_sql_interface_feedlog() {
     ));
 }
 
-/// [itest->swreq~food_read_schedule~1]
+/// [itest->SW_REQ__food__read_schedule]
 #[test]
 // Test case includes all checks for this table combined in one function to limit the number of additional databases.
 // Test case uses test database #35.

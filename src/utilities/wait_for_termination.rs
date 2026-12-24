@@ -134,16 +134,16 @@ fn poll_termination_command<T: WaitForTerminationTrait + ?Sized>(
                 true
             }
             _ => {
-                // [impl->swreq~water_log_flood_protection~1]
-                // [impl->swreq~food_log_flood_protection~1]
-                // [impl->swreq~dispatch_log_flood_protection~1]
-                // [impl->swreq~mineral_log_flood_protection~1]
-                // [impl->swreq~recorder_log_flood_protection~1]
-                // [impl->swreq~relays_log_flood_protection~1]
-                // [impl->swreq~schedule_log_flood_protection~1]
-                // [impl->swreq~sensors_log_flood_protection~1]
-                // [impl->swreq~thermal_log_flood_protection~1]
-                // [impl->swreq~watchmen_log_flood_protection~1]
+                // [impl->SW_REQ__water__log_flood_protection]
+                // [impl->SW_REQ__food__log_flood_protection]
+                // [impl->SW_REQ__dispatch__log_flood_protection]
+                // [impl->SW_REQ__mineral__log_flood_protection]
+                // [impl->SW_REQ__recorder__log_flood_protection]
+                // [impl->SW_REQ__relays__log_flood_protection]
+                // [impl->SW_REQ__schedule__log_flood_protection]
+                // [impl->SW_REQ__sensors__log_flood_protection]
+                // [impl->SW_REQ__thermal__log_flood_protection]
+                // [impl->SW_REQ__watchmen__log_flood_protection]
                 if !*waiter.get_warn_lock_mut() {
                     warn!(
                         target: origin,
@@ -160,16 +160,16 @@ fn poll_termination_command<T: WaitForTerminationTrait + ?Sized>(
                 AquaChannelError::Full => { /* Not applicable. Do nothing */ }
                 AquaChannelError::Empty => { /* do nothing */ }
                 AquaChannelError::Disconnected => {
-                    // [impl->swreq~water_log_flood_protection~1]
-                    // [impl->swreq~food_log_flood_protection~1]
-                    // [impl->swreq~dispatch_log_flood_protection~1]
-                    // [impl->swreq~mineral_log_flood_protection~1]
-                    // [impl->swreq~recorder_log_flood_protection~1]
-                    // [impl->swreq~relays_log_flood_protection~1]
-                    // [impl->swreq~schedule_log_flood_protection~1]
-                    // [impl->swreq~sensors_log_flood_protection~1]
-                    // [impl->swreq~thermal_log_flood_protection~1]
-                    // [impl->swreq~watchmen_log_flood_protection~1]
+                    // [impl->SW_REQ__water__log_flood_protection]
+                    // [impl->SW_REQ__food__log_flood_protection]
+                    // [impl->SW_REQ__dispatch__log_flood_protection]
+                    // [impl->SW_REQ__mineral__log_flood_protection]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
+                    // [impl->SW_REQ__relays__log_flood_protection]
+                    // [impl->SW_REQ__schedule__log_flood_protection]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
+                    // [impl->SW_REQ__thermal__log_flood_protection]
+                    // [impl->SW_REQ__watchmen__log_flood_protection]
                     if !*waiter.get_error_lock_mut() {
                         error!(
                             target: origin,
@@ -234,16 +234,16 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies messaging wait_for_termination_async handles inapplicable commands and resets warning lock flag.
-    // [utest->swreq~water_log_flood_protection~1]
-    // [utest->swreq~food_log_flood_protection~1]
-    // [utest->swreq~dispatch_log_flood_protection~1]
-    // [utest->swreq~mineral_log_flood_protection~1]
-    // [utest->swreq~recorder_log_flood_protection~1]
-    // [utest->swreq~relays_log_flood_protection~1]
-    // [utest->swreq~schedule_log_flood_protection~1]
-    // [utest->swreq~sensors_log_flood_protection~1]
-    // [utest->swreq~thermal_log_flood_protection~1]
-    // [utest->swreq~watchmen_log_flood_protection~1]
+    // [utest->SW_REQ__water__log_flood_protection]
+    // [utest->SW_REQ__food__log_flood_protection]
+    // [utest->SW_REQ__dispatch__log_flood_protection]
+    // [utest->SW_REQ__mineral__log_flood_protection]
+    // [utest->SW_REQ__recorder__log_flood_protection]
+    // [utest->SW_REQ__relays__log_flood_protection]
+    // [utest->SW_REQ__schedule__log_flood_protection]
+    // [utest->SW_REQ__sensors__log_flood_protection]
+    // [utest->SW_REQ__thermal__log_flood_protection]
+    // [utest->SW_REQ__watchmen__log_flood_protection]
     async fn test_messaging_wait_for_termination_inhibition_flags() {
         #[cfg(not(target_os = "linux"))]
         let mut messaging = Messaging::new(MessagingConfig {}, ExecutionConfig::default())
@@ -284,7 +284,7 @@ pub mod tests {
 
     #[test]
     // Verifies synchronous wait_for_termination execution and state handling.
-    // [utest->swreq~dispatch_log_flood_protection~1]
+    // [utest->SW_REQ__dispatch__log_flood_protection]
     fn test_sync_wait_for_termination_and_disconnected_error_flag() {
         #[cfg(not(target_os = "linux"))]
         let mut messaging = Messaging::new(MessagingConfig {}, ExecutionConfig::default())
@@ -309,7 +309,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies wait_for_termination_async processes disconnected channel setting lock_error_channel_receive_termination.
-    // [utest->swreq~dispatch_log_flood_protection~1]
+    // [utest->SW_REQ__dispatch__log_flood_protection]
     async fn test_async_wait_for_termination_disconnected_error_flag() {
         #[cfg(not(target_os = "linux"))]
         let mut messaging = Messaging::new(MessagingConfig {}, ExecutionConfig::default())

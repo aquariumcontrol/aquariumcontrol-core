@@ -47,9 +47,9 @@ pub struct BallingEvent {
 // 3. Failure on Row Limit (DosingLog): Fails when `ballingdosinglog` exceeds its max row count.
 // 4. Deactivated Checks: Succeeds even with excess rows if the limits are set to 0.
 // Test case uses test database #57.
-// [itest->swreq~mineral_read_profiles~1]
-/// [itest->swreq~mineral_read_profiles~1]
-/// [itest->swreq~mineral_connect_database~1]
+// [itest->SW_REQ__mineral__read_profiles]
+/// [itest->SW_REQ__mineral__read_profiles]
+/// [itest->SW_REQ__mineral__connect_database]
 fn test_sql_interface_balling_new() {
     // --- Common Setup ---
     let config: ConfigData = read_config_file_with_test_database(
@@ -195,7 +195,7 @@ fn test_sql_interface_balling_new() {
 // Test case verifies the behavior of all functions accessing the Balling event log table.
 // They are all combined in one function to limit the number of additional databases.
 // Test case uses test database #30.
-/// [itest->swreq~mineral_log_database~1]
+/// [itest->SW_REQ__mineral__log_database]
 pub fn test_sql_interface_balling_events() {
     let pump_id = 1;
     let config: ConfigData = read_config_file_with_test_database(
@@ -311,7 +311,7 @@ pub fn test_sql_interface_balling_events() {
 }
 
 #[test]
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 // Test case verifies the behavior of all functions accessing the Balling set value table.
 // They are all combined in one function to limit the number of additional databases.
 // Test case uses test database #31.
@@ -437,7 +437,7 @@ pub fn test_sql_interface_balling_set_vals() {
 }
 
 #[test]
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 // This test case verifies the `insert_balling_event` function.
 // It ensures that a Balling dosing event is correctly inserted into the database
 // with the current database timestamp.

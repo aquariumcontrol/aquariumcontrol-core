@@ -28,7 +28,7 @@ use std::time::Duration;
 // 2. Failure on Row Limit: Fails when the `data` table exceeds its max row count.
 // 3. Deactivated Check: Succeeds even with excess rows if the limit is set to 0.
 // Test case uses test database #58.
-// [itest->swreq~recorder_connect_database~1]
+// [itest->SW_REQ__recorder__connect_database]
 fn test_sql_interface_data_new() {
     // --- Common Setup ---
     let config: ConfigData = read_config_file_with_test_database(
@@ -342,7 +342,7 @@ pub fn check_database_row_if_all_null(conn: &mut PooledConn, timestamp: NaiveDat
 }
 
 #[test]
-// [itest->swreq~recorder_store_measurements~1]
+// [itest->SW_REQ__recorder__store_measurements]
 // Test case includes all checks for writing to the data table combined in one function to
 // limit the number of additional databases.
 // Test case uses test database #32.

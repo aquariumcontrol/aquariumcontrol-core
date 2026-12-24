@@ -183,7 +183,7 @@ pub struct ConfigData {
 /// - `ConfigError::TomlParse`: If the file's content is not valid TOML, or if its
 ///   structure does not match the `ConfigData` struct, preventing deserialization.
 ///
-/// [impl->swreq~utilities_parse_toml_config~1]
+/// [impl->SW_REQ__utilities__parse_toml_config]
 pub fn read_config_file(filename: String) -> Result<ConfigData, ConfigError> {
     #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
     info!(target: module_path!(), "reading configuration from {filename}");
@@ -311,7 +311,7 @@ pub mod tests {
 
     #[test]
     // Verifies that a valid TOML configuration file is parsed correctly.
-    // [utest->swreq~utilities_parse_toml_config~1]
+    // [utest->SW_REQ__utilities__parse_toml_config]
     pub fn test_parse_valid_toml_config() {
         let config: ConfigData =
             read_config_file("config/aquarium_control_test_generic.toml".to_string())
@@ -337,7 +337,7 @@ pub mod tests {
 
     #[test]
     // Verifies reading config file with test database override.
-    // [utest->swreq~utilities_parse_toml_config~1]
+    // [utest->SW_REQ__utilities__parse_toml_config]
     pub fn test_read_config_file_with_test_db_override() {
         let config: ConfigData = read_config_file_with_test_database(
             "config/aquarium_control_test_generic.toml".to_string(),
@@ -350,7 +350,7 @@ pub mod tests {
     #[test]
     #[should_panic(expected = "out of bounds")]
     // Verifies read_config_file_with_test_database panics when test_db_number is 0.
-    // [utest->swreq~utilities_parse_toml_config~1]
+    // [utest->SW_REQ__utilities__parse_toml_config]
     pub fn test_read_config_file_with_test_db_out_of_bounds_zero() {
         read_config_file_with_test_database(
             "config/aquarium_control_test_generic.toml".to_string(),
@@ -361,7 +361,7 @@ pub mod tests {
     #[test]
     #[should_panic(expected = "out of bounds")]
     // Verifies read_config_file_with_test_database panics when test_db_number is greater than 99.
-    // [utest->swreq~utilities_parse_toml_config~1]
+    // [utest->SW_REQ__utilities__parse_toml_config]
     pub fn test_read_config_file_with_test_db_out_of_bounds_over_99() {
         read_config_file_with_test_database(
             "config/aquarium_control_test_generic.toml".to_string(),
@@ -372,7 +372,7 @@ pub mod tests {
     #[test]
     #[should_panic(expected = "Could not read file")]
     // Verifies read_config_file panics when reading a non-existent configuration file.
-    // [utest->swreq~utilities_parse_toml_config~1]
+    // [utest->SW_REQ__utilities__parse_toml_config]
     pub fn test_read_config_file_non_existent_file() {
         let _ = read_config_file("non_existent_file.toml".to_string());
     }

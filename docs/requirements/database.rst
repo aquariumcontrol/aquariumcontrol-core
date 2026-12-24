@@ -16,7 +16,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__database__low_level_interface
    :verification_method: integration_test
    :tags: needs_impl, needs_itest
-   :legacy_id: swreq~database_low_level_interface~1
    :version: 1
 
    The ``SqlInterface`` component shall provide the shared low-level SQL database communication layer used across all control subsystems:

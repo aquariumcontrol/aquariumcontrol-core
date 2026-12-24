@@ -250,7 +250,7 @@ impl Dht {
     ///
     /// # Returns
     /// A new **`Dht` struct**, ready to read temperature and humidity.
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub fn new(
         config: DhtConfig,
         gpio_opt: Option<Gpio>,
@@ -808,7 +808,7 @@ impl Dht {
 
     /// Handles log flood protection logic when reading from the DHT sensor.
     ///
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub(crate) fn handle_dht_read_result_log_flood(
         &mut self,
         result: &Result<(f32, f32), DhtError>,
@@ -822,7 +822,7 @@ impl Dht {
                     source: _
                 }
             ) {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_failed_after_retries {
                     // avoid log flooding
                     log_error_chain(
@@ -850,7 +850,7 @@ impl Dht {
 
     /// Writes the DHT measurement result to shared mutex while managing log flood protection.
     ///
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub(crate) fn write_dht_result_to_mutex(
         &mut self,
         result: Result<(f32, f32), DhtError>,
@@ -864,7 +864,7 @@ impl Dht {
                 self.lock_error_mutex = false;
             }
             Err(e) => {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_mutex {
                     self.lock_error_mutex = true;
                     error!(target: module_path!(), "error locking mutex for dht result ({e:?})");
@@ -894,7 +894,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly processes the bit information into an array.
     // The test case does not require any communication with SQL database.
     pub fn test_dht_calc_byte_array() {
@@ -925,7 +925,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly calculates a valid checksum.
     // Test case does not require any communication with the database.
     pub fn test_dht_calc_checksum_valid() {
@@ -941,7 +941,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly calculates an invalid checksum.
     // Test case does not require any communication with the database.
     pub fn test_dht_calc_checksum_error() {
@@ -955,7 +955,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given valid input data.
     // Test case does not require any communication with the database.
@@ -977,7 +977,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given invalid input data for the humidity.
     // Test case does not require any communication with the database.
@@ -993,7 +993,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given invalid input data for the temperature.
     // Test case does not require any communication with the database.
@@ -1009,7 +1009,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_log_flood_protection~1]
+    // [utest->SW_REQ__sensors__log_flood_protection]
     // Test case checks if the implementation correctly calculates the bit array from
     // a sample set of GPIO pin timings.
     // Test case does not require any communication with the database.
@@ -1042,7 +1042,7 @@ pub mod tests {
     #[test]
     /// Verifies that Dht initializes lock flags to false and manages log flood suppression properly.
     ///
-    /// [utest->swreq~sensors_log_flood_protection~1]
+    /// [utest->SW_REQ__sensors__log_flood_protection]
     fn test_dht_lock_flags_log_flood_protection() {
         use crate::sensors::dht_config::DhtConfig;
         use crate::utilities::check_mutex_access_duration::CheckMutexAccessDurationTrait;

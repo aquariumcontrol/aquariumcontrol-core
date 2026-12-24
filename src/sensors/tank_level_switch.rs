@@ -362,7 +362,7 @@ impl TankLevelSwitch {
     /// - `TankLevelSwitchError::InputPinNotProvided`: If in hardware mode but the GPIO
     ///   input pin is not available.
     ///
-    /// [impl->swreq~sensors_tank_level_switch_preprocessing~1]
+    /// [impl->SW_REQ__sensors__tank_level_switch_preprocessing]
     pub fn update_tank_level_switch_signals(
         &mut self,
         tx_tank_level_switch_to_tcp_opt: &mut Option<AquaSender<InternalCommand>>,
@@ -447,8 +447,8 @@ impl TankLevelSwitch {
     ///   The stabilized signal only changes to `false` after this counter exceeds the configured
     ///   threshold, preventing flickering from momentary low readings.
     ///
-    /// [impl->swreq~sensors_tank_level_switch_preprocessing~1]
-    /// [impl->swreq~sensors_tank_level_switch_invalid~1]
+    /// [impl->SW_REQ__sensors__tank_level_switch_preprocessing]
+    /// [impl->SW_REQ__sensors__tank_level_switch_invalid]
     fn calc_tank_level_switch_position_stabilized(&mut self) {
         if self.tank_level_switch_invalid {
             // go to safe position if the input signal is invalid
@@ -629,14 +629,14 @@ impl TankLevelSwitch {
 
     /// Handles log flood protection logic for update result errors.
     ///
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub(crate) fn handle_update_result_log_flood(
         &mut self,
         update_result: &Result<(), TankLevelSwitchError>,
     ) {
         if let Err(e) = update_result {
             if matches!(e, TankLevelSwitchError::InputPinNotProvided(_)) {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_input_pin_none {
                     log_error_chain(
                         // not required during testing
@@ -647,7 +647,7 @@ impl TankLevelSwitch {
                     self.lock_error_input_pin_none = true;
                 }
             } else if matches!(e, TankLevelSwitchError::SimulatorCommunicationError { .. }) {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_simulator_communication {
                     log_error_chain(
                         // not required during testing
@@ -658,7 +658,7 @@ impl TankLevelSwitch {
                     self.lock_error_simulator_communication = true;
                 }
             } else if matches!(e, TankLevelSwitchError::SimulatorChannelNotProvided(_)) {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_channel_not_provided {
                     log_error_chain(
                         // not required during testing
@@ -685,7 +685,7 @@ impl TankLevelSwitch {
 
     /// Writes calculated signals to mutex while managing log flood protection.
     ///
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub(crate) fn write_signals_to_mutex(
         &mut self,
         mutex_tank_level_switch_signals: &Arc<Mutex<TankLevelSwitchSignals>>,
@@ -701,7 +701,7 @@ impl TankLevelSwitch {
                 self.lock_error_mutex_poisoned = false;
             }
             Err(e) => {
-                // [impl->swreq~sensors_log_flood_protection~1]
+                // [impl->SW_REQ__sensors__log_flood_protection]
                 if !self.lock_error_mutex_poisoned {
                     error!(target: module_path!(), "Could not lock mutex ({e:?}).");
                 }
@@ -725,7 +725,7 @@ pub mod tests {
 
     #[test]
     // Verifies that TankLevelSwitch initializes lock flags to false and handles log flood protection.
-    // [utest->swreq~sensors_log_flood_protection~1]
+    // [utest->SW_REQ__sensors__log_flood_protection]
     fn test_tank_level_switch_lock_flags_log_flood_protection() {
         let config = TankLevelSwitchConfig {
             active: true,
@@ -817,7 +817,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_tank_level_switch_preprocessing~1]
+    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
     // Verifies calc_tank_level_switch_position_stabilized applies immediate high-water transitions, asymmetric low-water delay counters, and invalid signal overrides.
     fn test_calc_tank_level_switch_position_stabilized_asymmetric_delay() {
         let config = TankLevelSwitchConfig {
@@ -864,7 +864,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_tank_level_switch_preprocessing~1]
+    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
     // Verifies update_tank_level_switch_signals returns SimulatorChannelNotProvided when simulator channels are missing.
     fn test_update_tank_level_switch_signals_simulator_channel_not_provided() {
         let config = TankLevelSwitchConfig {
@@ -893,7 +893,7 @@ pub mod tests {
     }
 
     #[tokio::test]
-    // [utest->swreq~sensors_tank_level_switch_preprocessing~1]
+    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
     // Verifies update_tank_level_switch_signals returns error when simulator responds with error.
     async fn test_update_tank_level_switch_signals_simulator_responds_with_error() {
         let config = TankLevelSwitchConfig {
@@ -957,7 +957,7 @@ pub mod tests {
     }
 
     #[tokio::test]
-    // [utest->swreq~sensors_tank_level_switch_preprocessing~1]
+    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
     // Verifies execute returns SimulatorChannelNotProvided when configured for simulator mode without TCP channels.
     async fn test_execute_simulator_channel_not_provided() {
         use crate::launch::channels::channel;

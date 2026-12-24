@@ -73,7 +73,7 @@ pub trait MineralInjectionTrait {
     /// - The `u32` is the actual duration (in milliseconds) the pump ran before stopping or being interrupted.
     ///
     #[allow(async_fn_in_trait)]
-    /// [impl->swreq~mineral_calc_duration~1]
+    /// [impl->SW_REQ__mineral__calc_duration]
     async fn inject_mineral(
         &mut self,
         balling_channels: &mut BallingChannels,
@@ -230,7 +230,7 @@ pub mod tests {
 
     #[tokio::test]
     // Test case checks that send_and_confirm returns gracefully when send_to_relay_manager fails.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub async fn test_send_and_confirm_send_failure() {
         let mut channels = Channels::new_for_test();
 
@@ -249,7 +249,7 @@ pub mod tests {
 
     #[tokio::test]
     // Test case checks that send_and_confirm handles receive failure gracefully when relay manager receiver is dropped.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub async fn test_send_and_confirm_recv_failure() {
         let mut channels = Channels::new_for_test();
 
@@ -268,7 +268,7 @@ pub mod tests {
 
     #[tokio::test]
     // Test case checks that send_and_confirm completes successfully when relay manager responds with confirmation.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub async fn test_send_and_confirm_success() {
         let mut channels = Channels::new_for_test();
 

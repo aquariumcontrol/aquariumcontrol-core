@@ -118,7 +118,7 @@ impl Monitors {
     /// # Returns
     /// A new **`Monitors` struct**, ready to perform its monitoring tasks.
     ///
-    /// [impl->swreq~watchmen_self_monitoring~1]
+    /// [impl->SW_REQ__watchmen__self_monitoring]
     pub fn new(config: MonitorsConfig) -> Monitors {
         Self {
             config,
@@ -281,7 +281,7 @@ impl Monitors {
 
     /// Log flood protection for monitors inhibition state log.
     ///
-    /// [impl->swreq~watchmen_log_flood_protection~1]
+    /// [impl->SW_REQ__watchmen__log_flood_protection]
     pub(crate) fn update_inhibition_log_flood(&mut self, monitors_inhibited: bool) {
         if monitors_inhibited {
             if !self.lock_info_monitors_inhibited {
@@ -299,7 +299,7 @@ impl Monitors {
 
     /// Log flood protection for refill channel receive errors.
     ///
-    /// [impl->swreq~watchmen_log_flood_protection~1]
+    /// [impl->SW_REQ__watchmen__log_flood_protection]
     pub(crate) fn handle_refill_receive_log_flood(
         &mut self,
         result: &Result<RefillMonitorView, AquaChannelError>,
@@ -311,7 +311,7 @@ impl Monitors {
             #[cfg(feature = "debug_channels")]
             Err(AquaChannelError::Full) => {}
             Err(_e @ AquaChannelError::Disconnected) => {
-                // [impl->swreq~watchmen_log_flood_protection~1]
+                // [impl->SW_REQ__watchmen__log_flood_protection]
                 if !self.lock_error_receive_refill {
                     #[cfg(all(not(test), not(feature = "test-utils")))]
                     error!(target: module_path!(), "Error when trying to receive from refill: {_e}");
@@ -323,7 +323,7 @@ impl Monitors {
 
     /// Log flood protection for Atlas Scientific channel receive errors.
     ///
-    /// [impl->swreq~watchmen_log_flood_protection~1]
+    /// [impl->SW_REQ__watchmen__log_flood_protection]
     pub(crate) fn handle_atlas_scientific_receive_log_flood(
         &mut self,
         result: &Result<AtlasScientificMonitorView, AquaChannelError>,
@@ -335,7 +335,7 @@ impl Monitors {
             #[cfg(feature = "debug_channels")]
             Err(AquaChannelError::Full) => {}
             Err(_e @ AquaChannelError::Disconnected) => {
-                // [impl->swreq~watchmen_log_flood_protection~1]
+                // [impl->SW_REQ__watchmen__log_flood_protection]
                 if !self.lock_error_receive_atlas_scientific {
                     #[cfg(all(not(test), not(feature = "test-utils")))]
                     error!(target: module_path!(), "Error when trying to receive from atlas_scientific: {_e}");
@@ -398,7 +398,7 @@ pub mod tests {
     #[test]
     /// Verifies that Monitors initializes lock flags to false and handles log flood protection.
     ///
-    /// [utest->swreq~watchmen_log_flood_protection~1]
+    /// [utest->SW_REQ__watchmen__log_flood_protection]
     fn test_monitors_lock_flags_log_flood_protection() {
         let config = MonitorsConfig {
             active: true,
@@ -474,7 +474,7 @@ pub mod tests {
 
     #[test]
     // Verifies append_refill_monitor_view appends views and evicts oldest elements when exceeding max length.
-    // [utest->swreq~watchmen_self_monitoring~1]
+    // [utest->SW_REQ__watchmen__self_monitoring]
     fn test_append_refill_monitor_view_max_capacity_eviction() {
         let config = MonitorsConfig {
             active: true,
@@ -511,7 +511,7 @@ pub mod tests {
 
     #[test]
     // Verifies append_atlas_scientific_monitor_view appends views and evicts oldest elements when exceeding max length.
-    // [utest->swreq~watchmen_self_monitoring~1]
+    // [utest->SW_REQ__watchmen__self_monitoring]
     fn test_append_atlas_scientific_monitor_view_max_capacity_eviction() {
         let config = MonitorsConfig {
             active: true,
@@ -551,7 +551,7 @@ pub mod tests {
 
     #[test]
     // Verifies log flood protection error locks reset when receiving valid Ok results.
-    // [utest->swreq~watchmen_log_flood_protection~1]
+    // [utest->SW_REQ__watchmen__log_flood_protection]
     fn test_log_flood_protection_reset_on_ok_result() {
         let config = MonitorsConfig {
             active: true,

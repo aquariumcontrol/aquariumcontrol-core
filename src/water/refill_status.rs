@@ -46,7 +46,7 @@ pub mod tests {
 
     #[test]
     // Verifies RefillStatus default trait initialization.
-    // [utest->swreq~water_determine_refill~1]
+    // [utest->SW_REQ__water__determine_refill]
     fn test_refill_status_default() {
         let status = RefillStatus::default();
         assert!(!status.refill_in_progress_live);
@@ -57,7 +57,7 @@ pub mod tests {
 
     #[test]
     // Verifies RefillStatus description output and flag precedence.
-    // [utest->swreq~water_determine_refill~1]
+    // [utest->SW_REQ__water__determine_refill]
     fn test_refill_status_description() {
         let mut status = RefillStatus::default();
 

@@ -22,7 +22,7 @@ impl Petting {
     /// # Returns
     /// A new `Petting` struct.
     ///
-    /// [impl->swreq~watchmen_pet_watchdog~1]
+    /// [impl->SW_REQ__watchmen__pet_watchdog]
     pub fn new() -> Petting {
         Petting {}
     }
@@ -78,7 +78,7 @@ pub mod tests {
 
     #[test]
     // Verifies Petting constructor and Default trait implementation.
-    // [utest->swreq~watchmen_pet_watchdog~1]
+    // [utest->SW_REQ__watchmen__pet_watchdog]
     fn test_petting_new_and_default() {
         let _p1 = Petting::new();
         let _p2 = Petting::default();
@@ -86,7 +86,7 @@ pub mod tests {
 
     #[test]
     // Verifies PettingTrait::pet writes heartbeat string to file.
-    // [utest->swreq~watchmen_pet_watchdog~1]
+    // [utest->SW_REQ__watchmen__pet_watchdog]
     fn test_petting_pet_writes_heartbeat_file() {
         let temp_file = NamedTempFile::new().unwrap();
         let filepath = temp_file.path().to_str().unwrap();
@@ -100,7 +100,7 @@ pub mod tests {
 
     #[test]
     // Verifies PettingTrait::pet handles file write errors gracefully without panicking.
-    // [utest->swreq~watchmen_pet_watchdog~1]
+    // [utest->SW_REQ__watchmen__pet_watchdog]
     fn test_petting_pet_handles_write_error_gracefully() {
         let mut petting = Petting::new();
         petting.pet("/non_existent_directory_12345/watchdog", "HEARTBEAT");

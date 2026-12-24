@@ -125,7 +125,7 @@ impl PublishPid {
     /// - `PublishPidError::UnableToWritePidFile`: If writing the current process's PID to
     ///   the file fails, for example due to insufficient write permissions or an invalid path.
     ///
-    /// [impl->swreq~utilities_write_pid_file~1]
+    /// [impl->SW_REQ__utilities__write_pid_file]
     pub fn new(config: PublishPidConfig) -> Result<PublishPid, PublishPidError> {
         match fs::read_to_string(&config.pid_filename) {
             Ok(file_data) => {
@@ -211,7 +211,7 @@ pub mod tests {
 
     #[test]
     // Verifies erase_pid writes 0 to the PID file.
-    // [utest->swreq~utilities_write_pid_file~1]
+    // [utest->SW_REQ__utilities__write_pid_file]
     fn test_erase_pid_writes_zero() {
         let temp_file = NamedTempFile::new().unwrap();
         let pid_filename = temp_file.path().to_str().unwrap().to_string();
@@ -229,7 +229,7 @@ pub mod tests {
 
     #[test]
     // Verifies PublishPid::new overwrites an existing file containing 0 or whitespace.
-    // [utest->swreq~utilities_write_pid_file~1]
+    // [utest->SW_REQ__utilities__write_pid_file]
     fn test_publish_pid_overwrites_zero_or_empty_file() {
         let temp_file = NamedTempFile::new().unwrap();
         let pid_filename = temp_file.path().to_str().unwrap().to_string();
@@ -252,7 +252,7 @@ pub mod tests {
 
     #[test]
     // Verifies PublishPid error paths for unable to read or write file errors.
-    // [utest->swreq~utilities_write_pid_file~1]
+    // [utest->SW_REQ__utilities__write_pid_file]
     fn test_publish_pid_unable_to_read_or_write_error() {
         // Read error: directory path specified as pid filename
         let temp_dir = tempfile::tempdir().unwrap();

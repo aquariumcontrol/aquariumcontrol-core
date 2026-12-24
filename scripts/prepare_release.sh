@@ -16,8 +16,9 @@
 #        tests/reports/tarpaulin/<version>/<YYYYMMDD>_linux_tarpaulin-report.html
 #   4. Measure code coverage with llvm-cov and store report under
 #        tests/reports/llvm-cov/<version>/<YYYYMMDD>_linux/
-#   5. Generate requirements coverage report with OpenFastTrace (`oft`) and store under
-#        tests/reports/requirements/<version>/<YYYYMMDD>_linux_requirements-coverage.html
+#   5. Build and validate Sphinx-Needs requirements traceability via
+#        aquariumcontrol-doc and archive traceability report + needs.json under
+#        tests/reports/requirements/<version>/
 #   6. Cross-compile for Raspberry Pi 4 in release configuration
 #        (default target: aarch64-unknown-linux-gnu, features: target_hw).
 #   7. Create an annotated semver Git tag (v<version>).
@@ -51,6 +52,7 @@ BUILDER="cargo"
 TARPAULIN_TIMEOUT="6000"
 LLVM_COV_TOOLCHAIN="nightly"
 LLVM_COV_IGNORE_REGEX='(main\.rs|.*_channels\.rs|mock.*\.rs|pingable\.rs|privilege_check\.rs|recorder_data_frame\.rs)'
+DOC_DIR="$(cd "$REPO_ROOT/.." && pwd)/aquariumcontrol-doc"
 ALLOW_DIRTY=0
 DRY_RUN=0
 
@@ -85,6 +87,8 @@ Options:
                                 (default: ${LLVM_COV_TOOLCHAIN})
   --llvm-cov-ignore-regex <re>  Filename regex excluded from llvm-cov reports
                                 (default: ${LLVM_COV_IGNORE_REGEX})
+  --doc-dir <path>              Path to aquariumcontrol-doc checkout for Step 5
+                                (default: ${DOC_DIR})
   --allow-dirty                 Allow uncommitted tracked changes before tagging
   --dry-run                     Run pre-flight & file checks, then print planned Steps 2-7
   -h, --help                    Show this help message
@@ -134,6 +138,11 @@ while [[ $# -gt 0 ]]; do
         --llvm-cov-ignore-regex)
             [[ $# -ge 2 ]] || die "Missing value for $1"
             LLVM_COV_IGNORE_REGEX="$2"
+            shift 2
+            ;;
+        --doc-dir)
+            [[ $# -ge 2 ]] || die "Missing value for $1"
+            DOC_DIR="$2"
             shift 2
             ;;
         --allow-dirty)
@@ -207,9 +216,12 @@ info "Git tag to build: $TAG_NAME"
 info "RPi 4 target:     $RPI_TARGET (builder: $BUILDER, features: $RELEASE_FEATURES)"
 
 # Required CLI tools
-for tool in git cargo rustup oft; do
+for tool in git cargo rustup make; do
     command -v "$tool" >/dev/null 2>&1 || die "Required tool '$tool' is not installed or not in PATH."
 done
+
+[[ -f "$DOC_DIR/Makefile" ]] \
+    || die "aquariumcontrol-doc Makefile not found at $DOC_DIR/Makefile (pass --doc-dir <path>)."
 
 cargo tarpaulin --version >/dev/null 2>&1 \
     || die "cargo-tarpaulin is not installed (install with: cargo install cargo-tarpaulin)."
@@ -479,22 +491,30 @@ else
 fi
 
 # ==============================================================================
-# Step 5: Requirements coverage report with OpenFastTrace (oft)
+# Step 5: Requirements traceability & validation with Sphinx-Needs
 # ==============================================================================
-log "Step 5/7: Generating requirements coverage report with OpenFastTrace (oft)"
+log "Step 5/7: Generating and validating requirements traceability with Sphinx-Needs"
 
 REQ_COV_OUT_DIR="$REPO_ROOT/tests/reports/requirements/${VERSION}"
-REQ_COV_REPORT_FILE="${REQ_COV_OUT_DIR}/${DATE_STAMP}_linux_requirements-coverage.html"
+REQ_COV_REPORT_FILE="${REQ_COV_OUT_DIR}/${DATE_STAMP}_linux_traceability.html"
+REQ_COV_NEEDS_FILE="${REQ_COV_OUT_DIR}/${DATE_STAMP}_linux_needs.json"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
+    info "[dry-run] make -C \"$DOC_DIR\" strict CORE_DIR=\"$REPO_ROOT\""
     info "[dry-run] mkdir -p \"$REQ_COV_OUT_DIR\""
-    info "[dry-run] oft trace doc src tests -o Html > \"$REQ_COV_REPORT_FILE\""
+    info "[dry-run] cp \"$DOC_DIR/docs/_build/html/system/traceability.html\" \"$REQ_COV_REPORT_FILE\""
+    info "[dry-run] cp \"$DOC_DIR/docs/_build/html/needs.json\" \"$REQ_COV_NEEDS_FILE\""
 else
+    make -C "$DOC_DIR" strict CORE_DIR="$REPO_ROOT"
     mkdir -p "$REQ_COV_OUT_DIR"
-    oft trace doc src tests -o Html > "$REQ_COV_REPORT_FILE"
+    cp "$DOC_DIR/docs/_build/html/system/traceability.html" "$REQ_COV_REPORT_FILE"
+    cp "$DOC_DIR/docs/_build/html/needs.json" "$REQ_COV_NEEDS_FILE"
     [[ -s "$REQ_COV_REPORT_FILE" ]] \
-        || die "Expected requirements coverage report not found or empty at $REQ_COV_REPORT_FILE"
-    ok "Requirements coverage report saved to: $REQ_COV_REPORT_FILE"
+        || die "Expected traceability report not found or empty at $REQ_COV_REPORT_FILE"
+    [[ -s "$REQ_COV_NEEDS_FILE" ]] \
+        || die "Expected needs.json export not found or empty at $REQ_COV_NEEDS_FILE"
+    ok "Traceability report saved to: $REQ_COV_REPORT_FILE"
+    ok "needs.json archive saved to:  $REQ_COV_NEEDS_FILE"
 fi
 
 # ==============================================================================

@@ -27,9 +27,9 @@ use std::collections::HashMap;
 // 1. `new()`: Happy path, failure on NULL, and failure on row limits.
 // 2. `read_schedule()`: Failure on invalid data (bad schedule type) and partial success.
 // Test case uses test database #63.
-// [itest->swreq~schedule_read_entries~1]
-// [itest->swreq~schedule_read_entries~1]
-// [itest->swreq~schedule_connect_database~1]
+// [itest->SW_REQ__schedule__read_entries]
+// [itest->SW_REQ__schedule__read_entries]
+// [itest->SW_REQ__schedule__connect_database]
 fn test_sql_interface_schedule_new_and_read() {
     // --- Common Setup ---
     let config: ConfigData = read_config_file_with_test_database(
@@ -194,7 +194,7 @@ fn test_sql_interface_schedule_new_and_read() {
 }
 
 #[test]
-// [itest->swreq~schedule_read_entries~1]
+// [itest->SW_REQ__schedule__read_entries]
 // Test case reads entries from the SQL database.
 // Since the application does not modify schedule data in the SQL database,
 // results are compared to fixed references.
@@ -281,7 +281,7 @@ pub fn test_sql_interface_schedule() {
 }
 
 #[test]
-// [itest->swreq~schedule_read_entries~1]
+// [itest->SW_REQ__schedule__read_entries]
 // Test case verifies that the correct error is returned when a schedule is not found.
 // Test case uses test database #53.
 pub fn test_sql_interface_schedule_not_found() {

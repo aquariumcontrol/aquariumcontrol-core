@@ -15,7 +15,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 /// Stores the content of the message and provides functionality for serialization and deserialization.
 ///
-/// [impl->swreq~dispatch_ipc_message_encoding~1]
+/// [impl->SW_REQ__dispatch__ipc_message_encoding]
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq)]
 pub struct Message {
     /// The domain (subsystem) the message is addressed to.
@@ -31,8 +31,8 @@ pub struct Message {
 impl Message {
     /// Creates a new `Message` instance with all its fields initialized to zero.
     ///
-    /// [impl->swreq~dispatch_process_posix_messages~1]
-    /// [impl->swreq~dispatch_ipc_message_encoding~1]
+    /// [impl->SW_REQ__dispatch__process_posix_messages]
+    /// [impl->SW_REQ__dispatch__ipc_message_encoding]
     pub fn new() -> Message {
         Message {
             domain: 0,
@@ -47,7 +47,7 @@ impl Message {
     /// The format is a 20-byte buffer where bytes 4-19 contain the little-endian
     /// representation of the four `i32` fields. Bytes 0-3 are currently unused (padding).
     ///
-    /// [impl->swreq~dispatch_ipc_message_encoding~1]
+    /// [impl->SW_REQ__dispatch__ipc_message_encoding]
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut buf = vec![0; 20];
         let domain_buf = self.domain.to_le_bytes();
@@ -88,7 +88,7 @@ impl Message {
     /// * `Ok(Message)` if parsing is successful.
     /// * `Err(&str)` if the buffer is too short.
     ///
-    /// [impl->swreq~dispatch_ipc_message_encoding~1]
+    /// [impl->SW_REQ__dispatch__ipc_message_encoding]
     pub fn from_bytes(msgbuf: &[u8]) -> Result<Message, &'static str> {
         if msgbuf.len() < 20 {
             return Err("Message buffer too short");
@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     // Verifies constructor and Default trait implementation for Message.
-    // [utest->swreq~dispatch_ipc_message_encoding~1]
+    // [utest->SW_REQ__dispatch__ipc_message_encoding]
     fn test_message_new_and_default() {
         let msg = Message::new();
         assert_eq!(msg.domain, 0);
@@ -139,7 +139,7 @@ mod tests {
 
     #[test]
     // Verifies round trip binary serialization and deserialization for Message.
-    // [utest->swreq~dispatch_ipc_message_encoding~1]
+    // [utest->SW_REQ__dispatch__ipc_message_encoding]
     fn test_message_to_from_bytes_round_trip() {
         let msg = Message {
             domain: 1,
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     // Verifies error handling when deserializing a message buffer that is too short.
-    // [utest->swreq~dispatch_ipc_message_encoding~1]
+    // [utest->SW_REQ__dispatch__ipc_message_encoding]
     fn test_message_from_bytes_buffer_too_short() {
         let short_buffer = vec![0u8; 19];
         let result = Message::from_bytes(&short_buffer);
@@ -169,7 +169,7 @@ mod tests {
 
     #[test]
     // Verifies Copy, Clone, and Debug trait implementations for Message.
-    // [utest->swreq~dispatch_ipc_message_encoding~1]
+    // [utest->SW_REQ__dispatch__ipc_message_encoding]
     fn test_message_copy_clone_debug() {
         let msg = Message {
             domain: 10,

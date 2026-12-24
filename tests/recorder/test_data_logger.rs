@@ -132,7 +132,7 @@ fn prepare_data_logger_test_rig(
 // Verifies that `DataLogger::new()` successfully creates and resets all
 // specified output files when `output_to_disk` is enabled.
 //
-// [itest->swreq~recorder_store_measurements~1]
+// [itest->SW_REQ__recorder__store_measurements]
 fn test_new_success_with_file_creation() {
     // 1. Setup
     let global_config =
@@ -156,8 +156,8 @@ fn test_new_success_with_file_creation() {
 // Tests one full cycle of the `execute` loop, verifying that data is
 // correctly acquired from mutexes, filtered, and injected.
 //
-// [itest->swreq~recorder_store_measurements~1]
-// [itest->swreq~recorder_apply_iir_filter~1]
+// [itest->SW_REQ__recorder__store_measurements]
+// [itest->SW_REQ__recorder__apply_iir_filter]
 fn test_execute_data_aggregation_and_injection() {
     // 1. Setup
     let global_config =
@@ -248,7 +248,7 @@ fn test_execute_data_aggregation_and_injection() {
 // Verifies that the `execute` loop correctly writes sensor and state
 // data to files when `output_to_disk` is enabled.
 //
-// [itest->swreq~recorder_store_measurements~1]
+// [itest->SW_REQ__recorder__store_measurements]
 fn test_execute_file_output() {
     // 1. Setup
     let global_config =

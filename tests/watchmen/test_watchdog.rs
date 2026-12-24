@@ -70,7 +70,7 @@ fn execute_blocking(
 
 #[test]
 // test if Watchdog::new fails if the configuration contains an empty watchdog filename
-/// [itest->swreq~watchmen_pet_watchdog~1]
+/// [itest->SW_REQ__watchmen__pet_watchdog]
 fn test_new_fails_with_empty_filename() {
     // Arrange
     let mut config: ConfigData =
@@ -103,7 +103,7 @@ fn test_new_fails_with_empty_heartbeat() {
 }
 
 #[test]
-// [itest->swreq~watchmen_self_monitoring~1]
+// [itest->SW_REQ__watchmen__self_monitoring]
 // test if Watchdog::new fails if the configuration contains an empty deactivation message
 fn test_new_fails_with_empty_deactivation_message() {
     // Arrange
@@ -122,7 +122,7 @@ fn test_new_fails_with_empty_deactivation_message() {
 }
 
 #[test]
-// [itest->swreq~watchmen_self_monitoring~1]
+// [itest->SW_REQ__watchmen__self_monitoring]
 // test if Watchdog::new fails if the configuration contains identical heartbeat and deactivation messages
 fn test_new_fails_with_identical_messages() {
     // Arrange
@@ -145,7 +145,7 @@ fn test_new_fails_with_identical_messages() {
 }
 
 #[test]
-// [itest->swreq~watchmen_pet_watchdog~1]
+// [itest->SW_REQ__watchmen__pet_watchdog]
 // test if Watchdog::new fails if the configuration contains a zero-heartbeat duration
 fn test_new_fails_with_zero_heartbeat_duration() {
     // Arrange
@@ -165,7 +165,7 @@ fn test_new_fails_with_zero_heartbeat_duration() {
 
 #[test]
 // test if the watchdog is executing the petting in time
-// [itest->swreq~watchmen_reboot_on_stall~1]
+// [itest->SW_REQ__watchmen__reboot_on_stall]
 fn test_watchdog_execute_petting() {
     let config: ConfigData =
         read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -256,7 +256,7 @@ fn test_watchdog_execute_petting() {
 
 #[test]
 // test if the watchdog is writing the right heartbeat messages to the watchdog file
-// [itest->swreq~watchmen_reboot_on_stall~1]
+// [itest->SW_REQ__watchmen__reboot_on_stall]
 fn test_watchdog_check_heartbeat_message() {
     let mut config: ConfigData =
         read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();

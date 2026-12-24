@@ -194,7 +194,7 @@ impl Balling {
     /// - It fails to calculate the initial countdown for any pump due to a database error
     ///   or data conversion issue.
     ///
-    /// [impl->swreq~mineral_read_profiles~1]
+    /// [impl->SW_REQ__mineral__read_profiles]
     pub fn new(
         config: BallingConfig,
         database_ping_interval: Duration,
@@ -446,7 +446,7 @@ impl Balling {
     /// Returns `0` if either `dosing_speed` or `dosing_volume` is zero or negative,
     /// indicating that no dosing should occur due to invalid parameters.
     ///
-    /// [impl->swreq~mineral_calc_duration~1]
+    /// [impl->SW_REQ__mineral__calc_duration]
     fn calc_target_dosing_duration_millis(balling_setval: &BallingSetVal) -> u32 {
         if balling_setval.dosing_speed > 0.0 && balling_setval.dosing_volume > 0.0 {
             let dosing_duration_seconds =
@@ -550,7 +550,7 @@ impl Balling {
                         &balling_setval,
                         actual_dosing_duration_millis,
                     );
-                    // [impl->swreq~mineral_log_database~1]
+                    // [impl->SW_REQ__mineral__log_database]
                     let insert_res = if is_multi_thread {
                         tokio::task::block_in_place(|| {
                             sql_interface_balling
@@ -626,7 +626,7 @@ impl Balling {
     ///   specific SQL interface for Balling dosing operations.
     /// * `is_multi_thread` - A boolean indicating if the tokio runtime is running in multithreaded mode.
     ///
-    /// [impl->swreq~mineral_compute_due~1]
+    /// [impl->SW_REQ__mineral__compute_due]
     pub async fn execute(
         &mut self,
         mutex_device_scheduler_balling: Arc<tokio::sync::Mutex<i32>>,
@@ -662,7 +662,7 @@ impl Balling {
                 // and the monitoring period has passed (usually every 60 seconds)
 
                 // schedule check to see if actuation is allowed
-                // [impl->swreq~mineral_observe_schedule~1]
+                // [impl->SW_REQ__mineral__observe_schedule]
                 perform_schedule_check!(
                     balling_channels,
                     schedule_check_result,
@@ -722,7 +722,7 @@ impl Balling {
                 &mut balling_channels.rx_balling_from_signal_handler,
                 Some(&mut balling_channels.rx_balling_from_messaging),
             );
-            // [impl->swreq~mineral_manual_dosing~1]
+            // [impl->SW_REQ__mineral__manual_dosing]
             if self.execute_command_received && self.config.active && !self.execution_blocked {
                 let pump_device_opt = Self::get_pump_from_id(self.pump_id_requested);
                 if let Some((pump_id, pump_device)) = pump_device_opt {
@@ -755,7 +755,7 @@ impl Balling {
                 }
             }
 
-            // [impl->swreq~mineral_stop_indefinitely~1]
+            // [impl->SW_REQ__mineral__stop_indefinitely]
             if stop_command_received {
                 #[cfg(test)]
                 println!(
@@ -765,7 +765,7 @@ impl Balling {
 
                 dosing_inhibited = true;
             }
-            // [impl->swreq~mineral_restart~1]
+            // [impl->SW_REQ__mineral__restart]
             if start_command_received {
                 #[cfg(test)]
                 println!(
@@ -812,7 +812,7 @@ pub mod tests {
     // Test case checks if the target dosing duration is calculated correctly
     // considering only valid input values.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub fn test_calc_target_dosing_duration_millis_happy_case() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -831,7 +831,7 @@ pub mod tests {
     // Test case checks if the target dosing duration is calculated correctly
     // using zero dosing speed as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub fn test_calc_target_dosing_duration_millis_zero_dosing_speed() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -850,7 +850,7 @@ pub mod tests {
     // Test case checks if the target dosing duration is calculated correctly
     // using negative dosing speed as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub fn test_calc_target_dosing_duration_millis_negative_dosing_speed() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -869,7 +869,7 @@ pub mod tests {
     // Test case checks if the target dosing duration is calculated correctly
     // using a zero dosing volume as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub fn test_calc_target_dosing_duration_millis_zero_dosing_volume() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -888,7 +888,7 @@ pub mod tests {
     // Test case checks if the target dosing duration is calculated correctly
     // using negative dosing volume as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_calc_duration~1]
+    /// [utest->SW_REQ__mineral__calc_duration]
     pub fn test_calc_target_dosing_duration_millis_negative_dosing_volume() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -907,7 +907,7 @@ pub mod tests {
     // Test case checks if the actual dosing duration is calculated correctly
     // considering only valid input values.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_log_database~1]
+    /// [utest->SW_REQ__mineral__log_database]
     pub fn test_calc_actual_dosing_volume_happy_case() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -926,7 +926,7 @@ pub mod tests {
     // Test case checks if the actual dosing duration is calculated correctly
     // using zero dosing speed as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_log_database~1]
+    /// [utest->SW_REQ__mineral__log_database]
     pub fn test_calc_actual_dosing_volume_zero_dosing_speed() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -945,7 +945,7 @@ pub mod tests {
     // Test case checks if the actual dosing duration is calculated correctly
     // using negative dosing speed as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_log_database~1]
+    /// [utest->SW_REQ__mineral__log_database]
     pub fn test_calc_actual_dosing_volume_negative_dosing_speed() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -964,7 +964,7 @@ pub mod tests {
     // Test case checks if the actual dosing duration is calculated correctly
     // using zero actual dosing duration as input.
     // The test case does not require any communication with the database.
-    /// [utest->swreq~mineral_log_database~1]
+    /// [utest->SW_REQ__mineral__log_database]
     pub fn test_calc_actual_dosing_volume_zero_actual_dosing_duration() {
         let balling_setval = BallingSetVal {
             pump_id: 1,
@@ -978,7 +978,7 @@ pub mod tests {
 
     #[test]
     // Test case checks that get_target_dosing_interval returns the correct dosing interval for valid pump IDs 1..=4.
-    /// [utest->swreq~mineral_read_profiles~1]
+    /// [utest->SW_REQ__mineral__read_profiles]
     pub fn test_get_target_dosing_interval_valid_pumps() {
         let config = BallingConfig {
             active: true,
@@ -1015,7 +1015,7 @@ pub mod tests {
 
     #[test]
     // Test case checks that get_target_dosing_interval returns CountdownCalculationInvalidPumpId for invalid pump IDs.
-    /// [utest->swreq~mineral_read_profiles~1]
+    /// [utest->SW_REQ__mineral__read_profiles]
     pub fn test_get_target_dosing_interval_invalid_pump_id() {
         let config = BallingConfig {
             active: true,
@@ -1041,7 +1041,7 @@ pub mod tests {
 
     #[test]
     // Verifies check_valid_dosing_intervals returns correct BallingError variants for invalid dosing intervals.
-    // [utest->swreq~mineral_read_profiles~1]
+    // [utest->SW_REQ__mineral__read_profiles]
     pub fn test_check_valid_dosing_intervals_validation_errors() {
         let mut config = BallingConfig {
             active: true,
@@ -1102,7 +1102,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_pump_from_id maps IDs 1..=4 to corresponding AquariumDevice variants and returns None for others.
-    // [utest->swreq~mineral_manual_dosing~1]
+    // [utest->SW_REQ__mineral__manual_dosing]
     pub fn test_get_pump_from_id_valid_and_invalid() {
         assert_eq!(
             Balling::get_pump_from_id(1),
@@ -1126,7 +1126,7 @@ pub mod tests {
 
     #[test]
     // Verifies calc_duration_until_next_dosing calculates correct countdown for overdue, future, and zero-interval cases.
-    // [utest->swreq~mineral_compute_due~1]
+    // [utest->SW_REQ__mineral__compute_due]
     pub fn test_calc_duration_until_next_dosing_overdue_and_future() {
         let config_file_name = "/config/aquarium_control_test_generic.toml";
         let config_data = crate::utilities::config::read_config_file_with_test_database(
@@ -1155,7 +1155,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies execute_dosing executes dosing pump actuation and logs database event.
-    // [utest->swreq~mineral_calc_duration~1]
+    // [utest->SW_REQ__mineral__calc_duration]
     async fn test_execute_dosing_happy_path() {
         let config_file_name = "/config/aquarium_control_test_generic.toml";
         let config_data = crate::utilities::config::read_config_file_with_test_database(
@@ -1210,7 +1210,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies execute_dosing handles setval retrieval failure gracefully when pump_id is invalid.
-    // [utest->swreq~mineral_log_database~1]
+    // [utest->SW_REQ__mineral__log_database]
     async fn test_execute_dosing_database_error_path() {
         let config_file_name = "/config/aquarium_control_test_generic.toml";
         let config_data = crate::utilities::config::read_config_file_with_test_database(

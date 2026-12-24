@@ -17,7 +17,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :mitigates: HAZ__controller_hang_relay_stuck
    :verification_method: integration_test
    :tags: needs_impl, needs_itest, needs_utest
-   :legacy_id: swreq~relay_control_actuators~1
    :version: 1
 
    The RelayManager component shall receive state commands (``SwitchOn`` / ``SwitchOff``) from different subsystems and map them to physical Controllino relays or digital GPIO pins.
@@ -53,7 +52,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__general__avoid_log_flooding
    :verification_method: unit_test
    :tags: needs_impl, needs_utest
-   :legacy_id: swreq~relays_log_flood_protection~1
    :version: 1
 
    The controller shall use log suppression flags to record warnings and errors and inhibit repeated identical logging.

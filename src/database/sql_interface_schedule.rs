@@ -269,7 +269,7 @@ impl SqlInterfaceSchedule {
     /// - The `schedule` table contains entries with `NULL` values (`DatabaseScheduleTableContainsNull`).
     /// - The number of rows in the `schedule` table exceeds `max_rows_schedule` (`DatabaseScheduleTableContainsTooManyRows`).
     ///
-    /// [impl->swreq~schedule_connect_database~1]
+    /// [impl->SW_REQ__schedule__connect_database]
     pub fn new(
         mut conn: PooledConn,
         max_rows_schedule: u64,
@@ -341,7 +341,7 @@ impl SqlInterfaceSchedule {
     ///   (`ScheduleProcessingFailure`). This can happen due to invalid data formats
     ///   (e.g., a malformed time string) in the database.
     ///
-    /// [impl->swreq~schedule_read_entries~1]
+    /// [impl->SW_REQ__schedule__read_entries]
     pub fn read_schedule(&mut self) -> Result<(), Vec<SqlInterfaceError>> {
         // Get all schedule entries from the database
         let schedule_entry_array = match self.conn.query_map(

@@ -36,7 +36,7 @@ use std::sync::Arc;
 /// * `heating_channels` - A mutable reference to the struct containing the channels.
 /// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
 ///
-/// [impl->swreq~thermal_heater_heating~1]
+/// [impl->SW_REQ__thermal__heater_heating]
 async fn actuate_heater(
     command: InternalCommand,
     mutex_device_scheduler_heating: &Arc<tokio::sync::Mutex<i32>>,

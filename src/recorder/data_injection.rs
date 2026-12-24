@@ -52,7 +52,7 @@ pub trait DataInjectionTrait {
     /// * `data_frame` - Data to be transferred to SQL database
     /// * `conn` - Database connection
     ///
-    /// [impl->swreq~recorder_store_measurements~1]
+    /// [impl->SW_REQ__recorder__store_measurements]
     fn inject_data(&mut self, data_frame: RecorderDataFrame, conn: PooledConn) -> PooledConn;
 }
 
@@ -101,7 +101,7 @@ pub mod tests {
 
     #[test]
     // Verifies inject_data handles database error gracefully when connection is killed.
-    // [utest->swreq~recorder_store_measurements~1]
+    // [utest->SW_REQ__recorder__store_measurements]
     fn test_data_injection_inject_data_error_path() {
         let config = read_config_file_with_test_database(
             "/config/aquarium_control_test_generic.toml".to_string(),

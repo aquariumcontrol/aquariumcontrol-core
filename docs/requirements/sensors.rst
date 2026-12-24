@@ -16,7 +16,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__sensors__read_aquarium_sensors
    :verification_method: integration_test
    :tags: needs_impl, needs_itest, needs_utest
-   :legacy_id: swreq~sensors_read_data~1
    :version: 1
 
    The control system shall read measurements from configured sensor hardware:
@@ -37,7 +36,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__sensors__read_aquarium_sensors
    :verification_method: integration_test
    :tags: needs_impl, needs_itest, needs_utest
-   :legacy_id: swreq~sensors_tank_level_switch_preprocessing~1
    :version: 1
 
    The software shall perform preprocessing on the raw digital input from the tank level switch GPIO pin:
@@ -57,7 +55,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__sensors__read_aquarium_sensors
    :verification_method: integration_test
    :tags: needs_impl, needs_itest
-   :legacy_id: swreq~sensors_tank_level_switch_invalid~1
    :version: 1
 
    The software shall set the processed tank level switch signal directly to high if an invalid input signal is detected.
@@ -73,7 +70,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__general__avoid_log_flooding
    :verification_method: unit_test
    :tags: needs_impl, needs_utest
-   :legacy_id: swreq~sensors_log_flood_protection~1
    :version: 1
 
    The controller shall use log suppression flags to record warnings and errors and inhibit repeated identical logging.

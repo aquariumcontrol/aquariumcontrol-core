@@ -251,7 +251,7 @@ pub mod tests {
     // - middle of each phase
     #[test]
     // Verifies saw tooth profile calculation cycles through 4 phases correctly.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     pub fn test_saw_tooth_profile() {
         let saw_tooth_profile_config = SawToothProfileConfig {
             phase1_length: 10,
@@ -332,7 +332,7 @@ pub mod tests {
 
     #[test]
     // Verifies SawToothProfileConfig constructor and Clone implementation.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     pub fn test_saw_tooth_profile_config_new_and_clone() {
         let config = SawToothProfileConfig::new(10, 2, 10, 2);
         let cloned_config = config.clone();
@@ -344,7 +344,7 @@ pub mod tests {
 
     #[test]
     // Verifies Display trait implementation for SawToothProfile formatting.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     pub fn test_saw_tooth_profile_display_formatting() {
         let config = SawToothProfileConfig::new(10, 2, 10, 2);
         let profile = SawToothProfile::new(&config);

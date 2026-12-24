@@ -39,7 +39,7 @@ const MAX_MUTEX_ACCESS_DURATION_MILLIS: u64 = 10;
 /// * `mutex_device_scheduler_refill` - Mutex coordinating access to the device scheduler for refill.
 pub trait WaterInjectionTrait {
     #[allow(async_fn_in_trait)]
-    /// [impl->swreq~water_hysteresis~1]
+    /// [impl->SW_REQ__water__hysteresis]
     async fn inject_water(
         &mut self,
         refill_channels: &mut RefillChannels,
@@ -111,7 +111,7 @@ impl WaterInjection {
     /// # Returns
     /// A new **`WaterInjection` struct**, ready to perform water injection operations.
     ///
-    /// [impl->swreq~water_calibration_parameters~1]
+    /// [impl->SW_REQ__water__calibration_parameters]
     pub fn new(config: &RefillConfig) -> WaterInjection {
         let sleep_interval_millis = 100;
         let sleep_interval_seconds: f64 = (sleep_interval_millis as f64) / (1000f64);
@@ -166,7 +166,7 @@ impl WaterInjectionTrait for WaterInjection {
         mutex_tank_level_switch_signals: &Arc<Mutex<TankLevelSwitchSignals>>,
         mutex_device_scheduler_refill: &Arc<tokio::sync::Mutex<i32>>,
     ) -> bool {
-        // [impl->swreq~water_actuate_pump~1]
+        // [impl->SW_REQ__water__actuate_pump]
         let mut mutex_device_scheduler = mutex_device_scheduler_refill.lock().await;
         let mut refill_volume = 0.0;
         let mut refill_time_seconds = 0.0;
@@ -210,7 +210,7 @@ impl WaterInjectionTrait for WaterInjection {
 
             // access mutex for reading tank level switch signals
             {
-                // [impl->swreq~water_read_level_switch~1]
+                // [impl->SW_REQ__water__read_level_switch]
                 match mutex_tank_level_switch_signals.lock() {
                     Ok(c) => {
                         tank_level_switch_position = c.tank_level_switch_position;
@@ -230,7 +230,7 @@ impl WaterInjectionTrait for WaterInjection {
                 instant_before_locking_mutex,
             );
 
-            // [impl->swreq~water_read_level_switch~1]
+            // [impl->SW_REQ__water__read_level_switch]
             if tank_level_switch_position
                 && additional_refill_volume_executed > self.additional_refill_volume
             {
@@ -245,13 +245,13 @@ impl WaterInjectionTrait for WaterInjection {
 
             // calculate volume refilled in this operation
             refill_volume += self.refill_increment;
-            // [impl->swreq~water_read_level_switch~1]
+            // [impl->SW_REQ__water__read_level_switch]
             if tank_level_switch_position {
                 additional_refill_volume_executed += self.refill_increment;
             }
             (quit_command_received, _, _) = self
                 .process_external_request(&mut refill_channels.rx_refill_from_signal_handler, None);
-            // [impl->swreq~water_shutdown_sequence~1]
+            // [impl->SW_REQ__water__shutdown_sequence]
             if quit_command_received {
                 break;
             }
@@ -289,7 +289,7 @@ impl WaterInjectionTrait for WaterInjection {
         *mutex_device_scheduler = mutex_device_scheduler.saturating_add(1);
 
         // write the result to the database
-        // [impl->swreq~water_log_database~1]
+        // [impl->SW_REQ__water__log_database]
         match sql_interface_refill.insert_refill_event(
             Local::now().naive_local(),
             refill_time_seconds,
@@ -298,7 +298,7 @@ impl WaterInjectionTrait for WaterInjection {
         ) {
             Ok(_) => {}
             Err(e) => {
-                // [impl->swreq~water_db_failure_inhibition~1]
+                // [impl->SW_REQ__water__db_failure_inhibition]
                 error!(
                     target: module_path!(),
                     "writing refill operation data to SQL database failed ({e:?})"
@@ -319,7 +319,7 @@ pub mod tests {
 
     #[test]
     // Verifies WaterInjection constructor calculations for refill increment and limits.
-    // [utest->swreq~water_calibration_parameters~1]
+    // [utest->SW_REQ__water__calibration_parameters]
     fn test_water_injection_new() {
         let (config_data, _, _, _) =
             crate::water::refill::prepare_refill_tests(None, 1, 1, Some(20));
@@ -339,7 +339,7 @@ pub mod tests {
 
     #[test]
     // Verifies mutex access duration monitoring sets lock_warn_max_mutex_access_duration when limit exceeded.
-    // [utest->swreq~water_read_level_switch~1]
+    // [utest->SW_REQ__water__read_level_switch]
     fn test_water_injection_mutex_access_duration_monitoring() {
         let (config_data, _, _, _) =
             crate::water::refill::prepare_refill_tests(None, 1, 1, Some(20));

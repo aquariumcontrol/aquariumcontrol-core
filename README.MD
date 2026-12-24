@@ -201,9 +201,16 @@ git config core.hooksPath .githooks
 When Rust or Cargo files are staged, the hook checks staged diff whitespace/conflict markers, `cargo fmt --all -- --check`, `cargo clippy` (default, `--features test-utils`, and on Linux `--features target_hw`), and `cargo test --lib`.
 
 ## Requirements Traceability
-System and software requirements are maintained under `doc/req/` (`doc/req/sys/system_requirements.md` and `doc/req/sw/*.md`, including `database.md`) and traced against `[impl->...]`, `[utest->...]`, and `[itest->...]` tags in `src/` and `tests/` using OpenFastTrace (`oft`):
+Component definitions (`COMP__core*`) and Level-2 software requirements (`SW_REQ__*`) are maintained as Sphinx-Needs RST under `docs/` (`docs/components.rst` and `docs/requirements/*.rst`) and traced against `[impl->SW_REQ__...]`, `[utest->SW_REQ__...]`, and `[itest->SW_REQ__...]` annotations in `src/` and `tests/`.
+
+Build and validate end-to-end traceability from the sibling `aquariumcontrol-doc` repository:
 ```bash
-oft trace doc src tests -o Html > doc/req/coverage.html
+make -C ../aquariumcontrol-doc strict CORE_DIR="$PWD"
+```
+
+To check that every Rust test case in `src/` and `tests/` has a requirement tag:
+```bash
+python3 scripts/check_test_case_req_links.py --summary-only
 ```
 
 ## Release Preparation
@@ -212,7 +219,7 @@ On Linux, `scripts/prepare_release.sh` automates the release procedure (after bu
 2. Executes all tests (`cargo test --features test-utils`).
 3. Generates code coverage reports with `cargo-tarpaulin` (`tests/reports/tarpaulin/<version>/`).
 4. Generates code coverage reports with `cargo +nightly llvm-cov` (`tests/reports/llvm-cov/<version>/`, excluding boilerplate/mock files via `--ignore-filename-regex`).
-5. Generates the OpenFastTrace requirements coverage report (`tests/reports/requirements/<version>/`).
+5. Builds and validates Sphinx-Needs requirements traceability via `aquariumcontrol-doc` and archives `traceability.html` + `needs.json` under `tests/reports/requirements/<version>/`.
 6. Cross-compiles release binaries for Raspberry Pi 4 (`aarch64-unknown-linux-gnu`, `--features target_hw`).
 7. Creates an annotated SemVer Git tag (`v<version>`).
 

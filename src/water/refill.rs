@@ -216,7 +216,7 @@ impl Refill {
     /// # Returns
     /// A new **`Refill` struct**, ready to manage the aquarium's freshwater refill system.
     ///
-    /// [impl->swreq~water_calibration_parameters~1]
+    /// [impl->SW_REQ__water__calibration_parameters]
     pub fn new(config: RefillConfig, database_ping_interval: Duration) -> Refill {
         Self {
             config,
@@ -262,7 +262,7 @@ impl Refill {
     /// # Returns
     /// A new **`Refill` struct**, with its `refill_errors` field initialized to the provided value.
     ///
-    /// [impl->swreq~water_startup_data_recovery~1]
+    /// [impl->SW_REQ__water__startup_data_recovery]
     pub fn new_with_errors(config: RefillConfig, refill_errors: RefillErrorStates) -> Refill {
         Self {
             config,
@@ -374,7 +374,7 @@ impl Refill {
                             refill_stats_data.duration_since_last_refill = duration;
                         }
                         Err(_e) => {
-                            // [impl->swreq~water_db_failure_inhibition~1]
+                            // [impl->SW_REQ__water__db_failure_inhibition]
                             self.refill_errors.error_sql_get_historic_data_failed = true;
                             if !self.lock_error_read_duration_since_last_refill {
                                 log_error_chain(
@@ -451,7 +451,7 @@ impl Refill {
     /// # Arguments
     /// * `duration_since_last_refill` - The duration (in seconds) that has passed since the last refill operation.
     ///
-    /// [impl->swreq~water_error_detection~1]
+    /// [impl->SW_REQ__water__error_detection]
     pub fn check_error_condition_switch_stuck_high(&mut self, duration_since_last_refill: u64) {
         self.refill_errors.error_switch_stuck_high =
             duration_since_last_refill > self.config.max_duration_since_last_refill;
@@ -472,7 +472,7 @@ impl Refill {
     /// # Returns
     /// A `bool` representing the **new state of the inhibition flag** after processing the commands.
     ///
-    /// [impl->swreq~water_determine_refill~1]
+    /// [impl->SW_REQ__water__determine_refill]
     fn calc_inhibition_flag(
         &mut self,
         current_state: bool,
@@ -483,7 +483,7 @@ impl Refill {
         let mut new_state: bool = current_state;
 
         if stop_command_received {
-            // [impl->swreq~water_log_flood_protection~1]
+            // [impl->SW_REQ__water__log_flood_protection]
             if !self.lock_info_stop_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -501,7 +501,7 @@ impl Refill {
         // The start command has a higher priority than the stop command.
         // Therefore, it is evaluated after the stop command.
         if start_command_received {
-            // [impl->swreq~water_log_flood_protection~1]
+            // [impl->SW_REQ__water__log_flood_protection]
             if !self.lock_info_start_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -546,7 +546,7 @@ impl Refill {
     /// * `true` if `actual_value` is greater than `max_value`.
     /// * `false` if `actual_value` is within the limit.
     ///
-    /// [impl->swreq~water_faulty_switch_protection~1]
+    /// [impl->SW_REQ__water__faulty_switch_protection]
     fn check_volume_count_time_limit<T: std::fmt::Display + PartialOrd>(
         actual_value: T,
         max_value: T,
@@ -638,7 +638,7 @@ impl Refill {
         let refill_check_interval_last_refill =
             sql_refill_data.duration_since_last_refill < self.config.min_interval_last_refill;
         if refill_check_interval_last_refill {
-            // [impl->swreq~water_log_flood_protection~1]
+            // [impl->SW_REQ__water__log_flood_protection]
             if !self.lock_info_refill_check_interval_last_refill {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -816,7 +816,7 @@ impl Refill {
                 if !quit_command_received && !refill_inhibited {
                     // access mutex for reading tank level switch signals
                     {
-                        // [impl->swreq~water_read_level_switch~1]
+                        // [impl->SW_REQ__water__read_level_switch]
                         match mutex_tank_level_switch_signals_clone_for_refill.lock() {
                             Ok(c) => {
                                 tank_level_switch_position_stabilized =
@@ -860,7 +860,7 @@ impl Refill {
 
                     // execute checks before initiating refill
                     if !critical_error_present {
-                        // [impl->swreq~water_observe_schedule~2]
+                        // [impl->SW_REQ__water__observe_schedule]
                         perform_schedule_check!(
                             refill_channels,
                             schedule_check_result,
@@ -869,7 +869,7 @@ impl Refill {
                             module_path!()
                         );
 
-                        // [impl->swreq~water_read_level_switch~1]
+                        // [impl->SW_REQ__water__read_level_switch]
                         if schedule_check_result
                             && !tank_level_switch_position_stabilized
                             && !tank_level_switch_invalid
@@ -1035,13 +1035,13 @@ impl Refill {
 
     /// Sends monitor view to Monitors channel with log flood protection.
     ///
-    /// [impl->swreq~water_log_flood_protection~1]
+    /// [impl->SW_REQ__water__log_flood_protection]
     pub(crate) fn send_monitor_view_log_flood(
         &mut self,
         refill_channels: &mut RefillChannels,
         refill_monitor_view: RefillMonitorView,
     ) {
-        // [impl->swreq~water_log_flood_protection~1]
+        // [impl->SW_REQ__water__log_flood_protection]
         send_monitor_view_if_changed(
             &mut self.last_sent_monitor_view,
             &mut self.lock_error_channel_send_monitors,
@@ -1082,7 +1082,7 @@ impl Refill {
 /// - It fails to connect to the SQL database.
 /// - It fails to get a connection from the SQL pool for `SqlInterfaceRefill` initialization.
 ///
-/// [utest->swreq~water_determine_refill~1]
+/// [utest->SW_REQ__water__determine_refill]
 pub fn prepare_refill_tests(
     refill_errors: Option<RefillErrorStates>,
     initial_wait_interval: u64,
@@ -1135,7 +1135,7 @@ pub mod tests {
 
     #[test]
     // Tests the `read_refill_stats` helper function for both success and failure cases.
-    /// [utest->swreq~water_startup_data_recovery~1]
+    /// [utest->SW_REQ__water__startup_data_recovery]
     fn test_read_refill_stats() {
         // === Test Case 1: Successful read with u64 ===
         // This tests the happy path where the database returns a valid u64 value.
@@ -1210,8 +1210,8 @@ pub mod tests {
 
     #[test]
     // Tests the `check_volume_count_time_limit` helper function.
-    /// [utest->swreq~water_faulty_switch_protection~1]
-    /// [utest->swreq~water_log_flood_protection~1]
+    /// [utest->SW_REQ__water__faulty_switch_protection]
+    /// [utest->SW_REQ__water__log_flood_protection]
     fn test_check_volume_count_time_limit() {
         // === Test Case 1: Value is below the limit (u64) ===
         // Should return false, indicating no limit was exceeded.
@@ -1323,7 +1323,7 @@ pub mod tests {
     #[test]
     /// Tests calc_inhibition_flag log flood protection flags (lock_info_stop_command_received, lock_info_start_command_received).
     ///
-    /// [utest->swreq~water_log_flood_protection~1]
+    /// [utest->SW_REQ__water__log_flood_protection]
     fn test_calc_inhibition_flag_log_flood_protection() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));
@@ -1358,7 +1358,7 @@ pub mod tests {
     #[test]
     /// Tests send_monitor_view_log_flood lock flag (lock_error_channel_send_monitors).
     ///
-    /// [utest->swreq~water_log_flood_protection~1]
+    /// [utest->SW_REQ__water__log_flood_protection]
     fn test_send_monitor_view_log_flood_protection() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));
@@ -1441,7 +1441,7 @@ pub mod tests {
 
     #[test]
     // Verifies check_error_condition_switch_stuck_high sets error_switch_stuck_high flag when threshold exceeded.
-    // [utest->swreq~water_error_detection~1]
+    // [utest->SW_REQ__water__error_detection]
     fn test_check_error_condition_switch_stuck_high() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));
@@ -1462,7 +1462,7 @@ pub mod tests {
 
     #[test]
     // Verifies check_volume_count_time_limits detects limit exceedances and populates monitor view.
-    // [utest->swreq~water_faulty_switch_protection~1]
+    // [utest->SW_REQ__water__faulty_switch_protection]
     fn test_check_volume_count_time_limits_has_any_issue() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));

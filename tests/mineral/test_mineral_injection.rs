@@ -42,7 +42,7 @@ use std::time::Duration;
 /// - It receives an `InternalCommand` that is neither `SwitchOn` nor `SwitchOff`.
 /// - It fails to send the acknowledgment back.
 ///
-/// [itest->swreq~mineral_calc_duration~1]
+/// [itest->SW_REQ__mineral__calc_duration]
 fn test_mineral_injection_receive_actuation_command_send_confirmation(
     tx_relay_manager_to_mineral_injection: &mut AquaSender<bool>,
     rx_relay_manager_from_mineral_injection: &mut AquaReceiver<InternalCommand>,
@@ -166,7 +166,7 @@ fn mineral_injection_test_environment(
 // This test case executes the mineral injection without interruption from the signal handler.
 #[test]
 // Verifies that mineral dosing happy case.
-// [itest->swreq~mineral_calc_duration~1]
+// [itest->SW_REQ__mineral__calc_duration]
 pub fn test_mineral_dosing_happy_case() {
     let mut channels = Channels::new_for_test();
 
@@ -211,7 +211,7 @@ pub fn test_mineral_dosing_happy_case() {
 // This test case executes the mineral injection with interruption from the signal handler.
 #[test]
 // Verifies that mineral dosing interrupted.
-// [itest->swreq~mineral_calc_duration~1]
+// [itest->SW_REQ__mineral__calc_duration]
 pub fn test_mineral_dosing_interrupted() {
     let mut channels = Channels::new_for_test();
 

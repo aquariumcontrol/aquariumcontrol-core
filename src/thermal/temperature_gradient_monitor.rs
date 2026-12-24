@@ -34,7 +34,7 @@ pub trait TemperatureGradientMonitorTrait {
     /// * `true` if the gradient is incorrect after the specified duration (i.e., a warning condition).
     /// * `false` if the gradient is correct, the duration hasn't been exceeded, or the monitor is inactive.
     ///
-    /// [impl->swreq~thermal_temperature_gradient_monitor~1]
+    /// [impl->SW_REQ__thermal__temperature_gradient_monitor]
     fn temperature_gradient_monitor(
         &mut self,
         mutex_temperature_gradient: &Arc<Mutex<f64>>,

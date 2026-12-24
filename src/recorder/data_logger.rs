@@ -223,7 +223,7 @@ impl DataLogger {
     /// - It fails to write to (and thus reset) any of the configured output files,
     ///   which could be due to permission issues or an invalid path (`FileResetFailure`).
     ///
-    /// [impl->swreq~recorder_store_measurements~1]
+    /// [impl->SW_REQ__recorder__store_measurements]
     pub fn new(config: DataLoggerConfig) -> Result<DataLogger, DataLoggerError> {
         if config.output_to_disk {
             // By defining the files in a collection, we can use iterators to check and
@@ -367,7 +367,7 @@ impl DataLogger {
 
         Ok(Self {
             config,
-            // [impl->swreq~recorder_log_flood_protection~1]
+            // [impl->SW_REQ__recorder__log_flood_protection]
             lock_error_get_timestamp: false,
             lock_error_output_signal_water_temperature: false,
             lock_error_output_state_refill_in_progress: false,
@@ -438,7 +438,7 @@ impl DataLogger {
                     false // indicate no error
                 }
                 Err(e) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !inhibit_error_log {
                         error!(
                             target: module_path!(),
@@ -494,7 +494,7 @@ impl DataLogger {
                     false // indicate no error
                 }
                 Err(e) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !inhibit_error_log {
                         error!(
                             target: module_path!(),
@@ -540,7 +540,7 @@ impl DataLogger {
                     false // indicate no error
                 }
                 Err(e) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !inhibit_error_log {
                         error!(
                             target: module_path!(),
@@ -586,7 +586,7 @@ impl DataLogger {
                     false // indicate no error
                 }
                 Err(e) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !inhibit_error_log {
                         error!(
                             target: module_path!(),
@@ -696,7 +696,7 @@ impl DataLogger {
                     heating_status.actuator_switched_on
                 }
                 Err(_) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !self.lock_error_output_state_heating_status {
                         error!(target: module_path!(), "error locking mutex for heating status");
                         self.lock_error_output_state_heating_status = true;
@@ -747,7 +747,7 @@ impl DataLogger {
                     ventilation_status.actuator_switched_on
                 }
                 Err(_) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !self.lock_error_output_state_ventilation_status {
                         self.lock_error_output_state_ventilation_status = true;
                         error!(target: module_path!(), "error locking mutex for ventilation status");
@@ -772,7 +772,7 @@ impl DataLogger {
     /// # Arguments
     /// * `mutex_temperature_gradient` - An `Arc<Mutex<f64>>` holding the latest temperature gradient value.
     fn update_temperature_gradient(&mut self, mutex_temperature_gradient: &Arc<Mutex<f64>>) {
-        // [impl->swreq~recorder_log_flood_protection~1]
+        // [impl->SW_REQ__recorder__log_flood_protection]
         if !self.lock_error_output_signal_temperature_gradient {
             #[cfg(feature = "debug_data_logger")]
             log::debug!(target: module_path!(), "data_logger: Attempting to lock mutex_temperature_gradient");
@@ -786,7 +786,7 @@ impl DataLogger {
                     );
                 }
                 Err(e) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !self.lock_error_output_signal_temperature_gradient {
                         self.lock_error_output_signal_temperature_gradient = true;
                         error!(target: module_path!(), "error locking mutex for temperature gradient: {e:?}");
@@ -841,7 +841,7 @@ impl DataLogger {
                     humidity = c.ambient_humidity;
                 }
                 Err(_) => {
-                    // [impl->swreq~recorder_log_flood_protection~1]
+                    // [impl->SW_REQ__recorder__log_flood_protection]
                     if !self.lock_error_mutex_signal_manager {
                         self.lock_error_mutex_signal_manager = true;
                         error!(target: module_path!(), "error locking mutex for sensor manager");
@@ -983,7 +983,7 @@ impl DataLogger {
     /// * `filter_pH` - filter configuration for pH.
     /// * `filter_conductivity` - filter configuration for conductivity.
     ///
-    /// [impl->swreq~recorder_apply_iir_filter~1]
+    /// [impl->SW_REQ__recorder__apply_iir_filter]
     fn calculate_filtered_signals(
         &mut self,
         water_temperature: Option<f32>,
@@ -1285,7 +1285,7 @@ impl DataLogger {
                                         c
                                     }
                                     Err(e) => {
-                                        // [impl->swreq~recorder_log_flood_protection~1]
+                                        // [impl->SW_REQ__recorder__log_flood_protection]
                                         if !self.lock_error_get_timestamp {
                                             error!(
                                                 target: module_path!(),
@@ -1301,7 +1301,7 @@ impl DataLogger {
                                 // The task (likely panicked). Use fallback strategy
                                 // and prevent using database in next loop.
                                 sql_date_request_failed = true;
-                                // [impl->swreq~recorder_log_flood_protection~1]
+                                // [impl->SW_REQ__recorder__log_flood_protection]
                                 if !self.lock_error_task_failure {
                                     self.lock_error_task_failure = true;
                                     error!(
@@ -1495,7 +1495,7 @@ pub mod tests {
     /// Verifies that `DataLogger::new()` returns an `OutputFilenameEmpty` error
     /// if `output_to_disk` is true but a filename is an empty string.
     ///
-    /// [utest->swreq~recorder_store_measurements~1]
+    /// [utest->SW_REQ__recorder__store_measurements]
     fn test_new_failure_on_empty_filename() {
         // 1. Setup
         let config = DataLoggerConfig {
@@ -1556,7 +1556,7 @@ pub mod tests {
     #[test]
     /// Verifies that DataLogger::new initializes all log flood protection lock flags to false.
     ///
-    /// [utest->swreq~recorder_log_flood_protection~1]
+    /// [utest->SW_REQ__recorder__log_flood_protection]
     fn test_data_logger_lock_flags_initialization() {
         let config = DataLoggerConfig {
             active: true,
@@ -1641,7 +1641,7 @@ pub mod tests {
     #[test]
     /// Verifies that output helper functions set and reset lock flags properly for log flood protection.
     ///
-    /// [utest->swreq~recorder_log_flood_protection~1]
+    /// [utest->SW_REQ__recorder__log_flood_protection]
     fn test_data_logger_output_helpers_log_flood_protection() {
         use crate::utilities::channel_content::AquariumSignal;
         use chrono::Utc;

@@ -77,7 +77,7 @@ pub mod tests {
 
     #[test]
     // Verifies description returns ACTIVE, STOPPED, or ERROR based on status flags and precedence.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     fn test_thermal_control_status_description() {
         let mut status = ThermalControlStatus::default();
         assert_eq!(status.description(), "ACTIVE");
@@ -94,7 +94,7 @@ pub mod tests {
 
     #[test]
     // Verifies Default initialization and Clone implementation of ThermalControlStatus.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     fn test_thermal_control_status_default_and_clone() {
         let status = ThermalControlStatus::default();
         assert!(!status.actuator_switched_on);

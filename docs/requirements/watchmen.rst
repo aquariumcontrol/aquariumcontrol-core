@@ -16,7 +16,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__watchmen__self_monitoring
    :verification_method: integration_test
    :tags: needs_impl, needs_utest, needs_itest
-   :legacy_id: swreq~watchmen_self_monitoring~1
    :version: 1
 
    The control system shall monitor thread loop execution times and track mutex locking delay durations, recording warning flags if delays exceed configurable thresholds.
@@ -33,7 +32,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :mitigates: HAZ__controller_hang_relay_stuck
    :verification_method: integration_test
    :tags: needs_impl, needs_itest, needs_utest
-   :legacy_id: swreq~watchmen_pet_watchdog~1
    :version: 1
 
    The watchdog loop shall write the heartbeat signal to the configured watchdog file path at regular intervals.
@@ -50,7 +48,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :mitigates: HAZ__controller_hang_relay_stuck
    :verification_method: integration_test
    :tags: needs_impl, needs_itest
-   :legacy_id: swreq~watchmen_reboot_on_stall~1
    :version: 1
 
    The watchdog loop shall stop petting the watchdog and execute clean component shutdowns if critical errors or execution stalls are detected, triggering a safe system reboot.
@@ -66,7 +63,6 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :derived_from: SYS_REQ__general__avoid_log_flooding
    :verification_method: unit_test
    :tags: needs_impl, needs_utest
-   :legacy_id: swreq~watchmen_log_flood_protection~1
    :version: 1
 
    The controller shall use log suppression flags to record warnings and errors and inhibit repeated identical logging.

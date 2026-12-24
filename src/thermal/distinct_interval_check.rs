@@ -42,7 +42,7 @@ use crate::thermal::ventilation_config::VentilationConfig;
 /// - `bool`: If the control intervals are distinct or one of the controls is deactivated, the
 ///   function returns true, otherwise false.
 ///
-/// [impl->swreq~thermal_distinct_interval_check~1]
+/// [impl->SW_REQ__thermal__distinct_interval_check]
 pub fn distinct_thermal_control_interval_check(
     heating_config: &HeatingConfig,
     ventilation_config: &VentilationConfig,
@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     // Verifies that distinct interval check returns true when heating and ventilation target windows do not overlap.
-    // [utest->swreq~thermal_distinct_interval_check~1]
+    // [utest->SW_REQ__thermal__distinct_interval_check]
     fn test_distinct_interval_valid_non_overlapping() {
         let config =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     // Verifies that distinct interval check returns false when heating and ventilation target windows overlap.
-    // [utest->swreq~thermal_distinct_interval_check~1]
+    // [utest->SW_REQ__thermal__distinct_interval_check]
     fn test_distinct_interval_invalid_overlapping() {
         let config =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     // Verifies that distinct interval check returns true when heating is inactive.
-    // [utest->swreq~thermal_distinct_interval_check~1]
+    // [utest->SW_REQ__thermal__distinct_interval_check]
     fn test_distinct_interval_heating_inactive() {
         let config =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     // Verifies that distinct interval check returns true when ventilation is inactive.
-    // [utest->swreq~thermal_distinct_interval_check~1]
+    // [utest->SW_REQ__thermal__distinct_interval_check]
     fn test_distinct_interval_ventilation_inactive() {
         let config =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();

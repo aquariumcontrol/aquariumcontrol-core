@@ -201,7 +201,7 @@ impl SqlInterfaceVentilationSetVals {
     /// - The `ventilation_switch_on_temperature` is found to be greater than the
     ///   `ventilation_switch_off_temperature`, which is a critical configuration inconsistency.
     ///
-    /// [impl->swreq~thermal_read_ventilation_limits~1]
+    /// [impl->SW_REQ__thermal__read_ventilation_limits]
     pub fn get_ventilation_set_values(
         &mut self,
     ) -> Result<Option<VentilationSetVals>, SqlInterfaceError> {

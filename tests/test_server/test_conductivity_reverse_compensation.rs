@@ -11,7 +11,7 @@ use aquarium_control::test_server::conductivity_reverse_compensation::Conductivi
 use aquarium_control::test_server::test_server_config::read_test_server_config_file;
 
 #[test]
-// [itest->swreq~simulator_sensor_signals~1]
+// [itest->SW_REQ__simulator__sensor_signals]
 // Verifies that no compensation.
 fn test_no_compensation() {
     let config = read_test_server_config_file(None);
@@ -25,7 +25,7 @@ fn test_no_compensation() {
 }
 
 #[test]
-// [itest->swreq~simulator_sensor_signals~1]
+// [itest->SW_REQ__simulator__sensor_signals]
 // Verifies that high temperature.
 fn test_high_temperature() {
     let config = read_test_server_config_file(None);
@@ -39,7 +39,7 @@ fn test_high_temperature() {
 }
 
 #[test]
-// [itest->swreq~simulator_sensor_signals~1]
+// [itest->SW_REQ__simulator__sensor_signals]
 // Verifies that low temperature.
 fn test_low_temperature() {
     let config = read_test_server_config_file(None);

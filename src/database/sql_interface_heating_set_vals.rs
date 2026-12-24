@@ -190,7 +190,7 @@ impl SqlInterfaceHeatingSetVals {
     /// - The retrieved `heating_switch_on_temperature` is bigger than the `heating_switch_off_temperature`,
     ///   which is a critical configuration error (`HeatingSetValsInvalid`).
     ///
-    /// [impl->swreq~thermal_read_heating_limits~1]
+    /// [impl->SW_REQ__thermal__read_heating_limits]
     pub fn get_heating_set_values(&mut self) -> Result<Option<HeatingSetVals>, SqlInterfaceError> {
         let sql_heating_setvals_array = match self.conn.query_map(
             sql_query_strings::SQL_QUERY_READ_HEATING_SET_VALS,

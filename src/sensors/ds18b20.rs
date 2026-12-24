@@ -232,7 +232,7 @@ impl Ds18b20 {
     /// - `Ds18b20Error::TemperatureOutOfRange`: If the parsed temperature is outside the plausible range defined
     ///   by `MIN_TEMPERATURE` and `MAX_TEMPERATURE`.
     ///
-    /// [impl->swreq~sensors_read_data~1]
+    /// [impl->SW_REQ__sensors__read_data]
     pub fn read(&self, sensor_id: &str) -> Ds18b20Result {
         let base_dir = PathBuf::from(self.config.system_driver_base_path.clone());
         let device_folder =
@@ -427,7 +427,7 @@ pub mod tests {
 
     #[test]
     // Verifies that new fails with identical sensor ids.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_new_fails_with_identical_sensor_ids() {
         // Arrange: Create a configuration where both water and ambient sensors
         // are assigned the exact same ID.
@@ -448,7 +448,7 @@ pub mod tests {
 
     #[test]
     // Verifies Ds18b20ResultData::new_for_test creates default result data.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_ds18b20_result_data_new_for_test() {
         use crate::sensors::ds18b20::Ds18b20ResultData;
         let res = Ds18b20ResultData::new_for_test();
@@ -457,7 +457,7 @@ pub mod tests {
 
     #[test]
     // Verifies Ds18b20::new returns correct errors for empty base path, empty sensor prefix, empty file name, and missing sensor IDs.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_new_configuration_validation_errors() {
         let mut config = create_test_config();
 
@@ -496,7 +496,7 @@ pub mod tests {
 
     #[test]
     // Verifies parse_contents returns TemperatureParseError for non-numeric input and TemperatureOutOfRange for values outside valid bounds.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_parse_contents_error_branches() {
         let ds18b20 = Ds18b20::new(create_test_config()).unwrap();
 

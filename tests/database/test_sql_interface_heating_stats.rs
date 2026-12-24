@@ -30,9 +30,9 @@ use chrono::{Datelike, Local, NaiveDate, NaiveDateTime};
 // 2. Failure on Row Limit: Fails when `heatingstats` contains more rows than the configured limit.
 // 3. Deactivated Check: Succeeds even with excess rows if the limit is set to 0.
 // Test case uses test database #61.
-// [itest->swreq~thermal_heater_heating~1]
-// [itest->swreq~thermal_connect_heating_stats~1]
-// [itest->swreq~thermal_midnight_calculator~1]
+// [itest->SW_REQ__thermal__heater_heating]
+// [itest->SW_REQ__thermal__connect_heating_stats]
+// [itest->SW_REQ__thermal__midnight_calculator]
 fn test_sql_interface_heating_stats_new() {
     // --- Common Setup ---
     let config: ConfigData = read_config_file_with_test_database(
@@ -180,7 +180,7 @@ fn test_sql_interface_heating_stats_new() {
 }
 
 #[test]
-// [itest->swreq~thermal_connect_heating_stats~1]
+// [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case includes all checks for this table combined in one function to limit the number of additional databases.
 // Test case uses test database #65.
 pub fn test_sql_interface_heating() {

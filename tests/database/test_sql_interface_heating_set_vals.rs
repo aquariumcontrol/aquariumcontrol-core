@@ -26,7 +26,7 @@ use aquarium_control::utilities::config::{read_config_file_with_test_database, C
 // 1. Happy Path: Initialization succeeds when the table is empty or has one valid row.
 // 2. Failure on Row Limit: Fails when `heatingsetvals` contains more than one row.
 // Test case uses test database #60.
-// [itest->swreq~thermal_read_heating_limits~1]
+// [itest->SW_REQ__thermal__read_heating_limits]
 fn test_sql_interface_heating_set_vals_new() {
     // --- Common Setup ---
     let config: ConfigData = read_config_file_with_test_database(
@@ -173,7 +173,7 @@ fn test_sql_interface_heating_set_vals_new() {
 }
 
 #[test]
-// [itest->swreq~thermal_read_heating_limits~1]
+// [itest->SW_REQ__thermal__read_heating_limits]
 // Test case includes all checks for this table combined in one function to limit the number of additional databases.
 // Test case uses the test database #36 - focussing on heatingsetvals table only.
 pub fn test_sql_interface_heating_set_vals() {

@@ -141,7 +141,7 @@ impl Watchdog {
     /// This function will **panic** if any of the configuration validation checks fail,
     /// as an incorrectly configured watchdog can lead to system instability or unintended resets.
     ///
-    /// [impl->swreq~watchmen_pet_watchdog~1]
+    /// [impl->SW_REQ__watchmen__pet_watchdog]
     pub fn new(config: WatchdogConfig) -> Result<Watchdog, WatchdogError> {
         if config.heartbeat_duration_millis == 0 {
             return Err(WatchdogError::DurationBetweenTwoHeartbeatsIsZero(
@@ -194,8 +194,8 @@ impl Watchdog {
     /// * `petting` - A mutable reference to an object implementing the `PettingTrait`,
     ///   responsible for the actual writing of heartbeat/deactivation messages to the watchdog file.
     ///
-    /// [impl->swreq~watchmen_pet_watchdog~1]
-    /// [impl->swreq~watchmen_reboot_on_stall~1]
+    /// [impl->SW_REQ__watchmen__pet_watchdog]
+    /// [impl->SW_REQ__watchmen__reboot_on_stall]
     pub async fn execute(
         &mut self,
         watchdog_channels: &mut WatchDogChannels,

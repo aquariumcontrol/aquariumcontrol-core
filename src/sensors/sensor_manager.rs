@@ -170,7 +170,7 @@ impl SensorManagerSignals {
     /// # Arguments
     /// * `config` - A parameter representing `config`.
     ///
-    /// [impl->swreq~sensors_read_data~1]
+    /// [impl->SW_REQ__sensors__read_data]
     pub fn new(config: &SensorManagerConfig) -> SensorManagerSignals {
         SensorManagerSignals {
             water_temperature: config.replacement_value_water_temperature,
@@ -584,7 +584,7 @@ impl SensorManager {
 
     /// Reads sensor measurement values from all component shared mutexes.
     ///
-    /// [impl->swreq~sensors_log_flood_protection~1]
+    /// [impl->SW_REQ__sensors__log_flood_protection]
     pub(crate) fn read_sensor_values_from_mutexes(&mut self, mutexes: &SensorManagerMutexes) {
         //*** Ds18b20 ******************************************************************
         if self.config.source_water_temperature
@@ -600,7 +600,7 @@ impl SensorManager {
                     }
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_ds18b20_water_temperature_mutex {
                         self.lock_error_ds18b20_water_temperature_mutex = true;
                         error!(target: module_path!(), "error when trying to lock Ds18b20 water temperature mutex: {e}");
@@ -621,7 +621,7 @@ impl SensorManager {
                     }
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_ds18b20_ambient_temperature_mutex {
                         self.lock_error_ds18b20_ambient_temperature_mutex = true;
                         error!(target: module_path!(), "error when trying to lock Ds18b20 ambient temperature mutex: {e}");
@@ -644,7 +644,7 @@ impl SensorManager {
                     }
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_dht_mutex {
                         self.lock_error_dht_mutex = true;
                         error!(target: module_path!(), "error when trying to lock Dht mutex: {e}");
@@ -665,7 +665,7 @@ impl SensorManager {
                     }
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_atlas_scientific_temperature_mutex {
                         self.lock_error_atlas_scientific_temperature_mutex = true;
                         error!(target: module_path!(), "error when trying to lock mutex: {e}");
@@ -681,7 +681,7 @@ impl SensorManager {
                     self.pH = atlas_scientific_ph.value;
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_atlas_scientific_ph_mutex {
                         self.lock_error_atlas_scientific_ph_mutex = true;
                         error!(target: module_path!(), "error when trying to lock mutex: {e}");
@@ -697,7 +697,7 @@ impl SensorManager {
                     self.conductivity = atlas_scientific_conductivity.value;
                 }
                 Err(e) => {
-                    // [impl->swreq~sensors_log_flood_protection~1]
+                    // [impl->SW_REQ__sensors__log_flood_protection]
                     if !self.lock_error_atlas_scientific_conductivity_mutex {
                         self.lock_error_atlas_scientific_conductivity_mutex = true;
                         error!(target: module_path!(), "error when trying to lock mutex: {e}");
@@ -735,7 +735,7 @@ pub mod tests {
 
     #[test]
     // Verifies that SensorManager initializes all mutex lock flags to false and handles log flood protection.
-    // [utest->swreq~sensors_log_flood_protection~1]
+    // [utest->SW_REQ__sensors__log_flood_protection]
     fn test_sensor_manager_lock_flags_log_flood_protection() {
         let config = SensorManagerConfig {
             source_ambient_temperature:
@@ -853,7 +853,7 @@ pub mod tests {
 
     #[test]
     // Verifies SensorManagerSignals::new initializes signals with replacement values from configuration.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_sensor_manager_signals_new() {
         let config = SensorManagerConfig {
             replacement_value_ambient_temperature: 22.5,
@@ -874,7 +874,7 @@ pub mod tests {
 
     #[test]
     // Verifies SensorManager::new returns correct error variants for invalid ambient or water temperature sensor sources.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_sensor_manager_new_invalid_config_errors() {
         let mut config = create_test_config();
 
@@ -899,7 +899,7 @@ pub mod tests {
 
     #[test]
     // Verifies read_sensor_values_from_mutexes reads ambient temperature from DHT and water temperature from Atlas Scientific.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     fn test_read_sensor_values_alternate_sources() {
         let config = SensorManagerConfig {
             source_water_temperature:
@@ -931,7 +931,7 @@ pub mod tests {
         expected = "configured to run with simulator, but no channel to TCP thread provided."
     )]
     // Verifies execute panics when configured to use simulator but no TCP channels are provided.
-    /// [utest->swreq~sensors_read_data~1]
+    /// [utest->SW_REQ__sensors__read_data]
     async fn test_execute_simulator_missing_channels_panics() {
         use crate::launch::channels::channel;
 

@@ -84,7 +84,7 @@ impl IIRFilter {
     /// A new `IIRFilter` struct, initialized with the provided values and a
     /// time-step-corrected filter coefficient.
     ///
-    /// [impl->swreq~recorder_apply_iir_filter~1]
+    /// [impl->SW_REQ__recorder__apply_iir_filter]
     pub fn new(
         filter_config: &IIRFilterConfig,
         initial_value_opt: Option<f32>,
@@ -149,7 +149,7 @@ pub mod tests {
     #[test]
     /// Verifies the `new` constructor correctly initializes the filter's starting value.
     ///
-    /// [utest->swreq~recorder_apply_iir_filter~1]
+    /// [utest->SW_REQ__recorder__apply_iir_filter]
     fn test_new_constructor_initialization() {
         let config = prepare_filter_config();
         #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
@@ -184,7 +184,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~recorder_apply_iir_filter~1]
+    // [utest->SW_REQ__recorder__apply_iir_filter]
     /// Verifies the constructor sanitizes invalid coefficients from the config file.
     fn test_new_constructor_sanitizes_config_coefficient() {
         #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
@@ -224,7 +224,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~recorder_apply_iir_filter~1]
+    // [utest->SW_REQ__recorder__apply_iir_filter]
     /// Verifies filter behavior when the coefficient is 0.0 (strongest filtering).
     fn test_filter_with_coefficient_zero() {
         let mut filter = IIRFilter {
@@ -239,7 +239,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~recorder_apply_iir_filter~1]
+    // [utest->SW_REQ__recorder__apply_iir_filter]
     /// Verifies filter behavior when the coefficient is 1.0 (no filtering).
     fn test_filter_with_coefficient_one() {
         let mut filter = IIRFilter {
@@ -253,7 +253,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~recorder_apply_iir_filter~1]
+    // [utest->SW_REQ__recorder__apply_iir_filter]
     // Verifies that zero to one with coefficient 0 5.
     fn test_zero_to_one_with_coefficient_0_5() {
         let mut filter = IIRFilter {

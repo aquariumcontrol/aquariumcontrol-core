@@ -198,7 +198,7 @@ impl Heating {
     /// # Returns
     /// A new **`Heating` struct**, ready to manage the aquarium's heating system.
     ///
-    /// [impl->swreq~thermal_read_heating_limits~1]
+    /// [impl->SW_REQ__thermal__read_heating_limits]
     pub fn new(config: HeatingConfig, database_ping_interval: Duration) -> Heating {
         Self {
             config,
@@ -484,9 +484,9 @@ impl Heating {
     /// command is received from the signal handler, after which it performs final cleanup
     /// (switching off the heater, logging final stats) and confirms shutdown.
     #[allow(clippy::too_many_arguments)]
-    /// [impl->swreq~thermal_heater_heating~1]
+    /// [impl->SW_REQ__thermal__heater_heating]
     ///
-    /// [impl->swreq~thermal_inhibit_heating_low_water~1]
+    /// [impl->SW_REQ__thermal__inhibit_heating_low_water]
     pub async fn execute(
         &mut self,
         mutex_device_scheduler_heating: Arc<tokio::sync::Mutex<i32>>,
@@ -550,7 +550,7 @@ impl Heating {
             if quit_command_received {
                 break;
             }
-            // [impl->swreq~thermal_remote_heating_stop~1]
+            // [impl->SW_REQ__thermal__remote_heating_stop]
             if stop_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -561,7 +561,7 @@ impl Heating {
 
                 heating_inhibited = true;
             }
-            // [impl->swreq~thermal_remote_heating_start~1]
+            // [impl->SW_REQ__thermal__remote_heating_start]
             if start_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -612,7 +612,7 @@ impl Heating {
                 }
 
                 // schedule check to see if actuation is allowed
-                // [impl->swreq~thermal_observe_schedule_heater~1]
+                // [impl->SW_REQ__thermal__observe_schedule_heater]
                 perform_schedule_check!(
                     heating_channels,
                     schedule_check_result,
@@ -913,7 +913,7 @@ pub mod tests {
 
     #[test]
     // Verifies calc_normalized_control_deviation calculates normalized ratios for valid limits and returns 0.0 for invalid configs.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     fn test_calc_normalized_control_deviation_valid_and_invalid_configs() {
         let config = create_dummy_config(22.0, 26.0);
         let heating = Heating::new(config, Duration::from_secs(3600));
@@ -933,7 +933,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_duration_until_midnight returns default 86400 seconds when database returns negative values or error.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     fn test_get_duration_until_midnight_handles_negative_values() {
         use crate::database::sql_interface::SqlInterface;
         use crate::mocks::mock_heating_stats::tests::SqlInterfaceHeatingMockMidnightCalculator;
@@ -956,7 +956,7 @@ pub mod tests {
 
     #[test]
     // Verifies update_heating_stats processes measurement error and calculates energy increments correctly for On and Off states.
-    // [utest->swreq~thermal_read_heating_limits~1]
+    // [utest->SW_REQ__thermal__read_heating_limits]
     fn test_update_heating_stats_measurement_error_and_energy() {
         use crate::database::sql_interface::SqlInterface;
         use crate::utilities::config::read_config_file_with_test_database;

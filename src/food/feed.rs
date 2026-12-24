@@ -184,7 +184,7 @@ impl Feed {
     //
     // # Returns
     // A `String` representation of the feed schedule entries.
-    /// [impl->swreq~food_read_schedule~1]
+    /// [impl->SW_REQ__food__read_schedule]
     fn feed_schedule_entries_to_string(feedschedule_entries: Vec<FeedScheduleEntry>) -> String {
         let mut output: String = "Vec<FeedscheduleEntry>=".to_string();
         for (i, s) in feedschedule_entries.iter().enumerate() {
@@ -205,7 +205,7 @@ impl Feed {
     /// An empty Ok() or Err() depending on result of the logging operation.
     /// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
     ///
-    /// [impl->swreq~food_log_database~1]
+    /// [impl->SW_REQ__food__log_database]
     fn log_feed_operation(
         &mut self,
         feed_profile: FeedProfile,
@@ -386,7 +386,7 @@ impl Feed {
     ///   dependency injection and mock implementations during testing.
     /// * `is_multi_thread` - A boolean indicating if the tokio runtime is running in multithreaded mode.
     ///
-    /// [impl->swreq~food_execute_schedule~1]
+    /// [impl->SW_REQ__food__execute_schedule]
     pub async fn execute(
         &mut self,
         mutex_device_scheduler_feed: Arc<tokio::sync::Mutex<i32>>,
@@ -561,7 +561,7 @@ impl Feed {
                     Err(e) => {
                         #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                         #[cfg(not(tarpaulin_include))]
-                        // [impl->swreq~food_log_flood_protection~1]
+                        // [impl->SW_REQ__food__log_flood_protection]
                         if !self.lock_error_get_feed_schedule_entry {
                             #[cfg(all(not(test), not(feature = "test-utils")))]
                             #[cfg(not(tarpaulin_include))]
@@ -597,7 +597,7 @@ impl Feed {
             if quit_command_received {
                 break;
             }
-            // [impl->swreq~food_stop_indefinitely~1]
+            // [impl->SW_REQ__food__stop_indefinitely]
             if stop_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -615,7 +615,7 @@ impl Feed {
 
                 feed_inhibited = true;
             }
-            // [impl->swreq~food_restart~1]
+            // [impl->SW_REQ__food__restart]
             if start_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -633,7 +633,7 @@ impl Feed {
 
                 feed_inhibited = false;
             }
-            // [impl->swreq~food_execute_remote~1]
+            // [impl->SW_REQ__food__execute_remote]
             if self.execute_command_received
                 && self.profile_id_requested >= 0
                 && !self.execution_blocked
@@ -747,7 +747,7 @@ pub mod tests {
     // Test case test selection of feed schedule entry in case there are multiple entries in the past
     // This test case tests the strategy to select none of them.
     // This test case does not require any communication with the database.
-    // [utest->swreq~food_read_schedule~1]
+    // [utest->SW_REQ__food__read_schedule]
     pub fn test_select_feed_schedule_entry_for_execution_none() {
         setup_logger(LoggerConfig::default()).unwrap();
         let mut config: ConfigData =
@@ -770,7 +770,7 @@ pub mod tests {
     // Test case test selection of feed schedule entry in case there are multiple entries in the past
     // This test case tests the strategy to select the first one.
     // This test case does not require any communication with the database.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     pub fn test_select_feed_schedule_entry_for_execution_first() {
         setup_logger(LoggerConfig::default()).unwrap();
         let mut config: ConfigData =
@@ -795,7 +795,7 @@ pub mod tests {
     // Test case test selection of feed schedule entry in case there are multiple entries in the past
     // This test case tests the strategy to select a middle one.
     // This test case does not require any communication with the database.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     pub fn test_select_feed_schedule_entry_for_execution_middle() {
         setup_logger(LoggerConfig::default()).unwrap();
         let mut config: ConfigData =
@@ -820,7 +820,7 @@ pub mod tests {
     // Test case tests selection of feed schedule entry in case there are multiple entries in the past.
     // This test case tests the strategy to select the last one.
     // This test case does not require any communication with the database.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     pub fn test_select_feed_schedule_entry_for_execution_last() {
         let mut config: ConfigData =
             read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -847,8 +847,8 @@ pub mod tests {
     // ensuring a predictable starting state for the Feed controller.
     //
     // Test case uses test database #65 for configuration loading.
-    // [utest->swreq~food_execute_schedule~1]
-    // [utest->swreq~food_log_flood_protection~1]
+    // [utest->SW_REQ__food__execute_schedule]
+    // [utest->SW_REQ__food__log_flood_protection]
     fn test_feed_new() {
         println!("* Testing Feed::new constructor...");
 
@@ -1012,7 +1012,7 @@ pub mod tests {
 
     #[test]
     // Verifies log_feed_operation returns error when timestamp retrieval fails.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_log_feed_operation_error_timestamp() {
         let config: ConfigData =
             read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -1025,7 +1025,7 @@ pub mod tests {
 
     #[test]
     // Verifies log_feed_operation returns error when database insertion fails.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_log_feed_operation_error_insert() {
         let config: ConfigData =
             read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -1038,7 +1038,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies execute_feed returns error when feed injection fails.
-    /// [utest->swreq~food_execute_schedule~1]
+    /// [utest->SW_REQ__food__execute_schedule]
     async fn test_execute_feed_injection_error() {
         let config: ConfigData =
             read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -1054,7 +1054,7 @@ pub mod tests {
 
     #[test]
     // Verifies select_feed_schedule_entry_for_execution returns None for empty schedule entry slice.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     fn test_select_feed_schedule_entry_empty_slice() {
         let config: ConfigData =
             read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();

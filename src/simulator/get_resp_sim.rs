@@ -193,7 +193,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies get_response_from_simulator async returns sensor value for RequestSignal and 0.0 for other commands.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     async fn test_get_response_from_simulator_async_happy_path_and_fallback() {
         let (mut tx_cmd, mut rx_cmd) = channel::<InternalCommand>(10, false);
         let (mut tx_resp, mut rx_resp) = channel::<Result<f32, TcpCommunicationError>>(10, false);
@@ -232,7 +232,7 @@ pub mod tests {
 
     #[tokio::test]
     // Verifies get_response_from_simulator async returns SendingToTCPThreadFailed and ReceivingFromTCPThreadFailed on channel disconnections.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     async fn test_get_response_from_simulator_async_channel_errors() {
         // 1. Send error: rx_cmd is dropped
         let (mut tx_cmd, rx_cmd) = channel::<InternalCommand>(10, false);
@@ -277,7 +277,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_response_from_simulator_blocking returns sensor value for RequestSignal and 0.0 for other commands.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_get_response_from_simulator_blocking_happy_path_and_fallback() {
         let (mut tx_cmd, mut rx_cmd) = channel::<InternalCommand>(10, false);
         let (mut tx_resp, mut rx_resp) = channel::<Result<f32, TcpCommunicationError>>(10, false);
@@ -314,7 +314,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_response_from_simulator_blocking handles channel send/recv errors and propagates simulator payload errors.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_get_response_from_simulator_blocking_channel_and_inner_errors() {
         // 1. Send error: rx_cmd is dropped
         let (mut tx_cmd, rx_cmd) = channel::<InternalCommand>(10, false);

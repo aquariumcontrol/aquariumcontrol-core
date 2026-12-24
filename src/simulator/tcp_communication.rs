@@ -222,7 +222,7 @@ impl TcpCommunication {
     ///   read from the simulator, which likely indicates the connection was dropped.
     /// - It will also propagate any errors from `write_stream_check_for_error`.
     ///
-    /// [impl->swreq~simulator_relay_actuation~1]
+    /// [impl->SW_REQ__simulator__relay_actuation]
     fn change_relay(&mut self, relay_id: u16, state: bool) -> Result<(), TcpCommunicationError> {
         let command = if state {
             debug!(target: module_path!(), "switching on relay #{relay_id}");
@@ -274,7 +274,7 @@ impl TcpCommunication {
     ///   cannot be parsed into an `f32`.
     /// - It will also propagate any errors from `write_stream_check_for_error`.
     ///
-    /// [impl->swreq~simulator_sensor_signals~1]
+    /// [impl->SW_REQ__simulator__sensor_signals]
     fn get_signal(
         &mut self,
         aquarium_signal: AquariumSignal,
@@ -357,7 +357,7 @@ impl TcpCommunication {
     /// - `Ok(f32)`: In the case of success
     /// - `Err(TcpCommunicationError)`: in case of failure
     ///
-    /// [impl->swreq~simulator_sensor_signals~1]
+    /// [impl->SW_REQ__simulator__sensor_signals]
     fn receive_and_answer(
         &mut self,
         rx: &mut AquaReceiver<InternalCommand>,
@@ -455,8 +455,8 @@ impl TcpCommunication {
     ///   including senders/receivers for SensorManager, Tank Level Switch,
     ///   Relay Manager, and the Signal Handler.
     ///
-    /// [impl->swreq~simulator_sensor_signals~1]
-    /// [impl->swreq~simulator_relay_actuation~1]
+    /// [impl->SW_REQ__simulator__sensor_signals]
+    /// [impl->SW_REQ__simulator__relay_actuation]
     pub fn execute(&mut self, tcp_communication_channels: &mut TcpCommunicationChannels) {
         log_thread_started(module_path!());
 
@@ -557,7 +557,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_last_word extracts final space-separated token or returns None when empty.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_get_last_word() {
         assert_eq!(
             TcpCommunication::get_last_word("CONTROLLINO READ 1 25.5\n"),
@@ -569,7 +569,7 @@ pub mod tests {
 
     #[test]
     // Verifies TcpCommunication::new returns ConnectionFailed error when connecting to an invalid port.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_new_connection_failed() {
         let config = TcpCommunicationConfig {
             ip_address: "127.0.0.1".to_string(),
@@ -586,7 +586,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_signal queries sensor values over TCP and handles illegal signals and response errors.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_get_signal_success_and_errors() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -652,7 +652,7 @@ pub mod tests {
 
     #[test]
     // Verifies change_relay transmits SETSINGLE and UNSETSINGLE commands over TCP.
-    // [utest->swreq~simulator_relay_actuation~1]
+    // [utest->SW_REQ__simulator__relay_actuation]
     fn test_change_relay_success() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -690,7 +690,7 @@ pub mod tests {
 
     #[test]
     // Verifies receive_and_answer processes RequestSignal commands and returns sensor responses via channel.
-    // [utest->swreq~simulator_sensor_signals~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
     fn test_receive_and_answer() {
         use crate::launch::channels::channel;
 
@@ -732,8 +732,8 @@ pub mod tests {
 
     #[test]
     // Verifies execute loop services sensor and relay channels and shuts down cleanly on Quit command.
-    // [utest->swreq~simulator_sensor_signals~1]
-    // [utest->swreq~simulator_relay_actuation~1]
+    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__relay_actuation]
     fn test_execute_loop_success_and_shutdown() {
         use crate::launch::channels::channel;
 

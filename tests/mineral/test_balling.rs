@@ -44,7 +44,7 @@ use std::time::{Duration, Instant};
 /// * `mineral_injection` - A mutable reference to the mineral injector instance.
 /// * `sql_interface_balling` - Database interface for Balling operations.
 ///
-/// [itest->swreq~mineral_compute_due~1]
+/// [itest->SW_REQ__mineral__compute_due]
 fn execute_blocking(
     balling: &mut Balling,
     mutex_device_scheduler_balling: Arc<tokio::sync::Mutex<i32>>,
@@ -81,7 +81,7 @@ fn execute_blocking(
 }
 /// Performs the `read_balling_config` operation.
 ///
-/// [itest->swreq~mineral_read_profiles~1]
+/// [itest->SW_REQ__mineral__read_profiles]
 fn read_balling_config() -> ConfigData {
     read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap()
 }
@@ -229,7 +229,7 @@ fn insert_pump_configurations(
 #[test]
 // This test case checks if the configuration file contains a valid value for the dosing interval.
 // It does not operate on any data from SQL database.
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 pub fn test_balling_initialization_invalid_intervals() {
     let mut config: ConfigData = read_balling_config();
 
@@ -278,7 +278,7 @@ pub fn test_balling_initialization_invalid_intervals() {
 // When starting, the application checks when the last dosing events took place by analyzing
 // data from the database. As a prerequisite for this test case, an empty dosing log is required.
 // Test case uses test database #01.
-// [itest->swreq~mineral_compute_due~1]
+// [itest->SW_REQ__mineral__compute_due]
 pub fn test_balling_initialization_empty_dosing_log() {
     let config: ConfigData = read_balling_config_with_database(1);
 
@@ -332,7 +332,7 @@ pub fn test_balling_initialization_empty_dosing_log() {
 // a dosing log in the database which has entries for all pumps.
 // Additionally, the test case checks the maximum row limitation for the dosing log.
 // Test case uses test database #02.
-// [itest->swreq~mineral_compute_due~1]
+// [itest->SW_REQ__mineral__compute_due]
 pub fn test_balling_initialization_full_dosing_log() {
     let config: ConfigData = read_balling_config_with_database(2);
 
@@ -391,7 +391,7 @@ pub fn test_balling_initialization_full_dosing_log() {
 #[test]
 // This test case checks if the code checks the dosing interval against the check interval.
 // It does not operate on any data from SQL database.
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 pub fn test_balling_initialization_invalid_dosing_check_interval() {
     let mut config: ConfigData = read_balling_config();
 
@@ -449,7 +449,7 @@ pub fn test_balling_initialization_invalid_dosing_check_interval() {
 #[test]
 // This test case checks that `Balling::new` returns an error when the
 // schedule_check_interval is set to zero in the configuration.
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 pub fn test_balling_initialization_zero_check_interval() {
     let mut config: ConfigData = read_balling_config();
     config.balling.schedule_check_interval = 0;
@@ -664,8 +664,8 @@ pub fn test_balling_dosing(
 // The test case sends the start message and verifies if Balling dosing control
 // resumes operation.
 // Test case uses test database #06.
-// [itest->swreq~mineral_stop_indefinitely~1]
-// [itest->swreq~mineral_restart~1]
+// [itest->SW_REQ__mineral__stop_indefinitely]
+// [itest->SW_REQ__mineral__restart]
 pub fn test_messaging_stops_starts_balling_dosing() {
     let sleep_duration_100_millis = Duration::from_millis(100);
     let sleep_duration_7_secs = Duration::from_secs(7);
@@ -892,7 +892,7 @@ pub fn test_messaging_stops_starts_balling_dosing() {
 // if there is a database entry for a pump that is configured as active.
 // The code shall return an error of type BallingError if there is no matching database entry.
 // Test case uses test database #48.
-// [itest->swreq~mineral_read_profiles~1]
+// [itest->SW_REQ__mineral__read_profiles]
 pub fn test_check_database_vs_config() {
     let mut config: ConfigData = read_balling_config_with_database(48);
 
@@ -951,7 +951,7 @@ pub fn test_check_database_vs_config() {
 
 #[test]
 // The test case executes the test object using dosing requests via the external interface.
-// [itest->swreq~mineral_manual_dosing~1]
+// [itest->SW_REQ__mineral__manual_dosing]
 pub fn test_balling_dosing_external_requests() {
     let test_db_number = 49;
     let schedule_allows = true;
@@ -1128,7 +1128,7 @@ pub fn test_balling_dosing_external_requests() {
 // - pump #1 is active
 // - the schedule checker is allowing operation
 // Test case uses test database #03.
-// [itest->swreq~mineral_calc_duration~1]
+// [itest->SW_REQ__mineral__calc_duration]
 pub fn test_balling_dosing_schedule_allows_single_dosing() {
     test_balling_dosing(
         3,                        // index for determining test the database
@@ -1149,7 +1149,7 @@ pub fn test_balling_dosing_schedule_allows_single_dosing() {
 // - all pumps are active
 // - schedule checker is not allowing operation
 // Test case uses test database #04.
-// [itest->swreq~mineral_observe_schedule~1]
+// [itest->SW_REQ__mineral__observe_schedule]
 pub fn test_balling_dosing_schedule_forbids() {
     test_balling_dosing(
         4,     // index for determining the test database
@@ -1171,7 +1171,7 @@ pub fn test_balling_dosing_schedule_forbids() {
 // - the schedule checker is allowing operation
 // - dosing intervals are short so that lots of dosing events are triggered
 // Test case uses test database #05.
-// [itest->swreq~mineral_calc_duration~1]
+// [itest->SW_REQ__mineral__calc_duration]
 pub fn test_balling_dosing_schedule_allows_multiple_dosings() {
     test_balling_dosing(
         5,                  // index for determining test database
@@ -1193,7 +1193,7 @@ pub fn test_balling_dosing_schedule_allows_multiple_dosings() {
 // During this period, dosing actuation must be blocked. Once the lock is released by the test environment,
 // dosing actuation proceeds and completes normally.
 // Test case uses test database #67.
-// [itest->swreq~mineral_calc_duration~1]
+// [itest->SW_REQ__mineral__calc_duration]
 pub fn test_balling_dosing_with_mutex_blocked() {
     let spin_sleeper = SpinSleeper::default();
     let test_db_number = 67;

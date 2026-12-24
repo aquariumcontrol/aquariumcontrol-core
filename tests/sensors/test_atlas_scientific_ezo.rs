@@ -111,7 +111,7 @@ fn run_receive_success_test(signal: AquariumSignal, value: f32) {
 
 #[test]
 // Test function receive_response_from_i2c_interface
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 pub fn test_receive_response_from_i2c_interface() {
     let mut stimuli_array_temperature = [0u8; 64];
 
@@ -278,7 +278,7 @@ pub fn test_receive_response_from_i2c_interface() {
 
 #[test]
 // Test case checks if send_request_to_i2c_interface correctly sends a request for pH.
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 fn test_send_request_to_i2c_interface_ph_success() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -353,7 +353,7 @@ fn test_send_request_to_i2c_interface_ph_success() {
 
 #[test]
 // Test case checks if send_request_to_i2c_interface correctly sends a request for conductivity.
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 fn test_send_request_to_i2c_interface_conductivity_success() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -404,7 +404,7 @@ fn test_send_request_to_i2c_interface_conductivity_success() {
 
 #[test]
 // Test case checks if send_request_to_i2c_interface correctly sends a request for water temperature.
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 fn test_send_request_to_i2c_interface_temperature_success() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -451,7 +451,7 @@ fn test_send_request_to_i2c_interface_temperature_success() {
 
 #[test]
 // Test case checks that send_request_to_i2c_interface handles a disconnected channel.
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 fn test_send_request_to_i2c_interface_channel_disconnected() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -536,7 +536,7 @@ fn setup_receive_test() -> (
 }
 
 #[test]
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 /// Tests the happy path for all three Atlas Scientific signals.
 fn test_receive_response_success_all_signals() {
     run_receive_success_test(AquariumSignal::WaterTemperature, 25.5);
@@ -546,7 +546,7 @@ fn test_receive_response_success_all_signals() {
 
 #[cfg(feature = "test-utils")]
 #[test]
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 /// Tests that the function correctly handles an I2C communication failure from the channel.
 fn test_receive_response_i2c_failure() {
     let (
@@ -601,7 +601,7 @@ fn test_receive_response_i2c_failure() {
 }
 
 #[test]
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 /// Tests that the function returns the correct error when the channel is empty.
 fn test_receive_response_channel_empty() {
     let (
@@ -630,7 +630,7 @@ fn test_receive_response_channel_empty() {
 }
 
 #[test]
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 /// Tests that the function returns the correct error when the channel is disconnected.
 fn test_receive_response_channel_disconnected() {
     let (
@@ -661,7 +661,7 @@ fn test_receive_response_channel_disconnected() {
 
 #[cfg(feature = "test-utils")]
 #[test]
-// [itest->swreq~sensors_read_data~1]
+// [itest->SW_REQ__sensors__read_data]
 /// Tests that a long wait for a mutex lock triggers the internal warning flag.
 fn test_receive_response_long_mutex_wait_triggers_warning() {
     let (
@@ -731,7 +731,7 @@ fn test_receive_response_long_mutex_wait_triggers_warning() {
 // - temperature
 ///
 
-/// [itest->swreq~sensors_read_data~1]
+/// [itest->SW_REQ__sensors__read_data]
 pub fn test_atlas_scientific_ezo_read_sensors() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();

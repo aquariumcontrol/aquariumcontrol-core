@@ -71,7 +71,7 @@ impl FeedProfile {
     /// # Returns
     /// The total feeder run time for this profile, expressed as an `f64` in seconds.
     ///
-    /// [impl->swreq~food_log_database~1]
+    /// [impl->SW_REQ__food__log_database]
     pub fn calc_feeder_runtime(&self) -> f64 {
         self.feedphases
             .iter()
@@ -145,7 +145,7 @@ impl FeedPhase {
     /// # Returns
     /// A new `FeedPhase` struct initialized with the provided values.
     ///
-    /// [impl->swreq~food_read_profiles~1]
+    /// [impl->SW_REQ__food__read_profiles]
     pub fn new(
         pause_duration: i32,
         pause_skimmer: bool,
@@ -184,7 +184,7 @@ mod tests {
     /// Tests that `calc_feeder_runtime` returns 0.0 for a profile with no feed phases.
     #[test]
     // Verifies that calc feeder runtime empty.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_calc_feeder_runtime_empty() {
         println!("* Testing calc_feeder_runtime with an empty phase list...");
         let profile = FeedProfile {
@@ -204,7 +204,7 @@ mod tests {
     /// Tests that `calc_feeder_runtime` correctly calculates the runtime for a single feed phase.
     #[test]
     // Verifies that calc feeder runtime single phase.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_calc_feeder_runtime_single_phase() {
         println!("* Testing calc_feeder_runtime with a single phase...");
         let phase = FeedPhase::new(
@@ -227,7 +227,7 @@ mod tests {
     /// Tests that `calc_feeder_runtime` correctly sums the durations from multiple feed phases.
     #[test]
     // Verifies that calc feeder runtime multiple phases.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_calc_feeder_runtime_multiple_phases() {
         println!("* Testing calc_feeder_runtime with multiple phases...");
         let phase1 = FeedPhase::new(
@@ -258,7 +258,7 @@ mod tests {
     /// Tests that phases with a `feed_duration` of zero do not contribute to the total runtime.
     #[test]
     // Verifies that calc feeder runtime with zero duration.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_calc_feeder_runtime_with_zero_duration() {
         println!("* Testing calc_feeder_runtime with zero-duration phases...");
         let phase1 = FeedPhase::new(
@@ -290,7 +290,7 @@ mod tests {
     /// Tests the edge case where a `feed_duration` is negative, which is possible with the `i16` type.
     #[test]
     // Verifies that calc feeder runtime with negative duration.
-    /// [utest->swreq~food_log_database~1]
+    /// [utest->SW_REQ__food__log_database]
     fn test_calc_feeder_runtime_with_negative_duration() {
         println!("* Testing calc_feeder_runtime with a negative duration (edge case)...");
         let phase1 = FeedPhase::new(

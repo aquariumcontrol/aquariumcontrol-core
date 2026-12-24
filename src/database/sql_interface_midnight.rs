@@ -90,7 +90,7 @@ impl SqlInterfaceMidnightCalculator {
     /// # Returns
     /// A new `SqlInterfaceMidnightCalculator` struct.
     ///
-    /// [impl->swreq~thermal_midnight_calculator~1]
+    /// [impl->SW_REQ__thermal__midnight_calculator]
     pub fn new(conn: PooledConn) -> SqlInterfaceMidnightCalculator {
         SqlInterfaceMidnightCalculator { conn }
     }

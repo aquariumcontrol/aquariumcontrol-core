@@ -3,7 +3,7 @@
 check_test_case_req_links.py
 
 Scans all Rust test cases in `src` and `tests` directories and verifies if each test case
-has a linkage to a software/system requirement (`[utest->swreq~...]` or `[itest->swreq~...]`).
+has a linkage to a software requirement (`[utest->SW_REQ__...]` or `[itest->SW_REQ__...]`).
 
 Usage:
     python3 scripts/check_test_case_req_links.py [options]
@@ -63,11 +63,11 @@ def check_file_test_cases(filepath, repo_root):
             if not fn_name:
                 continue
 
-            # Search window for requirement tags [utest->swreq~...] or [itest->swreq~...]
+            # Search window for requirement tags [utest->SW_REQ__...] or [itest->SW_REQ__...]
             start_search = max(0, i - 15)
             end_search = min(len(lines), fn_line_idx + 10)
             window = "".join(lines[start_search:end_search])
-            tags = re.findall(r'\[(?:itest|utest)->(swreq~[^\]]+)\]', window)
+            tags = re.findall(r'\[(?:itest|utest)->(SW_REQ__[a-z0-9_]+__[a-z0-9_]+)\]', window)
             req_tags = sorted(list(set(tags)))
 
             tests.append({

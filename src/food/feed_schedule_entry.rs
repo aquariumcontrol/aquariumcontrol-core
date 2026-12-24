@@ -83,7 +83,7 @@ impl FeedScheduleEntry {
     /// Returns `SqlInterfaceError::FeedScheduleEntryRepeatDailyOutOfRange` if
     /// `repeat_daily` is not either zero or one.
     ///
-    /// [impl->swreq~food_read_schedule~1]
+    /// [impl->SW_REQ__food__read_schedule]
     pub fn new(
         sql_feed_schedule_entry: &SqlFeedScheduleEntry,
     ) -> Result<FeedScheduleEntry, SqlInterfaceError> {
@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     // Tests the successful creation of a `FeedScheduleEntry` when `repeat_daily` is 0.
-    // [utest->swreq~food_read_schedule~1]
+    // [utest->SW_REQ__food__read_schedule]
     fn test_new_with_repeat_daily_zero() {
         println!("* Testing FeedScheduleEntry::new with repeat_daily = 0...");
         // --- Setup ---
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     // Tests the successful creation of a `FeedScheduleEntry` when `repeat_daily` is 1.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     fn test_new_with_repeat_daily_one() {
         println!("* Testing FeedScheduleEntry::new with repeat_daily = 1...");
         // --- Setup ---
@@ -226,7 +226,7 @@ mod tests {
 
     #[test]
     // Tests that `new` returns an error when `repeat_daily` is greater than 1.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     fn test_new_with_repeat_daily_out_of_range_positive() {
         println!("* Testing FeedScheduleEntry::new with repeat_daily > 1...");
         // --- Setup ---
@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     // Tests that `new` returns an error when `repeat_daily` is less than 0.
-    /// [utest->swreq~food_read_schedule~1]
+    /// [utest->SW_REQ__food__read_schedule]
     fn test_new_with_repeat_daily_out_of_range_negative() {
         println!("* Testing FeedScheduleEntry::new with repeat_daily < 0...");
         // --- Setup ---

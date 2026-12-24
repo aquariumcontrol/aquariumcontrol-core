@@ -482,7 +482,7 @@ impl AtlasScientific {
         };
 
         // Deduplicate: only send if different from last sent
-        // [impl->swreq~sensors_log_flood_protection~1]
+        // [impl->SW_REQ__sensors__log_flood_protection]
         send_monitor_view_if_changed(
             &mut self.last_sent_monitor_view,
             &mut self.lock_error_channel_send_monitors,
@@ -498,7 +498,7 @@ impl AtlasScientific {
     /// * `signal` - The aquarium signal whose driver lookup failed.
     /// * `error` - The error returned by `get_driver`.
     fn log_driver_not_found_once(&mut self, signal: &AquariumSignal, error: AtlasScientificError) {
-        // [impl->swreq~sensors_log_flood_protection~1]
+        // [impl->SW_REQ__sensors__log_flood_protection]
         if !self
             .lock_error_driver_not_found
             .get(signal)
@@ -612,7 +612,7 @@ impl AtlasScientific {
                                     true
                                 }
                                 Err(e) => {
-                                    // [impl->swreq~sensors_log_flood_protection~1]
+                                    // [impl->SW_REQ__sensors__log_flood_protection]
                                     if !matches!(
                                         e,
                                         AtlasScientificError::SendingRequestToI2cInterfaceFailed { .. }
@@ -742,7 +742,7 @@ pub mod tests {
     use std::time::Instant;
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if write_result_to_mutex correctly writes a successful
     // temperature result to the correct mutex.
     fn test_write_result_to_mutex_temperature_success() {
@@ -784,7 +784,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if write_result_to_mutex correctly writes a successful
     // pH result to the correct mutex.
     fn test_write_result_to_mutex_ph_success() {
@@ -816,7 +816,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks if write_result_to_mutex correctly writes a successful
     // conductivity result to the correct mutex.
     fn test_write_result_to_mutex_conductivity_success() {
@@ -848,7 +848,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks that write_result_to_mutex handles an invalid signal
     // by doing nothing and not changing any mutex values.
     fn test_write_result_to_mutex_invalid_signal() {
@@ -887,7 +887,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Test case checks that write_result_to_mutex correctly returns an error
     // when trying to write to a poisoned mutex.
     fn test_write_result_to_mutex_poisoned() {
@@ -930,7 +930,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_log_flood_protection~1]
+    // [utest->SW_REQ__sensors__log_flood_protection]
     // Verifies that get next atlas scientific signal.
     fn test_get_next_atlas_scientific_signal() {
         // Test WaterTemperature branch
@@ -1008,7 +1008,7 @@ pub mod tests {
     #[test]
     /// Verifies lock_error_channel_send_monitors and lock_error_driver_not_found log flood protection behavior.
     ///
-    /// [utest->swreq~sensors_log_flood_protection~1]
+    /// [utest->SW_REQ__sensors__log_flood_protection]
     fn test_atlas_scientific_lock_flags_log_flood_protection() {
         use std::collections::HashMap;
 
@@ -1058,7 +1058,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Verifies AtlasScientificResultData::new_for_test creates default result data.
     fn test_atlas_scientific_result_data_new_for_test() {
         let res = AtlasScientificResultData::new_for_test();
@@ -1066,7 +1066,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Verifies monitor view transmission, deduplication of unchanged views, and skipping invalid sensor data.
     fn test_check_and_send_monitor_view_deduplication_and_invalid() {
         use std::collections::HashMap;
@@ -1111,7 +1111,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Verifies graceful early return in check_and_send_monitor_view when a mutex lock is poisoned.
     fn test_check_and_send_monitor_view_poisoned_mutex() {
         use std::collections::HashMap;
@@ -1168,7 +1168,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->swreq~sensors_read_data~1]
+    // [utest->SW_REQ__sensors__read_data]
     // Verifies driver lookup success/failure and init_devices execution across registered drivers.
     fn test_get_driver_and_init_devices() {
         use std::collections::HashMap;

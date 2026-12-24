@@ -33,9 +33,9 @@ macro_rules! perform_schedule_check {
                         c
                     }
                     Err(e) => {
-                        // [impl->swreq~mineral_log_flood_protection~1]
-                        // [impl->swreq~thermal_log_flood_protection~1]
-                        // [impl->swreq~water_log_flood_protection~1]
+                        // [impl->SW_REQ__mineral__log_flood_protection]
+                        // [impl->SW_REQ__thermal__log_flood_protection]
+                        // [impl->SW_REQ__water__log_flood_protection]
                         if !$receive_lock {
                             log::error!(
                                 target: $location,
@@ -49,9 +49,9 @@ macro_rules! perform_schedule_check {
                 };
             }
             Err(e) => {
-                // [impl->swreq~mineral_log_flood_protection~1]
-                // [impl->swreq~thermal_log_flood_protection~1]
-                // [swreq~water_log_flood_protection~1]
+                // [impl->SW_REQ__mineral__log_flood_protection]
+                // [impl->SW_REQ__thermal__log_flood_protection]
+                // [impl->SW_REQ__water__log_flood_protection]
                 if !$send_lock {
                     log::error!(
                         target: $location,
@@ -88,9 +88,9 @@ mod tests {
         }
     }
 
-    // [utest->swreq~mineral_log_flood_protection~1]
-    // [utest->swreq~thermal_log_flood_protection~1]
-    // [utest->swreq~water_log_flood_protection~1]
+    // [utest->SW_REQ__mineral__log_flood_protection]
+    // [utest->SW_REQ__thermal__log_flood_protection]
+    // [utest->SW_REQ__water__log_flood_protection]
     #[tokio::test]
     async fn test_perform_schedule_check_macro_happy_path() {
         let (tx_cmd, mut rx_cmd) = channel::<InternalCommand>(10, false);
@@ -130,9 +130,9 @@ mod tests {
         );
     }
 
-    // [utest->swreq~mineral_log_flood_protection~1]
-    // [utest->swreq~thermal_log_flood_protection~1]
-    // [utest->swreq~water_log_flood_protection~1]
+    // [utest->SW_REQ__mineral__log_flood_protection]
+    // [utest->SW_REQ__thermal__log_flood_protection]
+    // [utest->SW_REQ__water__log_flood_protection]
     #[tokio::test]
     async fn test_perform_schedule_check_macro_send_error_and_log_flood_protection() {
         let (tx_cmd, rx_cmd) = channel::<InternalCommand>(10, false);
@@ -186,9 +186,9 @@ mod tests {
         assert!(!receive_lock, "Receive lock should remain false");
     }
 
-    // [utest->swreq~mineral_log_flood_protection~1]
-    // [utest->swreq~thermal_log_flood_protection~1]
-    // [utest->swreq~water_log_flood_protection~1]
+    // [utest->SW_REQ__mineral__log_flood_protection]
+    // [utest->SW_REQ__thermal__log_flood_protection]
+    // [utest->SW_REQ__water__log_flood_protection]
     #[tokio::test]
     async fn test_perform_schedule_check_macro_receive_error_and_log_flood_protection() {
         let (tx_cmd, mut rx_cmd) = channel::<InternalCommand>(10, false);

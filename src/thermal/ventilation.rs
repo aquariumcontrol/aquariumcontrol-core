@@ -275,7 +275,7 @@ impl Ventilation {
     /// # Returns
     /// A new `Ventilation` struct, ready to manage the aquarium's ventilation system.
     ///
-    /// [impl->swreq~thermal_read_ventilation_limits~1]
+    /// [impl->SW_REQ__thermal__read_ventilation_limits]
     pub fn new(config: VentilationConfig) -> Ventilation {
         Self {
             config,
@@ -400,7 +400,7 @@ impl Ventilation {
     /// command is received from the signal handler, after which it performs final cleanup
     /// (switching the ventilation to its configured terminal state) and confirms shutdown.
     ///
-    /// [impl->swreq~thermal_ventilation_cooling~1]
+    /// [impl->SW_REQ__thermal__ventilation_cooling]
     pub async fn execute(
         &mut self,
         mutex_device_scheduler_ventilation: Arc<tokio::sync::Mutex<i32>>,
@@ -433,7 +433,7 @@ impl Ventilation {
             if quit_command_received {
                 break;
             }
-            // [impl->swreq~thermal_remote_ventilation_stop~1]
+            // [impl->SW_REQ__thermal__remote_ventilation_stop]
             if stop_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -443,7 +443,7 @@ impl Ventilation {
                 );
                 ventilation_inhibited = true;
             }
-            // [impl->swreq~thermal_remote_ventilation_start~1]
+            // [impl->SW_REQ__thermal__remote_ventilation_start]
             if start_command_received {
                 #[cfg(all(not(test), not(feature = "test-utils")))] // only required in real-life execution
                 #[cfg(not(tarpaulin_include))]
@@ -469,7 +469,7 @@ impl Ventilation {
                 }
 
                 // schedule check to see if actuation is allowed
-                // [impl->swreq~thermal_observe_schedule_ventilation~1]
+                // [impl->SW_REQ__thermal__observe_schedule_ventilation]
                 perform_schedule_check!(
                     ventilation_channels,
                     schedule_check_result,
@@ -709,7 +709,7 @@ pub mod tests {
 
     #[test]
     // Verifies calc_normalized_control_deviation calculates normalized ratios for valid ventilation limits and returns 0.0 for invalid configs.
-    // [utest->swreq~thermal_read_ventilation_limits~1]
+    // [utest->SW_REQ__thermal__read_ventilation_limits]
     fn test_calc_normalized_control_deviation_valid_and_invalid_configs() {
         let config = create_dummy_config(25.0, 29.0);
         let ventilation = Ventilation::new(config);
@@ -732,7 +732,7 @@ pub mod tests {
 
     #[test]
     // Verifies Ventilation::new initializes struct fields and lock flags correctly.
-    // [utest->swreq~thermal_read_ventilation_limits~1]
+    // [utest->SW_REQ__thermal__read_ventilation_limits]
     fn test_ventilation_new_initialization() {
         let config = create_dummy_config(25.0, 29.0);
         let ventilation = Ventilation::new(config);

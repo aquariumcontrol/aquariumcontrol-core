@@ -142,8 +142,8 @@ impl SqlInterfaceRefill {
     /// - The number of rows in the `refill` table exceeds the configured `max_rows_refill` limit (`DatabaseRefillTableContainsTooManyRows`).
     ///
     ///
-    /// [impl->swreq~water_startup_data_recovery~1]
-    /// [impl->swreq~water_connect_database~1]
+    /// [impl->SW_REQ__water__startup_data_recovery]
+    /// [impl->SW_REQ__water__connect_database]
     pub fn new(
         mut conn: PooledConn,
         max_rows_refill: u64,

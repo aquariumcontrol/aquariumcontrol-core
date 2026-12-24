@@ -47,7 +47,7 @@ use aquarium_control::water::water_injection::WaterInjectionTrait;
 /// * `refill_channels` - A mutable reference to the `RefillChannels` communication interface.
 /// * `water_injection` - A parameter representing `water_injection`.
 ///
-/// [itest->swreq~water_determine_refill~1]
+/// [itest->SW_REQ__water__determine_refill]
 fn execute_blocking(
     refill: &mut Refill,
     mutex_device_scheduler_refill: Arc<tokio::sync::Mutex<i32>>,
@@ -146,7 +146,7 @@ pub fn prepare_refill_tests_with_mock_database_interface(
 #[test]
 // Test case checks the implementation of ProcessExternalRequestTrait.
 // The test case uses test database #46.
-// [itest->swreq~water_channel_communication~1]
+// [itest->SW_REQ__water__channel_communication]
 pub fn test_refill_process_external_request_empty_channel() {
     let refill_errors = RefillErrorStates {
         error_switch_stuck_high: false,
@@ -180,7 +180,7 @@ pub fn test_refill_process_external_request_empty_channel() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // This test case executes multiple iterations of the loop inside the .execute function, including the triggering of a refill.
 // Test case uses test database #20.
 pub fn test_refill_trigger_water_injection() {
@@ -346,7 +346,7 @@ pub fn test_refill_trigger_water_injection() {
 #[test]
 // This test case executes multiple iterations of the loop inside the .execute function, including triggering a refill and simulation of the switch stuck low scenario.
 // Test case uses test database #47.
-// [itest->swreq~water_error_detection~1]
+// [itest->SW_REQ__water__error_detection]
 pub fn test_refill_trigger_water_injection_switch_stuck_high() {
     let sleep_duration_50_millis = Duration::from_millis(50);
     let spin_sleeper = SpinSleeper::default();
@@ -506,7 +506,7 @@ pub fn test_refill_trigger_water_injection_switch_stuck_high() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // This test case executes one iteration of the loop inside the .execute function with triggering a refill
 // It checks the timing of the initial wait period and main control interval.
 // Test case uses test database #21.
@@ -670,7 +670,7 @@ pub fn test_refill_initial_waiting_time() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // This test case executes multiple iterations of the .execute function with the error flag error_switch_stuck_low set
 // during the execution of the test case, the error is reset.
 // Refill control shall resume operation upon having reset the error.
@@ -873,7 +873,7 @@ pub fn test_refill_conditions_historic_data_error_switch_stuck_low() {
 // This test case executes multiple iterations of the loop inside .execute function with error flag error_sql_update_failed
 // The refill control shall not initiate a refill operation.
 // Test case uses test database #23.
-// [itest->swreq~water_db_failure_inhibition~1]
+// [itest->SW_REQ__water__db_failure_inhibition]
 pub fn test_refill_conditions_error_sql_update_failed() {
     let sleep_duration_50_millis = Duration::from_millis(50);
     let spin_sleeper = SpinSleeper::default();
@@ -1035,7 +1035,7 @@ pub fn test_refill_conditions_error_sql_update_failed() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // This test case checks the process_external_request implementation if it correctly
 // processes the ResetAllErrors command.
 // The test case checks the struct attribute after having executed the function.
@@ -1211,7 +1211,7 @@ pub fn test_refill_process_external_request_reset_all_errors_command() {
 // Executes loop of the .execute function manipulating the sensor signals only and giving a negative schedule check.
 // Checks if the test object correctly processes the negative schedule check result.
 // Test case uses test database #25.
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 pub fn test_refill_blocked_by_schedule() {
     let sleep_duration_50_millis = Duration::from_millis(50);
     let spin_sleeper = SpinSleeper::default();
@@ -1368,7 +1368,7 @@ pub fn test_refill_blocked_by_schedule() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // Test case executes the loop of the .execute function manipulating the sensor signals only
 // and giving a positive schedule check.
 // Test case checks if the test object correctly processes the inhibition requested via the channel.
@@ -1580,7 +1580,7 @@ pub fn test_messaging_stops_starts_refill() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // This test case executes multiple iterations of the loop inside .execute function
 // using a mock version of SQL interface which returns only errors.
 // The refill control shall not initiate a refill operation.
@@ -1738,7 +1738,7 @@ pub fn test_refill_conditions_error_get_historic_data_failed() {
 #[test]
 // This test case executes the check_volume_count_time_limits function of refill.
 // It also instantiates Monitor to capture the monitor view sent via the channel.
-// [itest->swreq~water_faulty_switch_protection~1]
+// [itest->SW_REQ__water__faulty_switch_protection]
 pub fn test_refill_check_volume_count_time_limits() {
     let mut mock_monitors = MockMonitors::new();
     let sleep_duration_200_millis = Duration::from_millis(200);
@@ -1849,7 +1849,7 @@ pub fn test_refill_check_volume_count_time_limits() {
 // The test environment thread acquires and holds the device_scheduler mutex lock before water injection occurs.
 // While the lock is held, water injection is blocked. Once released, water injection proceeds normally.
 // Test case uses test database #68.
-/// [itest->swreq~water_actuate_pump~1]
+/// [itest->SW_REQ__water__actuate_pump]
 pub fn test_refill_trigger_water_injection_with_mutex_blocked() {
     let sleep_duration_50_millis = Duration::from_millis(50);
     let spin_sleeper = SpinSleeper::default();

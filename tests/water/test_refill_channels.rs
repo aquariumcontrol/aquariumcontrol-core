@@ -20,7 +20,7 @@ use aquarium_control::water::refill_monitor_view::RefillMonitorView;
 /// struct along with the "other ends" of the channels that the test needs to interact with
 /// or assert against.
 ///
-/// [itest->swreq~water_channel_communication~1]
+/// [itest->SW_REQ__water__channel_communication]
 fn setup_channels() -> (
     RefillChannels,
     AquaReceiver<InternalCommand>,   // Test receiver for schedule_check
@@ -37,7 +37,7 @@ fn setup_channels() -> (
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // Verifies that send to schedule check sends command and increments counter.
 fn test_send_to_schedule_check_sends_command_and_increments_counter() {
     // Arrange
@@ -65,7 +65,7 @@ fn test_send_to_schedule_check_sends_command_and_increments_counter() {
 }
 
 #[test]
-// [itest->swreq~water_observe_schedule~2]
+// [itest->SW_REQ__water__observe_schedule]
 // Verifies that receive from schedule check receives response and increments counter.
 fn test_receive_from_schedule_check_receives_response_and_increments_counter() {
     // Arrange
@@ -94,7 +94,7 @@ fn test_receive_from_schedule_check_receives_response_and_increments_counter() {
 }
 
 #[test]
-// [itest->swreq~water_channel_communication~1]
+// [itest->SW_REQ__water__channel_communication]
 // Verifies that send to monitor sends view and increments counter.
 fn test_send_to_monitor_sends_view_and_increments_counter() {
     // Arrange

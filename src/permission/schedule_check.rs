@@ -153,7 +153,7 @@ impl ScheduleCheck {
     /// # Returns
     /// A new `ScheduleCheck` struct, ready to monitor and evaluate schedules.
     ///
-    /// [impl->swreq~schedule_read_entries~1]
+    /// [impl->SW_REQ__schedule__read_entries]
     pub fn new(config: ScheduleCheckConfig, database_ping_interval: Duration) -> ScheduleCheck {
         ScheduleCheck {
             config,
@@ -191,10 +191,10 @@ impl ScheduleCheck {
     ///
     /// * `module_name` - A parameter representing `module_name`.
     ///
-    /// [impl->swreq~schedule_inhibit_refill~1]
-    /// [impl->swreq~schedule_inhibit_mineral~1]
-    /// [impl->swreq~schedule_inhibit_heating~1]
-    /// [impl->swreq~schedule_inhibit_ventilation~1]
+    /// [impl->SW_REQ__schedule__inhibit_refill]
+    /// [impl->SW_REQ__schedule__inhibit_mineral]
+    /// [impl->SW_REQ__schedule__inhibit_heating]
+    /// [impl->SW_REQ__schedule__inhibit_ventilation]
     fn check_pending_schedule_request(
         config: &ScheduleCheckConfig,
         tx: &mut AquaSender<bool>,
@@ -412,7 +412,7 @@ impl ScheduleCheck {
                 .unwrap();
                 sql_interface_schedule = sql_interface;
                 if let Err(_errors) = res {
-                    // [impl->swreq~schedule_log_flood_protection~1]
+                    // [impl->SW_REQ__schedule__log_flood_protection]
                     if !self.lock_error_database_read {
                         #[cfg(all(not(test), not(feature = "test-utils")))]
                         #[cfg(not(tarpaulin_include))]
@@ -552,10 +552,10 @@ mod tests {
 
     #[test]
     // Verifies that check request allowed by schedule.
-    // [utest->swreq~schedule_inhibit_refill~1]
-    // [utest->swreq~schedule_inhibit_mineral~1]
-    // [utest->swreq~schedule_inhibit_heating~1]
-    // [utest->swreq~schedule_inhibit_ventilation~1]
+    // [utest->SW_REQ__schedule__inhibit_refill]
+    // [utest->SW_REQ__schedule__inhibit_mineral]
+    // [utest->SW_REQ__schedule__inhibit_heating]
+    // [utest->SW_REQ__schedule__inhibit_ventilation]
     fn test_check_request_allowed_by_schedule() {
         // Arrange
         let config = default_test_config(false);
@@ -596,7 +596,7 @@ mod tests {
 
     #[test]
     // Verifies that check request allowed by inactive schedule.
-    /// [utest->swreq~schedule_inhibit_heating~1]
+    /// [utest->SW_REQ__schedule__inhibit_heating]
     fn test_check_request_allowed_by_inactive_schedule() {
         // Arrange (fallback strategy is irrelevant)
         let config = default_test_config(true);
@@ -634,7 +634,7 @@ mod tests {
 
     #[test]
     // Verifies that check request no schedule fallback allow.
-    /// [utest->swreq~schedule_inhibit_heating~1]
+    /// [utest->SW_REQ__schedule__inhibit_heating]
     fn test_check_request_no_schedule_fallback_allow() {
         // Arrange with fallback strategy to allow
         let config = default_test_config(true);
@@ -668,7 +668,7 @@ mod tests {
 
     #[test]
     // Verifies that check request no schedule fallback disallow.
-    /// [utest->swreq~schedule_inhibit_heating~1]
+    /// [utest->SW_REQ__schedule__inhibit_heating]
     fn test_check_request_no_schedule_fallback_disallow() {
         // Arrange with fallback strategy to disallow
         let config = default_test_config(false);
@@ -702,7 +702,7 @@ mod tests {
 
     #[test]
     // Verifies that check request inapplicable command.
-    /// [utest->swreq~schedule_inhibit_heating~1]
+    /// [utest->SW_REQ__schedule__inhibit_heating]
     fn test_check_request_inapplicable_command() {
         // Arrange
         let config = default_test_config(false);
@@ -742,7 +742,7 @@ mod tests {
 
     #[test]
     // Verifies that check request no request on channel.
-    /// [utest->swreq~schedule_inhibit_heating~1]
+    /// [utest->SW_REQ__schedule__inhibit_heating]
     fn test_check_request_no_request_on_channel() {
         // Arrange
         let config = default_test_config(false);
@@ -777,7 +777,7 @@ mod tests {
 
     #[test]
     // Verifies that check request receive disconnected.
-    /// [utest->swreq~schedule_log_flood_protection~1]
+    /// [utest->SW_REQ__schedule__log_flood_protection]
     fn test_check_request_receive_disconnected() {
         // Arrange
         let config = default_test_config(false);
@@ -806,7 +806,7 @@ mod tests {
 
     #[test]
     // Verifies that check request send disconnected.
-    /// [utest->swreq~schedule_log_flood_protection~1]
+    /// [utest->SW_REQ__schedule__log_flood_protection]
     fn test_check_request_send_disconnected() {
         // Arrange
         let config = default_test_config(true);
