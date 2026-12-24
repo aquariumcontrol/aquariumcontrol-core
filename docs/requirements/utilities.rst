@@ -35,6 +35,39 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
 
    The application shall parse configuration parameters from a local TOML configuration file on startup to initialize device parameters and pins.
 
+.. sw_req:: Validate CLI Configuration File Arguments
+   :id: SW_REQ__utilities__validate_cli_arguments
+   :reqtype: Operational
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__utilities
+   :derived_from: SYS_REQ__utilities__read_configuration
+   :verification_method: unit_test
+   :tags: needs_impl, needs_utest
+   :version: 1
+
+   The argument parser shall validate the command-line configuration file path on startup,
+   ensuring that the path exists, refers to a regular file, and carries a ``.toml`` suffix.
+
+.. sw_req:: Initialize File Logger
+   :id: SW_REQ__utilities__initialize_file_logger
+   :reqtype: Operational
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__utilities
+   :derived_from: SYS_REQ__utilities__read_configuration
+   :verification_method: integration_test
+   :tags: needs_impl, needs_utest, needs_itest
+   :version: 1
+
+   The logger module shall validate the configured log file path and initialize file-based
+   logging on startup, returning structured errors if the path is empty, refers to a
+   directory, lacks a valid parent directory, or cannot be opened for writing.
+
 .. sw_req:: Check Database Version Compatibility
    :id: SW_REQ__utilities__check_version_compatibility
    :reqtype: Operational

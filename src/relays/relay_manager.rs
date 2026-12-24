@@ -213,7 +213,7 @@ impl RelayManager {
     /// and communicate with other modules.    
     /// * `execution_config` - An execution configuration instance.
     ///
-    /// [impl->SW_REQ__relays__control_actuators]
+    /// [impl->SW_REQ__relays__manager_dispatch_and_retry]
     pub fn new(config: RelayManagerConfig, execution_config: ExecutionConfig) -> RelayManager {
         RelayManager {
             config,
@@ -884,7 +884,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->SW_REQ__relays__control_actuators]
+    // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_retry_success() {
         let config = RelayManagerConfig {
             active: true,
@@ -911,7 +911,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->SW_REQ__relays__control_actuators]
+    // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_all_attempts_fail() {
         let config = RelayManagerConfig {
             active: true,
@@ -937,7 +937,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->SW_REQ__relays__control_actuators]
+    // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_checksum_flush_success() {
         let config = RelayManagerConfig {
             active: true,
@@ -968,7 +968,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->SW_REQ__relays__control_actuators]
+    // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_checksum_flush_fail() {
         let config = RelayManagerConfig {
             active: true,
@@ -1011,7 +1011,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
-    // [utest->SW_REQ__relays__control_actuators]
+    // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     // [utest->SW_REQ__relays__controllino_heartbeat]
     async fn test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure() {
         let config = RelayManagerConfig {

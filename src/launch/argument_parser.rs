@@ -30,6 +30,7 @@ use std::path::Path;
 /// - `ConfigFileDefinitionError::IsNotAFile`: If the path points to a directory, not a regular file.
 /// - `ConfigFileDefinitionError::FileNameHasNoSuffix`: If the path does not have a file extension.
 /// - `ConfigFileDefinitionError::SuffixIsNotToml`: If the file's extension is not `.toml`.
+// [impl->SW_REQ__utilities__validate_cli_arguments]
 pub fn check_argument_for_valid_config_file_name(
     user_selected_config_file_name: &str,
 ) -> Result<String, ConfigFileDefinitionError> {
@@ -71,7 +72,7 @@ mod tests {
     use super::*;
 
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__validate_cli_arguments]
     // Tests that a valid existing .toml configuration file path returns Ok with the path string.
     fn test_check_argument_valid_toml_file() {
         let path_str = "config/aquarium_control_test_generic.toml";
@@ -80,7 +81,7 @@ mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__validate_cli_arguments]
     // Tests that a non-existent file path returns Err(PathDoesNotExist).
     fn test_check_argument_path_does_not_exist() {
         let path_str = "non_existent_file.toml";
@@ -94,7 +95,7 @@ mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__validate_cli_arguments]
     // Tests that a path pointing to a directory instead of a regular file returns Err(IsNotAFile).
     fn test_check_argument_is_not_a_file() {
         let path_str = "config";
@@ -106,7 +107,7 @@ mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__validate_cli_arguments]
     // Tests that an existing file without a file extension returns Err(FileNameHasNoSuffix).
     fn test_check_argument_file_has_no_suffix() {
         let path_str = "target/temp_file_no_suffix";
@@ -122,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__validate_cli_arguments]
     // Tests that an existing file with a non-toml extension returns Err(SuffixIsNotToml).
     fn test_check_argument_suffix_is_not_toml() {
         let path_str = "Cargo.lock";

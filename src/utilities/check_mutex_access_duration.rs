@@ -97,7 +97,7 @@ pub trait CheckMutexAccessDurationTrait {
     /// * `instant_after_locking_mutex` - A parameter representing `instant_after_locking_mutex`.
     /// * `instant_before_locking_mutex` - A parameter representing `instant_before_locking_mutex`.
     ///
-    /// [impl->SW_REQ__watchmen__self_monitoring]
+    /// [impl->SW_REQ__watchmen__mutex_access_duration]
     fn check_mutex_access_duration(
         &mut self,
         key_opt: Option<&AquariumSignal>,
@@ -569,7 +569,7 @@ mod tests {
         }
     }
 
-    // [utest->SW_REQ__watchmen__self_monitoring]
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_within_limit() {
         let mut monitor = TestMutexMonitor::new(50);
@@ -582,7 +582,7 @@ mod tests {
         assert_eq!(monitor.violation_count, 0);
     }
 
-    // [utest->SW_REQ__watchmen__self_monitoring]
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_exceeded_first_time() {
         let mut monitor = TestMutexMonitor::new(10);
@@ -595,7 +595,7 @@ mod tests {
         assert_eq!(monitor.violation_count, 1);
     }
 
-    /// [utest->SW_REQ__watchmen__self_monitoring]
+    /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_exceeded_log_flood_prevention() {
         let mut monitor = TestMutexMonitor::new(10);
@@ -613,7 +613,7 @@ mod tests {
         assert_eq!(monitor.violation_count, 1);
     }
 
-    /// [utest->SW_REQ__watchmen__self_monitoring]
+    /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_recovery() {
         let mut monitor = TestMutexMonitor::new(10);
@@ -637,7 +637,7 @@ mod tests {
         assert_eq!(monitor.violation_count, 2);
     }
 
-    /// [utest->SW_REQ__watchmen__self_monitoring]
+    /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_ezo_signals() {
         let mut ezo = AtlasScientificEzo::new(0x61, 100, 500);
@@ -675,7 +675,7 @@ mod tests {
         assert!(!ezo.get_warn_lock(&Some(&signal_other)));
     }
 
-    /// [utest->SW_REQ__watchmen__self_monitoring]
+    /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_oem_signals() {
         let mut oem = AtlasScientificOem::new(0x61, 1, 100, 500, 0x07, 1.0, 4);

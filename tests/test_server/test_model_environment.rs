@@ -18,7 +18,7 @@ use std::sync::mpsc;
 generate_sender_logger_group!(SenderLoggerTuple, A, B);
 
 #[test]
-// [itest->SW_REQ__simulator__sensor_signals]
+// [itest->SW_REQ__simulator__environment_model]
 // Verifies that model environment execution.
 fn test_model_environment_execution() {
     let config = read_test_server_config_file(None);

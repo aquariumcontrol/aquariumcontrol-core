@@ -154,7 +154,7 @@ impl AtlasScientificOem {
     /// * `scale_factor` - The divisor used to convert the raw integer value to a float (e.g., 100.0 or 1000.0).
     /// * `response_length` - The number of bytes to read for a measurement (typically 4).
     ///
-    /// [impl->SW_REQ__sensors__read_data]
+    /// [impl->SW_REQ__sensors__read_atlas_scientific]
     pub fn new(
         i2c_address: u16,
         device_type: u8,
@@ -499,7 +499,7 @@ pub mod tests {
 
     #[test]
     // Verifies parse_oem_response handles valid Big Endian u32 byte decoding and response length validation errors.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_parse_oem_response() {
         let oem = AtlasScientificOem::new(
             0x66,
@@ -531,7 +531,7 @@ pub mod tests {
 
     #[test]
     // Verifies send_request_to_i2c_interface sends request successfully and handles disconnected channel errors.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_send_request_to_i2c_interface() {
         let oem = AtlasScientificOem::new(
             0x66,
@@ -571,7 +571,7 @@ pub mod tests {
 
     #[test]
     // Verifies receive_response_from_i2c_interface handles successful responses, disconnected channels, invalid signals, and I2C failures.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_receive_response_from_i2c_interface() {
         let mut oem = AtlasScientificOem::new(
             0x66,
@@ -675,7 +675,7 @@ pub mod tests {
 
     #[test]
     // Verifies device_init wake-up, device type verification, and length/device-type error paths.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_device_init() {
         let oem = AtlasScientificOem::new(
             0x66,
@@ -802,7 +802,7 @@ pub mod tests {
 
     #[test]
     // Verifies get_mutex_access_duration_exceeded reporting across temperature, pH, and conductivity signals.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_get_mutex_access_duration_exceeded() {
         let mut oem = AtlasScientificOem::new(
             0x66,

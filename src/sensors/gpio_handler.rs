@@ -101,6 +101,7 @@ impl GpioHandler {
     ///   or equal to 28).
     /// - `GpioHandlerError::PinDuplicateValue`: If the same GPIO pin is assigned
     ///   to more than one device.
+    // [impl->SW_REQ__sensors__read_tank_level_gpio]
     pub fn check_valid_gpio_pin_config(config: &GpioHandlerConfig) -> Result<(), GpioHandlerError> {
         // check if pin ids are in valid range and if they are distinct
         const VALID_GPIO_RANGE: std::ops::Range<u8> = GPIO_MIN..(GPIO_MAX + 1);
@@ -223,7 +224,7 @@ pub mod tests {
     use crate::sensors::gpio_handler_config::GpioHandlerConfig;
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_tank_level_gpio]
     // Verifies that GpioHandler::new returns PlatformNotSupported when use_simulator is false on non-target platforms.
     #[cfg(any(not(target_os = "linux"), not(feature = "target_hw")))]
     fn test_new_platform_not_supported() {

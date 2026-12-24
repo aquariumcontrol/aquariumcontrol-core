@@ -58,6 +58,7 @@ impl Evaporation {
     /// * `ambient_temperature` - Ambient temperature in °C
     /// * `surface_ventilation` - surface ventilation status: True indicates the surface ventilation is active
     ///   
+    // [impl->SW_REQ__simulator__environment_model]
     pub fn evaporation_flow(&self, ambient_temperature: f32, surface_ventilation: bool) -> f32 {
         let delta_temp_base =
             Self::temperature_delta_positive(ambient_temperature, self.config.constant2);
@@ -87,7 +88,7 @@ pub mod tests {
     use crate::test_server::evaporation::{Evaporation, EvaporationConfig};
 
     #[test]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that evaporation without ventilation.
     fn test_evaporation_without_ventilation() {
         let evaporation_config = EvaporationConfig {
@@ -107,7 +108,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that evaporation with ventilation.
     fn test_evaporation_with_ventilation() {
         let evaporation_config = EvaporationConfig {

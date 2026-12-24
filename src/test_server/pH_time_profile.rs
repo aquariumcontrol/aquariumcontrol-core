@@ -141,6 +141,7 @@ impl pHTimeProfile {
     ///
     /// # Arguments
     /// * `time_of_day` - A parameter representing `time_of_day`.
+    // [impl->SW_REQ__simulator__environment_model]
     pub fn pH(&mut self, time_of_day: NaiveTime) -> f32 {
         self.filter
             .get_filtered_value(Self::pH_unfiltered(&self.config, time_of_day))
@@ -209,7 +210,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph low before high ramp down 1.
     fn test_pH_low_before_high_ramp_down_1() {
         let time_ramp_down_1 = NaiveTime::from_hms_opt(3, 0, 0).unwrap();
@@ -219,7 +220,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph low before high ramp up.
     fn test_pH_low_before_high_ramp_up() {
         let time_ramp_up = NaiveTime::from_hms_opt(9, 0, 0).unwrap();
@@ -229,7 +230,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph low before high ramp down 2.
     fn test_pH_low_before_high_ramp_down_2() {
         let time_ramp_down_2 = NaiveTime::from_hms_opt(18, 0, 0).unwrap();
@@ -239,7 +240,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph high before low ramp up 1.
     fn test_pH_high_before_low_ramp_up_1() {
         let time_ramp_up_1 = NaiveTime::from_hms_opt(3, 0, 0).unwrap();
@@ -249,7 +250,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph high before low ramp down.
     fn test_pH_high_before_low_ramp_down() {
         let time_ramp_down = NaiveTime::from_hms_opt(10, 0, 0).unwrap();
@@ -259,7 +260,7 @@ pub mod tests {
 
     #[test]
     #[allow(non_snake_case)]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that ph high before low ramp up 2.
     fn test_pH_high_before_low_ramp_up_2() {
         let time_ramp_up_2 = NaiveTime::from_hms_opt(20, 0, 0).unwrap();

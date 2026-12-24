@@ -74,7 +74,7 @@ impl RefillChannels {
     /// # Arguments
     /// * `command` - The command string to verify.
     ///
-    /// [impl->SW_REQ__water__channel_communication]
+    /// [impl->SW_REQ__water__actuate_pump]
     pub fn send_to_relay_manager(
         &mut self,
         command: InternalCommand,
@@ -107,6 +107,7 @@ impl RefillChannels {
     ///
     /// # Arguments
     /// * `view` - A parameter representing `view`.
+    // [impl->SW_REQ__water__monitor_reporting]
     pub fn send_to_monitor(&mut self, view: RefillMonitorView) -> Result<(), AquaChannelError> {
         self.tx_refill_to_monitors.send(view)
     }

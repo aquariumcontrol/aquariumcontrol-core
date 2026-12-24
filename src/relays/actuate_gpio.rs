@@ -287,7 +287,7 @@ impl RelayActuationTrait for ActuateGpio {
     /// - `RelayError::IrrelevantCommand`: If the `internal_command` is not `SwitchOn` or `SwitchOff` (e.g., `Pulse`, `RequestSignal`).
     /// - `RelayError::PulseNotAllowedForDevice`: If a `Pulse` command is attempted, as this GPIO implementation does not support it.
     ///
-    /// [impl->SW_REQ__relays__control_actuators]
+    /// [impl->SW_REQ__relays__actuate_gpio]
     fn actuate(&mut self, internal_command: &InternalCommand) -> Result<(), RelayError> {
         match internal_command {
             InternalCommand::SwitchOn(ref aquarium_device)

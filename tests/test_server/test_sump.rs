@@ -22,7 +22,7 @@ cfg_if::cfg_if! {
 
 #[cfg(feature = "test-utils")]
 #[test]
-// [itest->SW_REQ__simulator__sensor_signals]
+// [itest->SW_REQ__simulator__environment_model]
 // Verifies that static sump water level.
 fn test_static_sump_water_level() {
     let config = read_test_server_config_file(None);
@@ -73,7 +73,7 @@ fn test_static_sump_water_level() {
 
 #[cfg(feature = "test-utils")]
 #[test]
-// [itest->SW_REQ__simulator__sensor_signals]
+// [itest->SW_REQ__simulator__environment_model]
 // Verifies that dynamic sump water level.
 fn test_dynamic_sump_water_level() {
     let config = read_test_server_config_file(None);

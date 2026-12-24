@@ -90,6 +90,7 @@ impl TankGeometry {
     /// # Arguments
     /// * `water_volume` - A parameter representing `water_volume`.
     #[cfg(test)]
+    // [impl->SW_REQ__simulator__environment_model]
     pub fn set_water_volume(&mut self, water_volume: f32) {
         if water_volume < self.config.water_volume_min
             || water_volume > self.config.water_volume_max
@@ -111,7 +112,7 @@ pub mod tests {
     use assert_float_eq::*;
 
     #[test]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that create tank geometry.
     fn test_create_tank_geometry() {
         let geometry_config = TankGeometryConfig {
@@ -127,7 +128,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__simulator__sensor_signals]
+    // [utest->SW_REQ__simulator__environment_model]
     // Verifies that tank geometry set water volume.
     fn test_tank_geometry_set_water_volume() {
         let geometry_config = TankGeometryConfig {

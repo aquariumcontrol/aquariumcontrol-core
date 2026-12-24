@@ -111,7 +111,7 @@ impl WaterInjection {
     /// # Returns
     /// A new **`WaterInjection` struct**, ready to perform water injection operations.
     ///
-    /// [impl->SW_REQ__water__calibration_parameters]
+    /// [impl->SW_REQ__water__pump_calibration_parameters]
     pub fn new(config: &RefillConfig) -> WaterInjection {
         let sleep_interval_millis = 100;
         let sleep_interval_seconds: f64 = (sleep_interval_millis as f64) / (1000f64);
@@ -251,10 +251,11 @@ impl WaterInjectionTrait for WaterInjection {
             }
             (quit_command_received, _, _) = self
                 .process_external_request(&mut refill_channels.rx_refill_from_signal_handler, None);
-            // [impl->SW_REQ__water__shutdown_sequence]
+            // [impl->SW_REQ__water__handle_quit_signal]
             if quit_command_received {
                 break;
             }
+            // [impl->SW_REQ__water__detect_switch_stuck_low]
             if refill_volume > self.max_refill_volume {
                 refill_errors.error_switch_stuck_low = true;
                 refill_error_code = DatabaseRefillErrorCode::StuckLowTimeout;
@@ -319,7 +320,7 @@ pub mod tests {
 
     #[test]
     // Verifies WaterInjection constructor calculations for refill increment and limits.
-    // [utest->SW_REQ__water__calibration_parameters]
+    // [utest->SW_REQ__water__pump_calibration_parameters]
     fn test_water_injection_new() {
         let (config_data, _, _, _) =
             crate::water::refill::prepare_refill_tests(None, 1, 1, Some(20));

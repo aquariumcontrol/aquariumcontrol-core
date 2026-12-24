@@ -117,7 +117,7 @@ impl ActuateVoid {
 #[test]
 // Test case tests the channel communication for the .execute function of relay manager.
 // It also checks the heartbeat communication.
-// [itest->SW_REQ__relays__control_actuators]
+// [itest->SW_REQ__relays__manager_dispatch_and_retry]
 // [itest->SW_REQ__relays__controllino_heartbeat]
 pub fn test_relay_manager_channel_communication() {
     let config: ConfigData =
@@ -381,7 +381,7 @@ pub fn test_relay_manager_channel_communication() {
 #[test]
 // Test case tests if the relay manager is calling the flush functionality when the
 // actuator returns the IncorrectChecksum error.
-// [itest->SW_REQ__relays__control_actuators]
+// [itest->SW_REQ__relays__manager_dispatch_and_retry]
 pub fn test_relay_manager_flush() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_simulator.toml".to_string()).unwrap();
@@ -444,7 +444,7 @@ pub fn test_relay_manager_flush() {
 #[test]
 // Test case tests if the relay manager is calling the actuate function multiple times
 // in case actuator returns an error.
-// [itest->SW_REQ__relays__control_actuators]
+// [itest->SW_REQ__relays__manager_dispatch_and_retry]
 pub fn test_relay_manager_repeat() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_simulator.toml".to_string()).unwrap();

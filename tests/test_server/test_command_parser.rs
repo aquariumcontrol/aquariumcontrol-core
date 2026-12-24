@@ -37,7 +37,7 @@ fn match_model_response(response: Result<Option<String>, ParseErr>) -> f32 {
 }
 
 #[test]
-// [itest->SW_REQ__simulator__sensor_signals]
+// [itest->SW_REQ__simulator__tcp_sensor_client]
 // Verifies that request signals.
 pub fn test_request_signals() {
     let time_of_day = NaiveTime::from_hms_opt(9, 0, 0).unwrap();

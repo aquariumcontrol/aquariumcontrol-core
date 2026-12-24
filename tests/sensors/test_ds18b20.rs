@@ -65,7 +65,7 @@ fn execute_blocking(
 // For this test case to succeed, the DS18B20 sensor needs to be connected,
 // and the 1-wire interface needs to be enabled (see rasp-config)
 //
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_read_ds18b20() {
     let config = read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
 
@@ -87,7 +87,7 @@ fn test_read_ds18b20() {
 
 #[test]
 // This test case read sensor data provided by a file.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_read_ds18b20_from_file() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -119,7 +119,7 @@ fn test_read_ds18b20_from_file() {
 
 #[test]
 // Test case checks if invalid configuration of the system driver base path is recognized during startup.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_init_with_invalid_system_driver_base_path() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -133,7 +133,7 @@ fn test_dsb18b20_init_with_invalid_system_driver_base_path() {
 
 #[test]
 // Test case checks if invalid configuration of the system driver sensor path prefix is recognized during startup.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_init_with_invalid_system_driver_sensor_path_prefix() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -147,7 +147,7 @@ fn test_dsb18b20_init_with_invalid_system_driver_sensor_path_prefix() {
 
 #[test]
 // Test case checks if invalid configuration of the system driver sensor file name is recognized during startup.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_init_with_invalid_system_driver_file_name() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -161,7 +161,7 @@ fn test_dsb18b20_init_with_invalid_system_driver_file_name() {
 
 #[test]
 // Test case checks if invalid configuration of the sensor ids is recognized during startup.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_init_with_invalid_sensor_ids() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -174,7 +174,7 @@ fn test_dsb18b20_init_with_invalid_sensor_ids() {
 
 #[test]
 // Test case checks if function returns error for an incorrect sensor id
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_read_from_invalid_sensor_id() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -200,7 +200,7 @@ fn test_dsb18b20_read_from_invalid_sensor_id() {
 
 #[test]
 // Test case checks if function returns error when not being able to read from the device file
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_read_from_file_failed() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -223,7 +223,7 @@ fn test_dsb18b20_read_from_file_failed() {
 
 #[test]
 // Test case checks if function returns error when the device file does not provide enough lines
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_file_with_one_line_only() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -246,7 +246,7 @@ fn test_dsb18b20_file_with_one_line_only() {
 
 #[test]
 // Test case checks if function returns error when the first line of device file content does not match "YES"
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_file_with_line_not_ending_with_yes() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -269,7 +269,7 @@ fn test_dsb18b20_file_with_line_not_ending_with_yes() {
 
 #[test]
 // Test case checks if function returns error when file content does not contain temperature
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_file_without_temperature() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -292,7 +292,7 @@ fn test_dsb18b20_file_without_temperature() {
 
 #[test]
 // Test case checks if function returns error when file content contains unparsable data
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_unparsable() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -315,7 +315,7 @@ fn test_dsb18b20_unparsable() {
 
 #[test]
 // Test case checks if function returns error when the temperature is too hot
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_temperature_too_hot() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -338,7 +338,7 @@ fn test_dsb18b20_temperature_too_hot() {
 
 #[test]
 // Test case checks if function returns error when the temperature is too cold
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_temperature_too_cold() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -362,7 +362,7 @@ fn test_dsb18b20_temperature_too_cold() {
 #[cfg(feature = "test-utils")]
 #[test]
 // Verifies that dsb18b20 channel mutexes without locking mutexes.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_channel_mutexes_without_locking_mutexes() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -449,7 +449,7 @@ fn test_dsb18b20_channel_mutexes_without_locking_mutexes() {
 #[cfg(feature = "test-utils")]
 #[test]
 // Verifies that dsb18b20 channel mutexes with locking mutexes.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_ds18b20]
 fn test_dsb18b20_channel_mutexes_with_locking_mutexes() {
     let mut config =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();

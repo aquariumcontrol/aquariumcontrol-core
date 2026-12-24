@@ -48,19 +48,19 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 //! - **Centralized Logic**: All physical relay logic when using GPIO for actuation is
 //!   centralized in this one file.
 
-#[cfg(all(target_os = "linux", feature = "target_hw"))]
+#[cfg(any(test, all(target_os = "linux", feature = "target_hw")))]
 use crate::relays::relay_error::RelayError;
-#[cfg(all(target_os = "linux", feature = "target_hw"))]
+#[cfg(any(test, all(target_os = "linux", feature = "target_hw")))]
 use crate::utilities::channel_content::{AquariumDevice, InternalCommand};
 
-#[cfg(all(target_os = "linux", feature = "target_hw"))]
+#[cfg(any(test, all(target_os = "linux", feature = "target_hw")))]
 /// An enum to represent the physical logic of a relay.
 enum RelayLogic {
     NormallyOpen,
     NormallyClosed,
 }
 
-#[cfg(all(target_os = "linux", feature = "target_hw"))]
+#[cfg(any(test, all(target_os = "linux", feature = "target_hw")))]
 /// Determines the target GPIO state based on a command and the relay's physical logic.
 ///
 /// # Arguments
@@ -73,7 +73,7 @@ enum RelayLogic {
 /// # Errors
 /// Propagates errors for irrelevant or unsupported commands.
 ///
-/// [impl->SW_REQ__relays__control_actuators]
+/// [impl->SW_REQ__relays__actuate_gpio]
 fn get_gpio_state(command: &InternalCommand, logic: RelayLogic) -> Result<bool, RelayError> {
     match (command, logic) {
         (InternalCommand::SwitchOn(_), RelayLogic::NormallyOpen) => Ok(true), // ON is HIGH
@@ -95,7 +95,7 @@ fn get_gpio_state(command: &InternalCommand, logic: RelayLogic) -> Result<bool, 
     }
 }
 
-#[cfg(all(target_os = "linux", feature = "target_hw"))]
+#[cfg(any(test, all(target_os = "linux", feature = "target_hw")))]
 /// Determines the appropriate GPIO pin state (`true` for low, `false` for high)
 /// required to actuate a specific aquarium device based on its configured relay logic.
 ///
@@ -152,4 +152,77 @@ pub fn get_relay_command_gpio(
 
     // Then, get the GPIO state based on that single, unified logic function.
     get_gpio_state(internal_command, logic)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    // Verifies Normally-Open and Normally-Closed GPIO state mapping for SwitchOn and SwitchOff.
+    // [utest->SW_REQ__relays__actuate_gpio]
+    fn test_get_relay_command_gpio_no_and_nc_logic() {
+        // Normally-Open device (Heater): SwitchOn -> HIGH (true), SwitchOff -> LOW (false)
+        assert_eq!(
+            get_relay_command_gpio(
+                &InternalCommand::SwitchOn(AquariumDevice::Heater),
+                AquariumDevice::Heater,
+            )
+            .unwrap(),
+            true
+        );
+        assert_eq!(
+            get_relay_command_gpio(
+                &InternalCommand::SwitchOff(AquariumDevice::Heater),
+                AquariumDevice::Heater,
+            )
+            .unwrap(),
+            false
+        );
+
+        // Normally-Closed device (Skimmer): SwitchOn -> LOW (false), SwitchOff -> HIGH (true)
+        assert_eq!(
+            get_relay_command_gpio(
+                &InternalCommand::SwitchOn(AquariumDevice::Skimmer),
+                AquariumDevice::Skimmer,
+            )
+            .unwrap(),
+            false
+        );
+        assert_eq!(
+            get_relay_command_gpio(
+                &InternalCommand::SwitchOff(AquariumDevice::Skimmer),
+                AquariumDevice::Skimmer,
+            )
+            .unwrap(),
+            true
+        );
+    }
+
+    #[test]
+    // Verifies unsupported GPIO commands and unconnected devices return structured RelayError values.
+    // [utest->SW_REQ__relays__actuate_gpio]
+    fn test_get_relay_command_gpio_error_cases() {
+        assert!(matches!(
+            get_relay_command_gpio(
+                &InternalCommand::SwitchOn(AquariumDevice::Beacon),
+                AquariumDevice::Beacon,
+            ),
+            Err(RelayError::DeviceNotConnected(_, AquariumDevice::Beacon))
+        ));
+        assert!(matches!(
+            get_relay_command_gpio(
+                &InternalCommand::Pulse(AquariumDevice::Heater, 500),
+                AquariumDevice::Heater,
+            ),
+            Err(RelayError::PulseNotAllowedForDevice(
+                _,
+                AquariumDevice::Heater
+            ))
+        ));
+        assert!(matches!(
+            get_relay_command_gpio(&InternalCommand::Quit, AquariumDevice::Heater),
+            Err(RelayError::IrrelevantCommand(_, InternalCommand::Quit))
+        ));
+    }
 }

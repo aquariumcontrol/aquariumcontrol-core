@@ -103,7 +103,7 @@ fn test_new_fails_with_empty_heartbeat() {
 }
 
 #[test]
-// [itest->SW_REQ__watchmen__self_monitoring]
+// [itest->SW_REQ__watchmen__monitor_loop_health]
 // test if Watchdog::new fails if the configuration contains an empty deactivation message
 fn test_new_fails_with_empty_deactivation_message() {
     // Arrange
@@ -122,7 +122,7 @@ fn test_new_fails_with_empty_deactivation_message() {
 }
 
 #[test]
-// [itest->SW_REQ__watchmen__self_monitoring]
+// [itest->SW_REQ__watchmen__monitor_loop_health]
 // test if Watchdog::new fails if the configuration contains identical heartbeat and deactivation messages
 fn test_new_fails_with_identical_messages() {
     // Arrange

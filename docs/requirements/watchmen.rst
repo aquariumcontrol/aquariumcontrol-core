@@ -5,8 +5,8 @@ Watchdog & Loop Self-Monitoring Requirements
 Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsystem
 :need:`COMP__core__watchmen`.
 
-.. sw_req:: Self-Monitoring
-   :id: SW_REQ__watchmen__self_monitoring
+.. sw_req:: Monitor Subsystem Loop Health and Diagnostic Views
+   :id: SW_REQ__watchmen__monitor_loop_health
    :reqtype: Operational
    :safety: none
    :security: NO
@@ -18,7 +18,26 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_utest, needs_itest
    :version: 1
 
-   The control system shall monitor thread loop execution times and track mutex locking delay durations, recording warning flags if delays exceed configurable thresholds.
+   The ``Monitors`` subsystem shall collect and bound diagnostic status views from
+   control loops and sensor tasks, validating monitor/watchdog configuration and raising
+   stall or error flags when subsystems degrade.
+
+.. sw_req:: Track Mutex Locking Delay Durations
+   :id: SW_REQ__watchmen__mutex_access_duration
+   :reqtype: Operational
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__watchmen
+   :derived_from: SYS_REQ__watchmen__self_monitoring
+   :verification_method: unit_test
+   :tags: needs_impl, needs_utest
+   :version: 1
+
+   The ``check_mutex_access_duration`` utility shall measure elapsed mutex wait durations
+   against configurable thresholds and raise or clear warning flags with log-flood
+   suppression when lock contention occurs.
 
 .. sw_req:: Pet Watchdog
    :id: SW_REQ__watchmen__pet_watchdog

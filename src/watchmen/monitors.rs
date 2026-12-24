@@ -118,7 +118,7 @@ impl Monitors {
     /// # Returns
     /// A new **`Monitors` struct**, ready to perform its monitoring tasks.
     ///
-    /// [impl->SW_REQ__watchmen__self_monitoring]
+    /// [impl->SW_REQ__watchmen__monitor_loop_health]
     pub fn new(config: MonitorsConfig) -> Monitors {
         Self {
             config,
@@ -474,7 +474,7 @@ pub mod tests {
 
     #[test]
     // Verifies append_refill_monitor_view appends views and evicts oldest elements when exceeding max length.
-    // [utest->SW_REQ__watchmen__self_monitoring]
+    // [utest->SW_REQ__watchmen__monitor_loop_health]
     fn test_append_refill_monitor_view_max_capacity_eviction() {
         let config = MonitorsConfig {
             active: true,
@@ -511,7 +511,7 @@ pub mod tests {
 
     #[test]
     // Verifies append_atlas_scientific_monitor_view appends views and evicts oldest elements when exceeding max length.
-    // [utest->SW_REQ__watchmen__self_monitoring]
+    // [utest->SW_REQ__watchmen__monitor_loop_health]
     fn test_append_atlas_scientific_monitor_view_max_capacity_eviction() {
         let config = MonitorsConfig {
             active: true,

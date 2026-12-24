@@ -240,7 +240,7 @@ fn create_mock_relay_manager(
 // Additionally, the Quit signal is sent.
 // Expected behavior: immediate stop of additional refill operation.
 // Test case uses test database #40.
-/// [itest->SW_REQ__water__shutdown_sequence]
+/// [itest->SW_REQ__water__handle_quit_signal]
 pub fn test_water_injection_immediate_switch_high_and_quit_signal() {
     let sleep_duration_100_millis = Duration::from_millis(100);
     let spin_sleeper = SpinSleeper::default();
@@ -524,7 +524,7 @@ pub fn test_water_injection_delayed_switch_high() {
 #[test]
 // This test case executes inject_water function with simulation of level switch stuck at low position.
 // Test case uses test database #43.
-/// [itest->SW_REQ__water__error_detection]
+/// [itest->SW_REQ__water__detect_switch_stuck_low]
 pub fn test_water_injection_switch_stuck_low() {
     let sleep_duration_100_millis = Duration::from_millis(100);
     let spin_sleeper = SpinSleeper::default();
@@ -629,7 +629,7 @@ pub fn test_water_injection_switch_stuck_low() {
 }
 
 #[test]
-// [itest->SW_REQ__water__shutdown_sequence]
+// [itest->SW_REQ__water__handle_quit_signal]
 // This test case executes inject_water function and sends Quit signal
 // after some time when the water level is still low.
 // Test case uses test database #44.

@@ -103,6 +103,7 @@ pub enum LoggerSetupError {
 /// - `LoggerSetupError::ParentDirDoesNotExist`: If the parent directory of the specified log file does not exist.
 /// - `LoggerSetupError::ParentIsNotADirectory`: If a component of the log file's parent path is a file, not a directory.
 /// - `LoggerSetupError::CouldNotOpenOutputFile`: If the log file cannot be opened or created, which typically indicates a file system permissions issue.
+// [impl->SW_REQ__utilities__initialize_file_logger]
 pub fn setup_logger(logger_config: LoggerConfig) -> Result<(), LoggerSetupError> {
     // check if the configured file name is empty
     if logger_config.logfile.trim().is_empty() {
@@ -216,7 +217,7 @@ mod tests {
 
     /// Tests that the function returns an error when the log file name is empty.
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__initialize_file_logger]
     // Verifies that empty log file name.
     fn test_empty_log_file_name() {
         let config = LoggerConfig {
@@ -229,7 +230,7 @@ mod tests {
     /// Tests that the function returns an error if the path has no file name component,
     /// for example, if it ends in `..`.
     #[test]
-    // [utest->SW_REQ__utilities__parse_toml_config]
+    // [utest->SW_REQ__utilities__initialize_file_logger]
     // Verifies that path missing file name.
     fn test_path_missing_file_name() {
         // A path ending in `..` has no file name component according to `std::path::Path`.

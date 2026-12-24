@@ -146,7 +146,9 @@ pub fn prepare_refill_tests_with_mock_database_interface(
 #[test]
 // Test case checks the implementation of ProcessExternalRequestTrait.
 // The test case uses test database #46.
-// [itest->SW_REQ__water__channel_communication]
+// [itest->SW_REQ__water__remote_stop]
+// [itest->SW_REQ__water__remote_start]
+// [itest->SW_REQ__water__remote_reset_errors]
 pub fn test_refill_process_external_request_empty_channel() {
     let refill_errors = RefillErrorStates {
         error_switch_stuck_high: false,
@@ -346,7 +348,7 @@ pub fn test_refill_trigger_water_injection() {
 #[test]
 // This test case executes multiple iterations of the loop inside the .execute function, including triggering a refill and simulation of the switch stuck low scenario.
 // Test case uses test database #47.
-// [itest->SW_REQ__water__error_detection]
+// [itest->SW_REQ__water__detect_switch_stuck_high]
 pub fn test_refill_trigger_water_injection_switch_stuck_high() {
     let sleep_duration_50_millis = Duration::from_millis(50);
     let spin_sleeper = SpinSleeper::default();
@@ -1035,7 +1037,8 @@ pub fn test_refill_conditions_error_sql_update_failed() {
 }
 
 #[test]
-// [itest->SW_REQ__water__observe_schedule]
+// [itest->SW_REQ__water__remote_reset_errors]
+// [itest->SW_REQ__water__handle_terminate_signal]
 // This test case checks the process_external_request implementation if it correctly
 // processes the ResetAllErrors command.
 // The test case checks the struct attribute after having executed the function.
@@ -1368,7 +1371,9 @@ pub fn test_refill_blocked_by_schedule() {
 }
 
 #[test]
-// [itest->SW_REQ__water__observe_schedule]
+// [itest->SW_REQ__water__remote_stop]
+// [itest->SW_REQ__water__remote_start]
+// [itest->SW_REQ__water__handle_terminate_signal]
 // Test case executes the loop of the .execute function manipulating the sensor signals only
 // and giving a positive schedule check.
 // Test case checks if the test object correctly processes the inhibition requested via the channel.
@@ -1738,7 +1743,10 @@ pub fn test_refill_conditions_error_get_historic_data_failed() {
 #[test]
 // This test case executes the check_volume_count_time_limits function of refill.
 // It also instantiates Monitor to capture the monitor view sent via the channel.
-// [itest->SW_REQ__water__faulty_switch_protection]
+// [itest->SW_REQ__water__limit_refill_hourly]
+// [itest->SW_REQ__water__limit_refill_24h]
+// [itest->SW_REQ__water__limit_min_refill_interval]
+// [itest->SW_REQ__water__monitor_reporting]
 pub fn test_refill_check_volume_count_time_limits() {
     let mut mock_monitors = MockMonitors::new();
     let sleep_duration_200_millis = Duration::from_millis(200);

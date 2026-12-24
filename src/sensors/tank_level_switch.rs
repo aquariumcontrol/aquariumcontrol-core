@@ -362,7 +362,7 @@ impl TankLevelSwitch {
     /// - `TankLevelSwitchError::InputPinNotProvided`: If in hardware mode but the GPIO
     ///   input pin is not available.
     ///
-    /// [impl->SW_REQ__sensors__tank_level_switch_preprocessing]
+    /// [impl->SW_REQ__sensors__tank_level_switch_invalid_flag]
     pub fn update_tank_level_switch_signals(
         &mut self,
         tx_tank_level_switch_to_tcp_opt: &mut Option<AquaSender<InternalCommand>>,
@@ -447,7 +447,7 @@ impl TankLevelSwitch {
     ///   The stabilized signal only changes to `false` after this counter exceeds the configured
     ///   threshold, preventing flickering from momentary low readings.
     ///
-    /// [impl->SW_REQ__sensors__tank_level_switch_preprocessing]
+    /// [impl->SW_REQ__sensors__tank_level_switch_debounce]
     /// [impl->SW_REQ__sensors__tank_level_switch_invalid]
     fn calc_tank_level_switch_position_stabilized(&mut self) {
         if self.tank_level_switch_invalid {
@@ -817,7 +817,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
+    // [utest->SW_REQ__sensors__tank_level_switch_debounce]
     // Verifies calc_tank_level_switch_position_stabilized applies immediate high-water transitions, asymmetric low-water delay counters, and invalid signal overrides.
     fn test_calc_tank_level_switch_position_stabilized_asymmetric_delay() {
         let config = TankLevelSwitchConfig {
@@ -864,7 +864,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
+    // [utest->SW_REQ__sensors__tank_level_switch_invalid_flag]
     // Verifies update_tank_level_switch_signals returns SimulatorChannelNotProvided when simulator channels are missing.
     fn test_update_tank_level_switch_signals_simulator_channel_not_provided() {
         let config = TankLevelSwitchConfig {
@@ -893,7 +893,7 @@ pub mod tests {
     }
 
     #[tokio::test]
-    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
+    // [utest->SW_REQ__sensors__tank_level_switch_invalid_flag]
     // Verifies update_tank_level_switch_signals returns error when simulator responds with error.
     async fn test_update_tank_level_switch_signals_simulator_responds_with_error() {
         let config = TankLevelSwitchConfig {
@@ -957,7 +957,7 @@ pub mod tests {
     }
 
     #[tokio::test]
-    // [utest->SW_REQ__sensors__tank_level_switch_preprocessing]
+    // [utest->SW_REQ__sensors__tank_level_switch_invalid_flag]
     // Verifies execute returns SimulatorChannelNotProvided when configured for simulator mode without TCP channels.
     async fn test_execute_simulator_channel_not_provided() {
         use crate::launch::channels::channel;

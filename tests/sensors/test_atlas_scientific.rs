@@ -29,7 +29,7 @@ cfg_if::cfg_if! {
 #[cfg(feature = "test-utils")]
 #[test]
 // Test case checks if AtlasScientific::create_drivers returns an error if the configuration contains invalid data.
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_atlas_scientific]
 fn test_new_with_invalid_configuration() {
     let mut config: ConfigData =
         read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -111,7 +111,7 @@ fn test_new_with_invalid_configuration() {
 #[test]
 // Test function receive_response_from_i2c_interface
 //
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__read_atlas_scientific]
 pub fn test_atlas_scientific_interfaces_with_blocking_mutexes() {
     let mut stimuli_array_temperature = [0u8; 64];
     let message_temperature: [u8; atlas_scientific_ezo_constants::MESSAGE_SIZE] = [

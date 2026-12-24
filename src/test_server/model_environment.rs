@@ -128,6 +128,7 @@ impl ModelEnvironment {
     /// * `tx_to_parser` - sender for communication with other thread
     /// * `time_of_day` - time of day for which to execute the simulation
     /// * `time_of_day_initial` - initial time from which simulation shall start
+    // [impl->SW_REQ__simulator__environment_model]
     pub fn execute_models(
         &mut self,
         max_loop_count_opt: Option<u64>,

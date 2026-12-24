@@ -351,7 +351,7 @@ impl RelayActuationTrait for ActuateControllino {
     /// - `SerialPortNotConfigured`: If the serial port was not initialized (e.g., `active` is false in config).
     /// - `IrrelevantCommand`: If an inapplicable command (e.g., `ResetAllErrors`) is provided.
     ///
-    /// [impl->SW_REQ__relays__control_actuators]
+    /// [impl->SW_REQ__relays__actuate_controllino]
     fn actuate(&mut self, internal_command: &InternalCommand) -> Result<(), RelayError> {
         match internal_command {
             InternalCommand::SwitchOn(ref _c)
@@ -723,7 +723,7 @@ mod tests {
     use crate::utilities::config::{read_config_file, ConfigData};
 
     #[test]
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_check_controllino_checksums_valid_and_invalid() {
         // Valid message content: 'S', relay 1, duration 0
         let message = ControllinoMessage::new(ControllinoMessageContent::new('S', 1, 0));
@@ -742,7 +742,7 @@ mod tests {
 
     #[test]
     // Verifies create heartbeat message.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_create_heartbeat_message() {
         let msg = create_heartbeat_message();
@@ -752,7 +752,7 @@ mod tests {
 
     #[test]
     // Verifies get relay command error cases.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_get_relay_command_error_cases() {
         let config: ConfigData =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -794,7 +794,7 @@ mod tests {
 
     #[test]
     // Verifies create command message error cases.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_create_command_message_error_cases() {
         let config: ConfigData =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
@@ -817,7 +817,7 @@ mod tests {
 
     #[test]
     // Verifies actuate controllino inactive and error paths.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_actuate_controllino_inactive_and_error_paths() {
         let mut config: ConfigData =

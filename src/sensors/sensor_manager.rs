@@ -170,7 +170,7 @@ impl SensorManagerSignals {
     /// # Arguments
     /// * `config` - A parameter representing `config`.
     ///
-    /// [impl->SW_REQ__sensors__read_data]
+    /// [impl->SW_REQ__sensors__aggregate_signals]
     pub fn new(config: &SensorManagerConfig) -> SensorManagerSignals {
         SensorManagerSignals {
             water_temperature: config.replacement_value_water_temperature,
@@ -853,7 +853,7 @@ pub mod tests {
 
     #[test]
     // Verifies SensorManagerSignals::new initializes signals with replacement values from configuration.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__aggregate_signals]
     fn test_sensor_manager_signals_new() {
         let config = SensorManagerConfig {
             replacement_value_ambient_temperature: 22.5,
@@ -874,7 +874,7 @@ pub mod tests {
 
     #[test]
     // Verifies SensorManager::new returns correct error variants for invalid ambient or water temperature sensor sources.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__aggregate_signals]
     fn test_sensor_manager_new_invalid_config_errors() {
         let mut config = create_test_config();
 
@@ -899,7 +899,7 @@ pub mod tests {
 
     #[test]
     // Verifies read_sensor_values_from_mutexes reads ambient temperature from DHT and water temperature from Atlas Scientific.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__aggregate_signals]
     fn test_read_sensor_values_alternate_sources() {
         let config = SensorManagerConfig {
             source_water_temperature:
@@ -931,7 +931,7 @@ pub mod tests {
         expected = "configured to run with simulator, but no channel to TCP thread provided."
     )]
     // Verifies execute panics when configured to use simulator but no TCP channels are provided.
-    /// [utest->SW_REQ__sensors__read_data]
+    /// [utest->SW_REQ__sensors__aggregate_signals]
     async fn test_execute_simulator_missing_channels_panics() {
         use crate::launch::channels::channel;
 

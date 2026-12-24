@@ -216,7 +216,7 @@ impl Refill {
     /// # Returns
     /// A new **`Refill` struct**, ready to manage the aquarium's freshwater refill system.
     ///
-    /// [impl->SW_REQ__water__calibration_parameters]
+    /// [impl->SW_REQ__water__safety_limit_parameters]
     pub fn new(config: RefillConfig, database_ping_interval: Duration) -> Refill {
         Self {
             config,
@@ -451,7 +451,7 @@ impl Refill {
     /// # Arguments
     /// * `duration_since_last_refill` - The duration (in seconds) that has passed since the last refill operation.
     ///
-    /// [impl->SW_REQ__water__error_detection]
+    /// [impl->SW_REQ__water__detect_switch_stuck_high]
     pub fn check_error_condition_switch_stuck_high(&mut self, duration_since_last_refill: u64) {
         self.refill_errors.error_switch_stuck_high =
             duration_since_last_refill > self.config.max_duration_since_last_refill;
@@ -546,7 +546,8 @@ impl Refill {
     /// * `true` if `actual_value` is greater than `max_value`.
     /// * `false` if `actual_value` is within the limit.
     ///
-    /// [impl->SW_REQ__water__faulty_switch_protection]
+    /// [impl->SW_REQ__water__limit_refill_hourly]
+    /// [impl->SW_REQ__water__limit_refill_24h]
     fn check_volume_count_time_limit<T: std::fmt::Display + PartialOrd>(
         actual_value: T,
         max_value: T,
@@ -592,6 +593,9 @@ impl Refill {
     /// # Returns
     /// `true` if **any** of the configured volume, count, or time limits are exceeded; `false` otherwise.
     /// * `refill_channels` - A mutable reference to the `RefillChannels` communication interface.
+    // [impl->SW_REQ__water__limit_refill_hourly]
+    // [impl->SW_REQ__water__limit_refill_24h]
+    // [impl->SW_REQ__water__limit_min_refill_interval]
     pub fn check_volume_count_time_limits(
         &mut self,
         sql_refill_data: &RefillStatsData,
@@ -992,11 +996,15 @@ impl Refill {
                         &mut refill_channels.rx_refill_from_signal_handler,
                         Some(&mut refill_channels.rx_refill_from_messaging),
                     );
+                    // [impl->SW_REQ__water__remote_stop]
+                    // [impl->SW_REQ__water__remote_start]
+                    // [impl->SW_REQ__water__remote_reset_errors]
                     refill_inhibited = self.calc_inhibition_flag(
                         refill_inhibited,
                         start_command_received,
                         stop_command_received,
                     );
+                    // [impl->SW_REQ__water__handle_quit_signal]
                     if quit_command_received {
                         break;
                     }
@@ -1025,6 +1033,7 @@ impl Refill {
         // This thread has channel connections to underlying threads (relay manager, tank level switch).
         // Those threads have to stop receiving commands from this thread.
         // The shutdown sequence is handled by the signal_handler module.
+        // [impl->SW_REQ__water__handle_terminate_signal]
         self.wait_for_termination_async(
             &mut refill_channels.rx_refill_from_signal_handler,
             sleep_duration_hundred_millis,
@@ -1036,6 +1045,7 @@ impl Refill {
     /// Sends monitor view to Monitors channel with log flood protection.
     ///
     /// [impl->SW_REQ__water__log_flood_protection]
+    /// [impl->SW_REQ__water__monitor_reporting]
     pub(crate) fn send_monitor_view_log_flood(
         &mut self,
         refill_channels: &mut RefillChannels,
@@ -1210,7 +1220,8 @@ pub mod tests {
 
     #[test]
     // Tests the `check_volume_count_time_limit` helper function.
-    /// [utest->SW_REQ__water__faulty_switch_protection]
+    /// [utest->SW_REQ__water__limit_refill_hourly]
+    /// [utest->SW_REQ__water__limit_refill_24h]
     /// [utest->SW_REQ__water__log_flood_protection]
     fn test_check_volume_count_time_limit() {
         // === Test Case 1: Value is below the limit (u64) ===
@@ -1441,7 +1452,7 @@ pub mod tests {
 
     #[test]
     // Verifies check_error_condition_switch_stuck_high sets error_switch_stuck_high flag when threshold exceeded.
-    // [utest->SW_REQ__water__error_detection]
+    // [utest->SW_REQ__water__detect_switch_stuck_high]
     fn test_check_error_condition_switch_stuck_high() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));
@@ -1461,8 +1472,8 @@ pub mod tests {
     }
 
     #[test]
-    // Verifies check_volume_count_time_limits detects limit exceedances and populates monitor view.
-    // [utest->SW_REQ__water__faulty_switch_protection]
+    // Verifies check_volume_count_time_limits detects 24h limit exceedance and populates monitor view.
+    // [utest->SW_REQ__water__limit_refill_24h]
     fn test_check_volume_count_time_limits_has_any_issue() {
         let (config, _, _, _) = super::prepare_refill_tests(None, 1, 1, Some(20));
         let mut refill = Refill::new(config.refill, std::time::Duration::from_millis(1000));
@@ -1525,5 +1536,122 @@ pub mod tests {
         let has_issue_exceeded =
             refill.check_volume_count_time_limits(&invalid_stats, &mut refill_channels);
         assert!(has_issue_exceeded);
+    }
+
+    fn make_unit_test_refill_config() -> crate::water::refill_config::RefillConfig {
+        crate::water::refill_config::RefillConfig {
+            active: true,
+            execute: true,
+            initial_wait_interval: 0,
+            check_interval: 10,
+            max_refill_count_24h: 10,
+            max_refill_volume_24h: 5.0,
+            max_refill_count_hour: 2,
+            max_refill_volume_hour: 1.5,
+            min_interval_last_refill: 300,
+            max_duration_since_last_refill: 86400,
+            refill_pump_flow: 0.05,
+            max_refill_volume: 1.0,
+            additional_refill_volume: 0.1,
+        }
+    }
+
+    fn make_unit_test_refill_channels() -> crate::water::refill_channels::RefillChannels {
+        let (tx_mon, _rx_mon) = crate::launch::channels::channel(4, false);
+        let (tx_relay, _rx_relay) = crate::launch::channels::channel::<
+            crate::utilities::channel_content::InternalCommand,
+        >(1, false);
+        let (_tx_relay_resp, rx_relay) = crate::launch::channels::channel::<bool>(1, false);
+        let (tx_sig, _rx_sig) = crate::launch::channels::channel::<bool>(1, false);
+        let (_tx_sig_resp, rx_sig) = crate::launch::channels::channel::<
+            crate::utilities::channel_content::InternalCommand,
+        >(1, false);
+        let (tx_sched, _rx_sched) = crate::launch::channels::channel::<
+            crate::utilities::channel_content::InternalCommand,
+        >(1, false);
+        let (_tx_sched_resp, rx_sched) = crate::launch::channels::channel::<bool>(1, false);
+        let (_tx_msg, rx_msg) = crate::launch::channels::channel::<
+            crate::utilities::channel_content::InternalCommand,
+        >(1, false);
+
+        crate::water::refill_channels::RefillChannels {
+            tx_refill_to_relay_manager: tx_relay,
+            rx_refill_from_relay_manager: rx_relay,
+            tx_refill_to_signal_handler: tx_sig,
+            rx_refill_from_signal_handler: rx_sig,
+            tx_refill_to_schedule_check: tx_sched,
+            rx_refill_from_schedule_check: rx_sched,
+            rx_refill_from_messaging: rx_msg,
+            tx_refill_to_monitors: tx_mon,
+        }
+    }
+
+    #[test]
+    // Verifies Refill::new stores all configured overfill safety threshold parameters.
+    // [utest->SW_REQ__water__safety_limit_parameters]
+    fn test_refill_new_stores_safety_limit_parameters() {
+        let cfg = make_unit_test_refill_config();
+        let refill = Refill::new(cfg.clone(), std::time::Duration::from_secs(60));
+
+        assert_eq!(refill.config.max_refill_count_24h, 10);
+        assert!((refill.config.max_refill_volume_24h - 5.0).abs() < f64::EPSILON);
+        assert_eq!(refill.config.max_refill_count_hour, 2);
+        assert!((refill.config.max_refill_volume_hour - 1.5).abs() < f64::EPSILON);
+        assert_eq!(refill.config.min_interval_last_refill, 300);
+    }
+
+    #[test]
+    // Verifies hourly refill volume and count limits independently trigger inhibition.
+    // [utest->SW_REQ__water__limit_refill_hourly]
+    fn test_check_volume_count_time_limits_hourly_exceeded() {
+        let mut refill = Refill::new(
+            make_unit_test_refill_config(),
+            std::time::Duration::from_secs(60),
+        );
+        let mut channels = make_unit_test_refill_channels();
+
+        let volume_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 600,
+            refill_volume_last_24h: 2.0,
+            refill_count_last_24h: 2,
+            refill_volume_last_hour: 1.6,
+            refill_count_last_hour: 1,
+        };
+        assert!(refill.check_volume_count_time_limits(&volume_exceeded, &mut channels));
+
+        let count_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 600,
+            refill_volume_last_24h: 2.0,
+            refill_count_last_24h: 3,
+            refill_volume_last_hour: 1.0,
+            refill_count_last_hour: 3,
+        };
+        assert!(refill.check_volume_count_time_limits(&count_exceeded, &mut channels));
+    }
+
+    #[test]
+    // Verifies min_interval_last_refill inhibits refills when elapsed time is too short.
+    // [utest->SW_REQ__water__limit_min_refill_interval]
+    fn test_check_volume_count_time_limits_min_interval_violated() {
+        let mut refill = Refill::new(
+            make_unit_test_refill_config(),
+            std::time::Duration::from_secs(60),
+        );
+        let mut channels = make_unit_test_refill_channels();
+
+        let too_soon = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 120,
+            refill_volume_last_24h: 0.5,
+            refill_count_last_24h: 1,
+            refill_volume_last_hour: 0.5,
+            refill_count_last_hour: 1,
+        };
+        assert!(refill.check_volume_count_time_limits(&too_soon, &mut channels));
+
+        let allowed = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 300,
+            ..too_soon
+        };
+        assert!(!refill.check_volume_count_time_limits(&allowed, &mut channels));
     }
 }

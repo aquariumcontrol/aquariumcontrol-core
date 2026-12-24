@@ -19,8 +19,6 @@ use aquarium_control::water::refill_monitor_view::RefillMonitorView;
 /// This function sets up all the necessary channels and returns the `RefillChannels`
 /// struct along with the "other ends" of the channels that the test needs to interact with
 /// or assert against.
-///
-/// [itest->SW_REQ__water__channel_communication]
 fn setup_channels() -> (
     RefillChannels,
     AquaReceiver<InternalCommand>,   // Test receiver for schedule_check
@@ -94,7 +92,7 @@ fn test_receive_from_schedule_check_receives_response_and_increments_counter() {
 }
 
 #[test]
-// [itest->SW_REQ__water__channel_communication]
+// [itest->SW_REQ__water__monitor_reporting]
 // Verifies that send to monitor sends view and increments counter.
 fn test_send_to_monitor_sends_view_and_increments_counter() {
     // Arrange

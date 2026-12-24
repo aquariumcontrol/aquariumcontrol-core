@@ -158,7 +158,7 @@ mod tests {
 
     #[test]
     // Verifies that new controllino message set relay.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_new_controllino_message_set_relay() {
         // Arrange: Create content for a simple "Set Relay" command with no duration.
         let command = 'S';
@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     // Verifies that new controllino message pulse relay.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_new_controllino_message_pulse_relay() {
         // Arrange: Create content for a "Pulse Relay" command with a duration.
         let command = 'P';
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     // Verifies that new controllino message heartbeat zero values.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_new_controllino_message_heartbeat_zero_values() {
         // Arrange: Test with zero values for ID and duration (e.g., a heartbeat).
@@ -249,7 +249,7 @@ mod tests {
 
     #[test]
     // Verifies that new controllino message max values.
-    /// [utest->SW_REQ__relays__control_actuators]
+    /// [utest->SW_REQ__relays__actuate_controllino]
     fn test_new_controllino_message_max_values() {
         // Arrange: Test with maximum values for ID and duration.
         let command = 'X';

@@ -125,8 +125,8 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
 
    The control system shall log each refill sequence by creating a record in the database ``refill`` table, capturing start/stop timestamps, duration, calculated refill volume (based on duration and pump flow rate), and the system error code.
 
-.. sw_req:: Error Detection (Stuck-High and Stuck-Low)
-   :id: SW_REQ__water__error_detection
+.. sw_req:: Detect Tank Level Switch Stuck-High Fault
+   :id: SW_REQ__water__detect_switch_stuck_high
    :reqtype: Functional
    :safety: property
    :security: NO
@@ -138,13 +138,29 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_itest, needs_utest
    :version: 1
 
-   The controller shall identify and raise errors for:
+   The refill controller shall raise a Stuck-High fault if the tank level switch remains
+   HIGH without indicating a low water level for longer than
+   ``max_duration_since_last_refill``.
 
-   - **Stuck-High**: The level switch has not indicated a low level (remains HIGH) for an extended period of time exceeding ``max_duration_since_last_refill``.
-   - **Stuck-Low**: The level switch fails to indicate a high level (remains LOW) during an active refill operation within a maximum pump runtime timeout based on a target maximum water volume for the refill operation.
+.. sw_req:: Detect Tank Level Switch Stuck-Low Fault
+   :id: SW_REQ__water__detect_switch_stuck_low
+   :reqtype: Functional
+   :safety: property
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__recognize_error_states
+   :verification_method: integration_test
+   :tags: needs_impl, needs_itest
+   :version: 1
 
-.. sw_req:: Faulty Sensor Protection (Volume & Count Limits)
-   :id: SW_REQ__water__faulty_switch_protection
+   During an active refill operation, the water injection controller shall abort pumping
+   and raise a Stuck-Low fault if the cumulative pumped volume exceeds
+   ``max_refill_volume`` before the tank level switch transitions to HIGH.
+
+.. sw_req:: Enforce Hourly Refill Volume and Count Limits
+   :id: SW_REQ__water__limit_refill_hourly
    :reqtype: Functional
    :safety: property
    :security: NO
@@ -157,12 +173,44 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_utest, needs_itest
    :version: 1
 
-   The controller shall protect against overfilling by monitoring and enforcing the following limits:
+   The refill controller shall inhibit subsequent refill operations whenever the refill
+   volume or refill count recorded within the last hour exceeds
+   ``max_refill_volume_hour`` or ``max_refill_count_hour``.
 
-   - Maximum permitted refill volume and maximum refill count within the last 24 hours (``max_refill_volume_24h`` and ``max_refill_count_24h``).
-   - Maximum permitted refill volume and maximum refill count within the last hour (``max_refill_volume_hour`` and ``max_refill_count_hour``).
+.. sw_req:: Enforce 24-Hour Refill Volume and Count Limits
+   :id: SW_REQ__water__limit_refill_24h
+   :reqtype: Functional
+   :safety: property
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__overfill_protection
+   :mitigates: HAZ__water_overfill
+   :verification_method: integration_test
+   :tags: needs_impl, needs_utest, needs_itest
+   :version: 1
 
-   If any of these limits are exceeded, subsequent refill operations shall be inhibited.
+   The refill controller shall inhibit subsequent refill operations whenever the refill
+   volume or refill count recorded within the last 24 hours exceeds
+   ``max_refill_volume_24h`` or ``max_refill_count_24h``.
+
+.. sw_req:: Enforce Minimum Interval Between Refills
+   :id: SW_REQ__water__limit_min_refill_interval
+   :reqtype: Functional
+   :safety: property
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__overfill_protection
+   :mitigates: HAZ__water_overfill
+   :verification_method: integration_test
+   :tags: needs_impl, needs_utest, needs_itest
+   :version: 1
+
+   The refill controller shall inhibit subsequent refill operations if the elapsed time
+   since the previous refill is shorter than ``min_interval_last_refill``.
 
 .. sw_req:: Startup Data Recovery
    :id: SW_REQ__water__startup_data_recovery
@@ -179,8 +227,8 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
 
    Upon application startup, the controller shall read historical refill logs from the database to initialize the 1-hour and 24-hour volume and count statistics, preventing the unintentional reset of error states across system reboots.
 
-.. sw_req:: Calibration Parameters
-   :id: SW_REQ__water__calibration_parameters
+.. sw_req:: Configure Physical Refill Pump Calibration Parameters
+   :id: SW_REQ__water__pump_calibration_parameters
    :reqtype: Functional
    :safety: property
    :security: NO
@@ -193,11 +241,28 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_utest
    :version: 1
 
-   The system shall allow the user to define physical pump flow and volume limits in the configuration TOML file:
+   The water injection controller shall accept physical pump flow rate
+   (``refill_pump_flow``), hysteresis volume (``additional_refill_volume``), and maximum
+   single refill volume (``max_refill_volume``) from the TOML configuration to compute
+   per-cycle refill increments and single-refill limits.
 
-   - Refill pump flow rate (``refill_pump_flow`` in liters per second).
-   - Maximum allowed single refill volume (``max_refill_volume`` in Liters).
-   - Safety limit thresholds (``max_refill_volume_hour``, ``max_refill_volume_24h``, ``max_refill_count_hour``, ``max_refill_count_24h``).
+.. sw_req:: Configure Overfill Safety Threshold Parameters
+   :id: SW_REQ__water__safety_limit_parameters
+   :reqtype: Functional
+   :safety: property
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__overfill_protection
+   :mitigates: HAZ__water_overfill
+   :verification_method: unit_test
+   :tags: needs_impl, needs_utest
+   :version: 1
+
+   The refill controller shall load and apply user-configured overfill safety thresholds
+   (``max_refill_volume_hour``, ``max_refill_volume_24h``, ``max_refill_count_hour``,
+   ``max_refill_count_24h``, and ``min_interval_last_refill``) from the TOML configuration.
 
 .. sw_req:: Log Flood Protection
    :id: SW_REQ__water__log_flood_protection
@@ -214,8 +279,8 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
 
    The controller shall use log suppression flags to record warnings and errors and inhibit repeated identical logging.
 
-.. sw_req:: Shutdown Sequence
-   :id: SW_REQ__water__shutdown_sequence
+.. sw_req:: Handle Quit Shutdown Signal
+   :id: SW_REQ__water__handle_quit_signal
    :reqtype: Functional
    :safety: none
    :security: NO
@@ -227,28 +292,88 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_itest
    :version: 1
 
-   The controller shall handle OS shutdown requests received via the message channel from the signal handler:
+   Upon receiving a ``Quit`` signal from the signal handler, the refill and water
+   injection controllers shall immediately stop the refill pump if active, exit the level
+   monitoring loop, acknowledge shutdown, and wait for termination.
 
-   - Upon receiving a ``Quit`` signal, it shall immediately stop the refill pump if it is active and exit the inner loop for monitoring the tank level switch and poll for further signals.
-   - Upon receiving a ``Terminate`` signal, it shall exit the thread context cleanly.
-
-.. sw_req:: Channel Communication
-   :id: SW_REQ__water__channel_communication
-   :reqtype: Interface
+.. sw_req:: Handle Terminate Shutdown Signal
+   :id: SW_REQ__water__handle_terminate_signal
+   :reqtype: Functional
    :safety: none
    :security: NO
    :status: valid
    :repo: aquariumcontrol-core
    :satisfied_by: COMP__core__water
-   :derived_from: SYS_REQ__water__reset_errors_remotely, SYS_REQ__water__start_remotely, SYS_REQ__water__stop_remotely
+   :derived_from: SYS_REQ__water__stop_remotely
    :verification_method: integration_test
    :tags: needs_impl, needs_itest
    :version: 1
 
-   The refill controller shall communicate with other threads using MPSC queues:
+   Upon receiving a ``Terminate`` signal from the signal handler after shutdown
+   acknowledgment, the refill controller shall exit its execution context cleanly.
 
-   - **relay_manager**: to send pump relay commands and receive state feedback.
-   - **signal_handler**: to receive ``Quit``/``Terminate`` signals and return completion acknowledgments.
-   - **schedule_check**: to query allowed operational time windows.
-   - **messaging**: to receive remote user control overrides (``Start``, ``Stop``, ``ResetAllErrors``).
-   - **monitors**: to send diagnostic status views (``RefillMonitorView``).
+.. sw_req:: Stop Fresh Water Refill Remotely
+   :id: SW_REQ__water__remote_stop
+   :reqtype: Functional
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__stop_remotely
+   :verification_method: integration_test
+   :tags: needs_impl, needs_itest
+   :version: 1
+
+   Upon receiving a remote ``Stop`` command from the messaging dispatcher, the refill
+   controller shall inhibit automated fresh water refill cycles indefinitely.
+
+.. sw_req:: Restart Fresh Water Refill Remotely
+   :id: SW_REQ__water__remote_start
+   :reqtype: Functional
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__start_remotely
+   :verification_method: integration_test
+   :tags: needs_impl, needs_itest
+   :version: 1
+
+   Upon receiving a remote ``Start`` command from the messaging dispatcher, the refill
+   controller shall resume automated fresh water refill cycles.
+
+.. sw_req:: Reset Refill Error States Remotely
+   :id: SW_REQ__water__remote_reset_errors
+   :reqtype: Functional
+   :safety: none
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__reset_errors_remotely
+   :verification_method: integration_test
+   :tags: needs_impl, needs_itest
+   :version: 1
+
+   Upon receiving a remote ``ResetAllErrors`` command from the messaging dispatcher, the
+   refill controller shall clear latched refill error states so normal monitoring can
+   resume.
+
+.. sw_req:: Report Refill Diagnostic Status to Monitors
+   :id: SW_REQ__water__monitor_reporting
+   :reqtype: Interface
+   :safety: property
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__water
+   :derived_from: SYS_REQ__water__recognize_error_states
+   :verification_method: integration_test
+   :tags: needs_impl, needs_itest
+   :version: 1
+
+   The refill controller shall transmit diagnostic status snapshots
+   (``RefillMonitorView``) to the monitoring subsystem over its MPSC channel whenever
+   limit or error flags change.

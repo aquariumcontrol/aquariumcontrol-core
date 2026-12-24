@@ -30,7 +30,7 @@ use std::thread::scope;
 use std::time::Duration;
 
 #[test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Verifies that sensor manager error water temperature source is invalid.
 pub fn test_sensor_manager_error_water_temperature_source_is_invalid() {
     let mut config: ConfigData =
@@ -49,7 +49,7 @@ pub fn test_sensor_manager_error_water_temperature_source_is_invalid() {
 }
 
 #[test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Verifies that sensor manager error ambient temperature source is invalid.
 pub fn test_sensor_manager_error_ambient_temperature_source_is_invalid() {
     let mut config: ConfigData =
@@ -179,7 +179,7 @@ fn execute_and_assert_sensor_manager(
 }
 
 #[test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Test case verifies if the test object is processing the interfaces correctly using input
 // from Ds18b20 sensors.
 pub fn test_sensor_manager_interfaces_using_ds18b20_as_input_without_mutex_blocked() {
@@ -247,7 +247,7 @@ pub fn test_sensor_manager_interfaces_using_ds18b20_as_input_without_mutex_block
 }
 
 #[test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Test case verifies if the test object is processing the interfaces correctly using input
 // from Ds18b20 sensors.
 pub fn test_sensor_manager_interfaces_using_atlas_scientific_and_dht_as_input() {
@@ -315,7 +315,7 @@ pub fn test_sensor_manager_interfaces_using_atlas_scientific_and_dht_as_input() 
 }
 
 #[test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Test case verifies if the test object is processing the interfaces correctly using input
 // from Ds18b20 sensors while having mutex blocked
 pub fn test_sensor_manager_interfaces_using_ds18b20_as_input_with_mutex_blocked() {
@@ -437,7 +437,7 @@ async fn sensor_manager_communication_with_simulator(
     result
 }
 #[tokio::test]
-// [itest->SW_REQ__sensors__read_data]
+// [itest->SW_REQ__sensors__aggregate_signals]
 // Verifies correct ok and error responses when communicating with simulator
 async fn test_sensor_manager_communicate_with_simulator() {
     let config = SensorManagerConfig {

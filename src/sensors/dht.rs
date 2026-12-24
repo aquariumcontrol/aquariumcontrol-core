@@ -713,6 +713,7 @@ impl Dht {
     /// Returns a `DhtError` if the reading fails permanently or after all retries:
     /// - `DhtError::FailedAfterRetries`: If all attempts fail due to recoverable errors.
     /// - Any other `DhtError` variant for non-recoverable hardware or configuration failures.
+    // [impl->SW_REQ__sensors__read_dht22]
     pub fn get_data(&mut self) -> DhtResult {
         for i in 0..=dht22_constants::DHT22_MAX_RETRIES {
             // Reset power supply only on the first attempt (i == 0).
@@ -894,7 +895,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly processes the bit information into an array.
     // The test case does not require any communication with SQL database.
     pub fn test_dht_calc_byte_array() {
@@ -925,7 +926,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly calculates a valid checksum.
     // Test case does not require any communication with the database.
     pub fn test_dht_calc_checksum_valid() {
@@ -941,7 +942,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly calculates an invalid checksum.
     // Test case does not require any communication with the database.
     pub fn test_dht_calc_checksum_error() {
@@ -955,7 +956,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given valid input data.
     // Test case does not require any communication with the database.
@@ -977,7 +978,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given invalid input data for the humidity.
     // Test case does not require any communication with the database.
@@ -993,7 +994,7 @@ pub mod tests {
     }
 
     #[test]
-    // [utest->SW_REQ__sensors__read_data]
+    // [utest->SW_REQ__sensors__read_dht22]
     // Test case checks if the implementation correctly calculates the signals from the byte array
     // given invalid input data for the temperature.
     // Test case does not require any communication with the database.

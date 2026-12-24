@@ -113,7 +113,7 @@ impl SqlInterface {
     /// - An initial connection cannot be retrieved from the pool (`SqlInterfaceError::ConnectionFromPool`).
     /// - The database's `wait_timeout` setting is too low (`SqlInterfaceError::WaitTimeoutTooLow`).
     ///
-    /// [impl->SW_REQ__database__low_level_interface]
+    /// [impl->SW_REQ__database__connection_pool]
     pub fn new(config: SqlInterfaceConfig) -> Result<SqlInterface, SqlInterfaceError> {
         // Create the connection pool
         let url = "mysql://".to_owned()
@@ -179,6 +179,7 @@ impl SqlInterface {
     /// This function will return an `Err(SqlInterfaceError::ConnectionFromPool)` if it
     /// fails to retrieve a database connection from the pool. This typically indicates
     /// a severe issue with database availability, pool exhaustion, or configuration.
+    // [impl->SW_REQ__database__connection_pool]
     pub fn get_connection(&self) -> Result<PooledConn, SqlInterfaceError> {
         self.pool
             .get_conn()
@@ -202,6 +203,7 @@ impl SqlInterface {
     /// This function will return an `(SqlInterfaceError::SingleStringRequestFailure)`
     /// if the database query execution fails for any reason, such as a syntax error
     /// in the SQL or a connection issue.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_string_array_from_database(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -230,6 +232,7 @@ impl SqlInterface {
     /// - The underlying database query fails.
     /// - The query returns zero rows (`SqlInterfaceError::SingleStringRequestEmptyResponse`).
     /// - The query returns more than one row (`SqlInterfaceError::SingleStringRequestNoSingleResponse`).
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_single_string_from_database(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -338,6 +341,7 @@ impl SqlInterface {
     /// - The query returns zero rows (`SqlInterfaceError::MultipleStringRequestEmptyResponse`).
     /// - The query returns only one row (`SqlInterfaceError::MultipleStringRequestSingleResponse`), as this function
     ///   strictly expects multiple results.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_multiple_strings_from_database(
         &mut self,
         sql_query_string: &str,
@@ -397,6 +401,7 @@ impl SqlInterface {
     /// This function will return an error if:
     /// - The database query returns zero rows or more than one row (`SqlInterfaceError::SingleIntegerRequestNoSingleResponse)`.
     /// - The database query execution fails.`(SqlInterfaceError::SingleIntegerRequestFailure)`.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_single_integer_from_database(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -449,6 +454,7 @@ impl SqlInterface {
     /// This function will return an error if:
     /// - The database query returns no rows or more than one row (`(SqlInterfaceError::SingleFloatRequestNoSingleResponse)`.
     /// - The database query execution encounters an error `(SqlInterfaceError::SingleFloatRequestFailure`).
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_single_float_from_database(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -495,6 +501,7 @@ impl SqlInterface {
     /// This function will return an error if:
     /// - there is any issue retrieving the database name, such as a communication
     ///   error or an unexpected response from the database `(SqlInterfaceError::DatabaseNameRequestFailure)`.
+    // [impl->SW_REQ__database__startup_preconditions]
     pub fn get_database(&mut self) -> Result<String, SqlInterfaceError> {
         // trigger SQL call
         Self::get_single_string_from_database(&mut self.conn, sql_query_strings::SQL_QUERY_DATABASE)
@@ -523,6 +530,7 @@ impl SqlInterface {
     /// - The retrieved string cannot be parsed into a valid `NaiveDateTime`
     ///   (`SqlInterfaceError::TimestampConversionFailure`). This indicates the database
     ///   returned a string in an unexpected format.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_timestamp(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -571,6 +579,7 @@ impl SqlInterface {
     /// - The retrieved string cannot be parsed into a valid `NaiveDateTime`, which returns
     ///   `SqlInterfaceError::TimestampConversionFailure`. This indicates the database
     ///   returned a string in an unexpected format.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_optional_timestamp(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -602,6 +611,7 @@ impl SqlInterface {
     ///   The original error is wrapped in `SqlInterfaceError::TimestampRequestFailure`.
     /// - The timestamp string returned by the database cannot be parsed into a `NaiveDateTime`.
     ///   This indicates a data format mismatch and returns `SqlInterfaceError::TimestampConversionFailure`.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_current_timestamp(
         conn: &mut PooledConn,
     ) -> Result<NaiveDateTime, SqlInterfaceError> {
@@ -624,6 +634,7 @@ impl SqlInterface {
     /// - The underlying database query to fetch the string fails (`SqlInterfaceError::DateRequestFailure`).
     ///   This can happen if the query is invalid, the connection is lost, or if the query
     ///   does not return exactly one row.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_date(
         conn: &mut PooledConn,
         sql_query_string: &str,
@@ -665,6 +676,7 @@ impl SqlInterface {
     ///   The original error is wrapped in `SqlInterfaceError::DateRequestFailure`.
     /// - The date string returned by the database cannot be parsed into a `NaiveDate`.
     ///   This indicates a data format mismatch and returns `SqlInterfaceError::TimestampConversionFailure`.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_current_date(conn: &mut PooledConn) -> Result<NaiveDate, SqlInterfaceError> {
         Self::get_date(conn, sql_query_strings::SQL_QUERY_READ_CURRENT_DATE)
     }
@@ -687,6 +699,7 @@ impl SqlInterface {
     ///   The original error is wrapped in `SqlInterfaceError::DateRequestFailure`.
     /// - The date string returned by the database cannot be parsed into a `NaiveDate`.
     ///   This indicates a data format mismatch and returns `SqlInterfaceError::TimestampConversionFailure`.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_tomorrow_date(conn: &mut PooledConn) -> Result<NaiveDate, SqlInterfaceError> {
         Self::get_date(conn, sql_query_strings::SQL_QUERY_READ_TOMORROW_DATE)
     }
@@ -704,6 +717,7 @@ impl SqlInterface {
     /// fails. The specific error will likely be `SqlInterfaceError::SingleStringRequestFailure`,
     /// which can be caused by a connection issue, lack of permissions, or other
     /// database-side errors.
+    // [impl->SW_REQ__database__startup_preconditions]
     pub fn get_tables(&mut self) -> Result<Vec<String>, SqlInterfaceError> {
         match self.get_multiple_strings_from_database(sql_query_strings::SQL_QUERY_READ_TABLES) {
             Ok(c) => Ok(c),
@@ -756,6 +770,7 @@ impl SqlInterface {
     ///   list of required tables and the list of tables that were actually found.
     /// - The underlying call to `get_tables` fails. This will propagate the error,
     ///   which could be due to a database connection issue or insufficient permissions.
+    // [impl->SW_REQ__database__startup_preconditions]
     pub fn check_required_tables_existing(&mut self) -> Result<(), SqlInterfaceError> {
         let existing_tables = self.get_tables()?;
 
@@ -801,6 +816,7 @@ impl SqlInterface {
     /// - If the `current_wait_timeout` read from the database is less than `min_wait_timeout`.
     ///   In this case, the application will return an error with a message indicating the discrepancy,
     ///   as it considers an insufficient `wait_timeout` a critical configuration error.
+    // [impl->SW_REQ__database__startup_preconditions]
     pub fn check_wait_timeout(
         conn: &mut PooledConn,
         min_wait_timeout: u64,
@@ -854,6 +870,7 @@ impl SqlInterface {
     /// - The database server being shut down or restarted.
     /// - The connection being explicitly closed by the server due to exceeding the
     ///   `wait_timeout` or other resource limits.
+    // [impl->SW_REQ__database__health_check]
     pub fn ping_database(conn: &mut PooledConn) -> Result<(), SqlInterfaceError> {
         SqlInterface::get_single_integer_from_database(conn, SQL_QUERY_PING)
             .map_err(|e| SqlInterfaceError::DatabasePingFailure {
@@ -930,6 +947,7 @@ impl SqlInterface {
     /// `Some(Duration)` representing the duration in seconds if the conversion and calculation
     /// are successful. Returns `None` if the `timestamp_naive` cannot be unambiguously
     /// converted to a local `DateTime`.
+    // [impl->SW_REQ__database__typed_queries]
     pub fn get_duration_from_naive_timestamp_to_local_now(
         timestamp_naive: NaiveDateTime,
     ) -> Option<Duration> {
