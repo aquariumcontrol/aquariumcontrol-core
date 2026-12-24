@@ -13,7 +13,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :status: valid
    :safety: livestock
    :security: NO
-   :consists_of: COMP__core__database, COMP__core__dispatch, COMP__core__food, COMP__core__mineral, COMP__core__recorder, COMP__core__relays, COMP__core__schedule, COMP__core__sensors, COMP__core__simulator, COMP__core__thermal, COMP__core__utilities, COMP__core__watchmen, COMP__core__water
+   :consists_of: COMP__core__database, COMP__core__dispatch, COMP__core__food, COMP__core__mineral, COMP__core__recorder, COMP__core__relays, COMP__core__schedule, COMP__core__sensors, COMP__core__simulator, COMP__core__thermal, COMP__core__utilities, COMP__core__watchmen, COMP__core__water, COMP__core__commissioning, COMP__core__cli_client
    :version: 1
 
    Top-level Rust async control daemon (``aquarium_control``) and supporting binaries
@@ -174,3 +174,29 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :version: 1
 
    Evaporation refill controller with hysteresis, stuck-sensor detection, hourly/24h volume/count limits, and startup recovery (``src/water/``).
+
+.. comp:: Hardware Commissioning TUI
+   :id: COMP__core__commissioning
+   :repo: aquariumcontrol-core
+   :language: rust
+   :status: valid
+   :safety: none
+   :security: NO
+   :belongs_to: FEAT__local_admin_tools
+   :version: 1
+
+   Interactive terminal UI binary (``src/bin/aquarium_commissioning.rs``) for direct
+   low-level sensor inspection and manual relay actuation during hardware bring-up.
+
+.. comp:: Local Shell CLI Client
+   :id: COMP__core__cli_client
+   :repo: aquariumcontrol-core
+   :language: rust
+   :status: valid
+   :safety: none
+   :security: NO
+   :belongs_to: FEAT__local_admin_tools
+   :version: 1
+
+   Command-line utility binary (``src/bin/aquarium_client.rs``) for sending binary IPC
+   control commands to the running ``aquarium_control`` daemon over POSIX message queues.

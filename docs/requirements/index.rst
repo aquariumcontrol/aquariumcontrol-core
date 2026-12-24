@@ -19,6 +19,7 @@ documentation builds.
    sensors
    simulator
    thermal
+   tools
    utilities
    watchmen
    water

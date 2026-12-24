@@ -280,6 +280,7 @@ fn check_is_command(command: &str, default_config_file: &str) -> bool {
 /// 4. Starts sensor threads (SensorManager, DHT, Atlas Scientific, etc.).
 /// 5. Initializes the actuator (Simulator, GPIO, or Controllino).
 /// 6. Sets up the TUI and runs the main event loop.
+// [impl->SW_REQ__tools__commissioning_tui]
 fn main() -> Result<(), Box<dyn Error>> {
     // 0. Environment check
     if !cfg!(feature = "target_hw") || !cfg!(target_os = "linux") {

@@ -174,6 +174,7 @@ pub fn read_config_file(user_specified_file: Option<String>) -> ConfigData {
 
 /// The main entry point of the `aquarium_client` binary.
 /// Parses commands, opens the POSIX message queue, and sends IPC control messages.
+// [impl->SW_REQ__tools__cli_client]
 fn main() {
     // get command line parameters from OS
     let args: Vec<String> = env::args().collect();
