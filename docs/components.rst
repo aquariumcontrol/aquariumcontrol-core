@@ -2,18 +2,17 @@
 aquariumcontrol-core Components
 ================================
 
-Component inventory (``comp`` / ``COMP__``) for the Rust ``aquariumcontrol-core``
-repository. Each software requirement (``sw_req``) is allocated to one of these
-subsystems via ``:satisfied_by:``.
+Software module (``sw_mod`` / ``MOD__``) and component inventory (``comp`` / ``COMP__``)
+for the Rust ``aquariumcontrol-core`` repository. Each software requirement (``sw_req``)
+is allocated to one of the subsystem components via ``:satisfied_by:``.
 
-.. comp:: AquariumControl Core Application
-   :id: COMP__core
+.. sw_mod:: AquariumControl Core Application
+   :id: MOD__core
    :repo: aquariumcontrol-core
    :language: rust
    :status: valid
    :safety: livestock
    :security: NO
-   :belongs_to: FEAT__system_infrastructure
    :consists_of: COMP__core__database, COMP__core__dispatch, COMP__core__food, COMP__core__mineral, COMP__core__recorder, COMP__core__relays, COMP__core__schedule, COMP__core__sensors, COMP__core__simulator, COMP__core__thermal, COMP__core__utilities, COMP__core__watchmen, COMP__core__water
    :version: 1
 
