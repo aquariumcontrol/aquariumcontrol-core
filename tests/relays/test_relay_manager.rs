@@ -118,6 +118,7 @@ impl ActuateVoid {
 // Test case tests the channel communication for the .execute function of relay manager.
 // It also checks the heartbeat communication.
 // [itest->swreq~relay_control_actuators~1]
+// [itest->SW_REQ__relays__controllino_heartbeat]
 pub fn test_relay_manager_channel_communication() {
     let config: ConfigData =
         read_config_file("config/aquarium_control_test_simulator.toml".to_string()).unwrap();

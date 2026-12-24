@@ -219,6 +219,7 @@ mod tests {
     #[test]
     // Verifies that new controllino message heartbeat zero values.
     /// [utest->swreq~relay_control_actuators~1]
+    /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_new_controllino_message_heartbeat_zero_values() {
         // Arrange: Test with zero values for ID and duration (e.g., a heartbeat).
         let command = 'H';

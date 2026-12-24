@@ -241,6 +241,7 @@ pub fn create_command_message(
 ///
 /// # Returns
 /// A new `ControllinoMessage` configured for a heartbeat.
+/// [impl->SW_REQ__relays__controllino_heartbeat]
 pub(crate) fn create_heartbeat_message() -> ControllinoMessage {
     let message_content =
         ControllinoMessageContent::new(controllino_constants::COMMAND_HEARTBEAT, 0, 0);
@@ -456,6 +457,7 @@ impl RelayActuationTrait for ActuateControllino {
     /// # Returns
     /// An `Option<u64>` containing the heartbeat interval in seconds. It returns `Some`
     /// for this implementation as the interval is always configured.
+    /// [impl->SW_REQ__relays__controllino_heartbeat]
     fn get_heartbeat_interval_seconds(&self) -> Option<u64> {
         Some(self.config.heartbeat_interval_seconds)
     }
@@ -469,6 +471,8 @@ impl RelayActuationTrait for ActuateControllino {
     /// This function will return a `RelayError` if:
     /// - The serial port is not configured (`SerialPortNotConfigured`).
     /// - Sending the heartbeat message over the serial port fails (`SendToSerialPortFailed`).
+    ///
+    /// [impl->SW_REQ__relays__controllino_heartbeat]
     fn heartbeat(&mut self) -> Result<(), RelayError> {
         if let Some(serial_port) = self.serial_port_opt.as_mut() {
             // create a message to be sent to Controllino
@@ -739,6 +743,7 @@ mod tests {
     #[test]
     // Verifies create heartbeat message.
     /// [utest->swreq~relay_control_actuators~1]
+    /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_create_heartbeat_message() {
         let msg = create_heartbeat_message();
         assert_eq!(msg.data[0], b'H');
@@ -813,6 +818,7 @@ mod tests {
     #[test]
     // Verifies actuate controllino inactive and error paths.
     /// [utest->swreq~relay_control_actuators~1]
+    /// [utest->SW_REQ__relays__controllino_heartbeat]
     fn test_actuate_controllino_inactive_and_error_paths() {
         let mut config: ConfigData =
             read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();

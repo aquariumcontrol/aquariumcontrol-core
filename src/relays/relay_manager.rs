@@ -468,6 +468,7 @@ impl RelayManager {
             }
 
             // *** send heartbeat ***
+            // [impl->SW_REQ__relays__controllino_heartbeat]
             if let Some(interval_secs) = actuator.get_heartbeat_interval_seconds() {
                 if Instant::now().duration_since(last_heartbeat_time).as_secs() >= interval_secs {
                     let hb_result = tokio::task::block_in_place(|| actuator.heartbeat());
@@ -1011,6 +1012,7 @@ pub mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     // [utest->swreq~relay_control_actuators~1]
+    // [utest->SW_REQ__relays__controllino_heartbeat]
     async fn test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure() {
         let config = RelayManagerConfig {
             active: true,
