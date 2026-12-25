@@ -189,8 +189,8 @@ cargo test --lib
 # Full unit + integration test suite
 cargo test --features test-utils
 
-# Release build for Raspberry Pi 4 (64-bit ARM, Linux)
-cargo build --release --target aarch64-unknown-linux-gnu --features target_hw
+# Release build for Raspberry Pi 4 (64-bit ARM, Linux, glibc 2.31-compatible via cargo-zigbuild)
+cargo zigbuild --release --target aarch64-unknown-linux-gnu.2.31 --features "target_hw controllino_hw"
 ```
 
 ## Pre-commit Hooks
@@ -220,7 +220,7 @@ On Linux, `scripts/prepare_release.sh` automates the release procedure (after bu
 3. Generates code coverage reports with `cargo-tarpaulin` (`tests/reports/tarpaulin/<version>/`).
 4. Generates code coverage reports with `cargo +nightly llvm-cov` (`tests/reports/llvm-cov/<version>/`, excluding boilerplate/mock files via `--ignore-filename-regex`).
 5. Builds and validates Sphinx-Needs requirements traceability via `aquariumcontrol-doc` and archives `traceability.html` + `needs.json` under `tests/reports/requirements/<version>/`.
-6. Cross-compiles release binaries for Raspberry Pi 4 (`aarch64-unknown-linux-gnu`, `--features target_hw`).
+6. Cross-compiles release binaries for Raspberry Pi 4 (`cargo zigbuild`, default target `aarch64-unknown-linux-gnu.2.31`, `--features "target_hw controllino_hw"`).
 7. Creates an annotated SemVer Git tag (`v<version>`).
 
 Run `./scripts/prepare_release.sh --help` or `./scripts/prepare_release.sh --dry-run` for options and pre-flight validation.

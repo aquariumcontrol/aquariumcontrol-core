@@ -20,7 +20,8 @@
 #        aquariumcontrol-doc and archive traceability report + needs.json under
 #        tests/reports/requirements/<version>/
 #   6. Cross-compile for Raspberry Pi 4 in release configuration
-#        (default target: aarch64-unknown-linux-gnu, features: target_hw).
+#        (default target: aarch64-unknown-linux-gnu.2.31, builder: zigbuild,
+#        features: "target_hw controllino_hw").
 #   7. Create an annotated semver Git tag (v<version>).
 #
 set -euo pipefail
@@ -46,9 +47,9 @@ MQUEUE_NAMES=(
     "/dev/mqueue/aquarium_control.9UXp"
 )
 
-RPI_TARGET="aarch64-unknown-linux-gnu"
-RELEASE_FEATURES="target_hw"
-BUILDER="cargo"
+RPI_TARGET="aarch64-unknown-linux-gnu.2.31"
+RELEASE_FEATURES="target_hw controllino_hw"
+BUILDER="zigbuild"
 TARPAULIN_TIMEOUT="6000"
 LLVM_COV_TOOLCHAIN="nightly"
 LLVM_COV_IGNORE_REGEX='(main\.rs|.*_channels\.rs|mock.*\.rs|pingable\.rs|privilege_check\.rs|recorder_data_frame\.rs)'
@@ -95,8 +96,8 @@ Options:
 
 Examples:
   $(basename "$0")
-  $(basename "$0") --builder cross
-  $(basename "$0") --target armv7-unknown-linux-gnueabihf --builder cross
+  $(basename "$0") --builder cargo --target aarch64-unknown-linux-gnu
+  $(basename "$0") --builder cross --target aarch64-unknown-linux-gnu
   $(basename "$0") --dry-run
 EOF
 }
@@ -235,28 +236,38 @@ if ! rustup component list --toolchain "$LLVM_COV_TOOLCHAIN" --installed | grep 
     die "Component 'llvm-tools-preview' is not installed for toolchain '${LLVM_COV_TOOLCHAIN}' (install with: rustup component add llvm-tools-preview --toolchain ${LLVM_COV_TOOLCHAIN})."
 fi
 
+# Strip optional zigbuild glibc version suffix (e.g. aarch64-unknown-linux-gnu.2.31 -> aarch64-unknown-linux-gnu)
+RUSTUP_TARGET="${RPI_TARGET%%.*}"
+
 case "$BUILDER" in
     cargo)
-        if ! rustup target list --installed | grep -Fxq "$RPI_TARGET"; then
-            die "Rust target '${RPI_TARGET}' is not installed (install with: rustup target add ${RPI_TARGET})."
+        if [[ "$RPI_TARGET" != "$RUSTUP_TARGET" ]]; then
+            die "Target '$RPI_TARGET' specifies a glibc suffix, which requires --builder zigbuild (not cargo)."
+        fi
+        if ! rustup target list --installed | grep -Fxq "$RUSTUP_TARGET"; then
+            die "Rust target '${RUSTUP_TARGET}' is not installed (install with: rustup target add ${RUSTUP_TARGET})."
         fi
         HOST_ARCH="$(uname -m)"
-        TARGET_ARCH="${RPI_TARGET%%-*}"
+        TARGET_ARCH="${RUSTUP_TARGET%%-*}"
         if [[ "$HOST_ARCH" != "$TARGET_ARCH" ]]; then
-            TARGET_ENV_KEY="$(printf '%s' "$RPI_TARGET" | tr '[:lower:]-' '[:upper:]_')"
+            TARGET_ENV_KEY="$(printf '%s' "$RUSTUP_TARGET" | tr '[:lower:]-' '[:upper:]_')"
             LINKER_VAR="CARGO_TARGET_${TARGET_ENV_KEY}_LINKER"
             if [[ -z "${!LINKER_VAR:-}" ]] && ! command -v "${TARGET_ARCH}-linux-gnu-gcc" >/dev/null 2>&1; then
-                warn "Cross-compiling from ${HOST_ARCH} to ${RPI_TARGET} with cargo: ensure a cross-linker (e.g., ${TARGET_ARCH}-linux-gnu-gcc) is configured, or re-run with --builder cross."
+                warn "Cross-compiling from ${HOST_ARCH} to ${RPI_TARGET} with cargo: ensure a cross-linker (e.g., ${TARGET_ARCH}-linux-gnu-gcc) is configured, or re-run with --builder zigbuild or --builder cross."
             fi
         fi
         ;;
     cross)
+        if [[ "$RPI_TARGET" != "$RUSTUP_TARGET" ]]; then
+            die "Target '$RPI_TARGET' specifies a glibc suffix, which requires --builder zigbuild (not cross)."
+        fi
         command -v cross >/dev/null 2>&1 || die "'cross' is not installed (install with: cargo install cross)."
         ;;
     zigbuild)
         cargo zigbuild --version >/dev/null 2>&1 || die "'cargo-zigbuild' is not installed (install with: cargo install cargo-zigbuild)."
-        if ! rustup target list --installed | grep -Fxq "$RPI_TARGET"; then
-            die "Rust target '${RPI_TARGET}' is not installed (install with: rustup target add ${RPI_TARGET})."
+        command -v zig >/dev/null 2>&1 || die "'zig' is not installed or not in PATH (required by cargo-zigbuild)."
+        if ! rustup target list --installed | grep -Fxq "$RUSTUP_TARGET"; then
+            die "Rust target '${RUSTUP_TARGET}' is not installed (install with: rustup target add ${RUSTUP_TARGET})."
         fi
         ;;
 esac
@@ -522,30 +533,32 @@ fi
 # ==============================================================================
 log "Step 6/7: Cross-compiling for Raspberry Pi 4 (${RPI_TARGET}, release, features: ${RELEASE_FEATURES})"
 
-BUILD_ARGS=(build --release --target "$RPI_TARGET")
+BUILD_FLAGS=(--release --target "$RPI_TARGET")
 if [[ -n "$RELEASE_FEATURES" ]]; then
-    BUILD_ARGS+=(--features "$RELEASE_FEATURES")
+    BUILD_FLAGS+=(--features "$RELEASE_FEATURES")
 fi
 
 case "$BUILDER" in
     cargo)
-        run_cmd cargo "${BUILD_ARGS[@]}"
+        run_cmd cargo build "${BUILD_FLAGS[@]}"
         ;;
     cross)
-        run_cmd cross "${BUILD_ARGS[@]}"
+        run_cmd cross build "${BUILD_FLAGS[@]}"
         ;;
     zigbuild)
-        run_cmd cargo zigbuild "${BUILD_ARGS[@]}"
+        run_cmd cargo zigbuild "${BUILD_FLAGS[@]}"
         ;;
 esac
 
-RELEASE_BIN_DIR="$REPO_ROOT/target/${RPI_TARGET}/release"
+RELEASE_BIN_DIR="$REPO_ROOT/target/${RUSTUP_TARGET}/release"
 MAIN_BIN="${RELEASE_BIN_DIR}/aquarium_control"
 CLIENT_BIN="${RELEASE_BIN_DIR}/aquarium_client"
+COMMISSIONING_BIN="${RELEASE_BIN_DIR}/aquarium_commissioning"
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
     [[ -x "$MAIN_BIN" ]] || die "Expected release binary not found or not executable: $MAIN_BIN"
     [[ -x "$CLIENT_BIN" ]] || die "Expected release binary not found or not executable: $CLIENT_BIN"
+    [[ -x "$COMMISSIONING_BIN" ]] || die "Expected release binary not found or not executable: $COMMISSIONING_BIN"
     ok "Built release binaries in: $RELEASE_BIN_DIR"
     if command -v file >/dev/null 2>&1; then
         info "$(file "$MAIN_BIN")"
