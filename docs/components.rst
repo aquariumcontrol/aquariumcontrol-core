@@ -27,6 +27,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__system_infrastructure
+   :uses: INT__mariadb_schema
    :version: 1
 
    Shared MariaDB/MySQL connection pooling, startup schema checks, and typed SQL query helpers (``src/database/``).
@@ -39,6 +40,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__system_infrastructure
+   :implements: INT__posix_mq
    :version: 1
 
    POSIX message queue reader and binary IPC encoder/decoder routing remote commands to internal Tokio channels (``src/dispatch/``).
@@ -75,6 +77,8 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__sensor_recording
+   :implements: INT__ramdisk_live_data
+   :uses: INT__mariadb_schema
    :version: 1
 
    Periodic sensor aggregation, IIR low-pass filtering, and MariaDB measurement logging (``src/recorder/``).
@@ -87,6 +91,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: livestock
    :security: NO
    :belongs_to: FEAT__relay_actuation
+   :uses: INT__controllino_serial, INT__relay_gpio
    :version: 1
 
    Thread-safe relay actuation manager targeting Controllino USB serial or Raspberry Pi GPIO (``src/relays/``).
@@ -111,6 +116,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__sensor_recording
+   :uses: INT__sensors_atlas_i2c, INT__sensors_ds18b20_1wire, INT__sensors_dht_gpio, INT__sensors_tank_level_gpio
    :version: 1
 
    DS18B20, DHT22, Atlas Scientific I2C OEM/EZO drivers, and tank level switch debouncing (``src/sensors/``).
@@ -123,6 +129,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__hardware_simulator
+   :uses: INT__simulator_tcp
    :version: 1
 
    Virtual sensor and actuator TCP client connecting to ``aquarium_test_server`` for HIL/integration testing (``src/simulator/``).
@@ -196,6 +203,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :safety: none
    :security: NO
    :belongs_to: FEAT__local_admin_tools
+   :uses: INT__posix_mq
    :version: 1
 
    Command-line utility binary (``src/bin/aquarium_client.rs``) for sending binary IPC

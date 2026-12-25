@@ -1,0 +1,60 @@
+@startuml
+title Fresh Water Refill Controller State Machine (COMP_ARC~__water~__refill_state_machine)
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+skinparam state {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+}
+
+[*] --> StartupRecovery : launch::run()
+
+state StartupRecovery #DAE8FC {
+    StartupRecovery : Load 1h & 24h refill history from MariaDB
+    StartupRecovery : Recompute safety counters across reboots
+}
+
+StartupRecovery --> Active : DB recovery OK\n(no limits exceeded)
+StartupRecovery --> ErrorLatched : DB query failed\n(error_sql_get_historic_data_failed)
+
+state "ACTIVE (Monitoring)" as Active {
+    state Idle : Stabilized level HIGH\nor within min_interval / schedule inhibit
+    state Refilling #FFF2CC : Pump ON (mutex_device_scheduler_refill)\nTrack pumped volume vs max_refill_volume
+    state Hysteresis #FFF2CC : Level reached HIGH\nPump extra additional_refill_volume
+
+    [*] --> Idle
+    Idle --> Refilling : level == LOW & valid\n& schedule allowed\n& 1h/24h count & 1h/24h volume\n&min_interval OK
+    Refilling --> Hysteresis : level transitions HIGH
+    Hysteresis --> Idle : hysteresis volume reached\n-> Pump OFF & log to refill_log
+}
+
+Active --> ErrorLatched : Limit or fault triggered:\n• Stuck-Low (volume > max_refill_volume)\n• Stuck-High (> max_duration_since_last_refill)\n• 1h or 24h volume/count limit exceeded\n• Sensor invalid / DB write failure
+Active --> Stopped : Remote STOP via INT__posix_mq\n(external_inhibition_request = true)
+
+state "ERROR (Inhibited / Latched)" as ErrorLatched #F8CECC {
+    ErrorLatched : RefillStatus::description() == "ERROR"
+    ErrorLatched : Refill pump forced OFF; automated refills blocked
+    ErrorLatched : Report RefillMonitorView to Monitors
+}
+
+ErrorLatched --> Active : Remote RESET via INT__posix_mq\n(RefillErrorStates::reset_all_errors())
+ErrorLatched --> Stopped : Remote STOP via INT__posix_mq\n(STOPPED takes precedence over ERROR)
+
+state "STOPPED (External Inhibition)" as Stopped #FFE6CC {
+    Stopped : RefillStatus::description() == "STOPPED"
+    Stopped : Automated refills inhibited indefinitely
+}
+
+Stopped --> Active : Remote START via INT__posix_mq\n(if no latched error)
+Stopped --> ErrorLatched : Remote START via INT__posix_mq\n(if latched error still present)
+
+Active --> [*] : Quit / Terminate -> Pump OFF & ack
+ErrorLatched --> [*] : Quit / Terminate -> ack
+Stopped --> [*] : Quit / Terminate -> ack
+
+@enduml

@@ -1,0 +1,100 @@
+@startuml
+title AquariumControl Core Tokio Task & OS Thread Topology (COMP_ARC~__core~__tokio_task_topology)
+
+left to right direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 10
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+skinparam nodesep 10
+skinparam ranksep 30
+
+package "OS Threads\n(Timing / Blocking)" as os_threads #FFE6CC {
+    component "Dht\n(DHT22 GPIO)" as dht
+    component "TcpCommunication\n(INT__simulator_tcp)" as tcp
+}
+
+package "Tokio Async Runtime (1 Worker, <= 3 Blocking Threads)" as tokio_rt #E8F5E9 {
+    package "Sensors & Pre-Processing" as p_sens #DAE8FC {
+        component "I2cInterface\n(Atlas I2C)" as i2c
+        component "AtlasScientific\n(OEM / EZO)" as atlas
+        component "Ds18b20\n(1-Wire)" as ds18
+        component "TankLevelSwitch\n(GPIO)" as level
+        component "SensorManager" as sm
+    }
+
+    package "IPC & Lifecycle" as p_sys #F8CECC {
+        component "Messaging\n(COMP~__core~__dispatch)" as msg
+        component "SignalHandler\n(SIGINT / SIGTERM)" as sig
+        component "Monitors\n(loop / mutex / refill)" as mon
+        component "Watchdog\n(/dev/watchdog)" as wd
+    }
+
+    package "Domain Controllers" as p_ctrl #D5E8D4 {
+        component "Refill\n(COMP~__core~__water)" as refill
+        component "Heating\n(COMP~__core~__thermal)" as heating
+        component "Ventilation\n(COMP~__core~__thermal)" as vent
+        component "TemperatureGradient" as grad
+        component "Feed\n(COMP~__core~__food)" as feed
+        component "Balling\n(COMP~__core~__mineral)" as balling
+    }
+
+    package "Actuation, Schedule & Telemetry" as p_infra #FFF2CC {
+        component "RelayManager\n(COMP~__core~__relays)" as rm
+        component "ScheduleCheck\n(COMP~__core~__schedule)" as sched
+        component "DataLogger\n(COMP~__core~__recorder)" as logger
+    }
+}
+
+' Sensor -> Shared Arc<Mutex<...>> / Consumer flows (dashed = Mutex)
+i2c <--> atlas : MPSC
+dht ..> sm : Mutex
+ds18 ..> sm : Mutex
+atlas ..> heating : Mutex
+atlas ..> vent : Mutex
+atlas ..> logger : Mutex
+level ..> refill : Mutex
+level ..> heating : Mutex
+level ..> logger : Mutex
+sm ..> heating : Mutex
+sm ..> logger : Mutex
+refill ..> logger : Mutex
+heating ..> logger : Mutex
+vent ..> logger : Mutex
+
+' Controllers -> RelayManager & ScheduleCheck (solid = Tokio MPSC)
+refill <--> rm : MPSC
+heating <--> rm : MPSC
+vent <--> rm : MPSC
+feed <--> rm : MPSC
+balling <--> rm : MPSC
+mon <--> rm : MPSC
+
+refill <--> sched : MPSC
+heating <--> sched : MPSC
+vent <--> sched : MPSC
+balling <--> sched : MPSC
+
+' IPC & Lifecycle
+msg --> p_ctrl : Stop / Start / Reset / Exec
+msg --> mon : Stop / Start / Reset
+msg --> wd : Stop / Start
+refill --> mon : RefillMonitorView
+sig --> p_ctrl : Quit / ack
+sig --> p_sens : Quit / ack
+sig --> p_infra : Quit / ack
+sig --> wd : Quit -> deactivate
+
+' Optional Simulator TCP links
+p_sens ..> tcp : simulator mode
+rm ..> tcp : simulator mode
+
+legend bottom
+  Solid arrow: Tokio MPSC channel
+  Dashed arrow: Shared Arc/Mutex state or optional simulator mode
+endlegend
+
+@enduml
