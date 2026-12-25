@@ -16,3 +16,4 @@ and built centrally by ``aquariumcontrol-doc`` (Option B).
    architecture
    requirements/index
    generated_traces
+   rustdoc
