@@ -71,26 +71,15 @@ The ``.githooks/pre-commit`` hook performs:
 
 Bypass hooks only when intentionally needed using ``git commit --no-verify``.
 
-Test Strategy
-^^^^^^^^^^^^^
+Test Strategy & Verification
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-See :doc:`/development/dev_environment` for environment prerequisites, MariaDB
-test database setup, POSIX message queues, and exact ``cargo test`` /
-``cargo nextest`` commands on macOS and Linux/Lima.
+The full Component Test Plan — covering unit/integration tiers, mocking and
+fault-injection methodologies, ``cargo nextest`` / ``cargo test`` execution,
+quality gates, and traceable test tables — lives in :doc:`verification` (with
+environment prerequisites in :doc:`/development/dev_environment`).
 
-The test suite is organized into three tiers:
-
-* **Unit tests** (``src/``): Colocated with implementation modules; test single
-  functions, structs, or modules in isolation without spawning system tasks or
-  external I/O.
-* **Integration tests** (``tests/``): Verify multi-component collaboration over
-  channels, database interfaces, and RAM-disk files (compiled with
-  ``--features test-utils``).
-* **System tests (simulator mode):** Run the full ``aquarium_control`` binary
-  against the external TCP simulator.
-
-For code coverage measurement (``cargo-tarpaulin`` and ``cargo-llvm-cov``) and
-memory profiling (``top``, ``htop``, ``heaptrack``), see:
+For dedicated coverage and memory profiling guides, see:
 
 * :doc:`code_coverage`
 * :doc:`ram_usage_analysis`

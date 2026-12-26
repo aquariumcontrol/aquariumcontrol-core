@@ -17,6 +17,7 @@ and built centrally by ``aquariumcontrol-doc`` (Option B).
    developer_guide
    async_runtime
    temperature_gradient
+   verification
    code_coverage
    ram_usage_analysis
    requirements/index
