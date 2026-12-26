@@ -62,6 +62,8 @@ fn setup_receive_test() -> (
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            config.atlas_scientific.min_val_atlas_scientific_temperature,
+            config.atlas_scientific.max_val_atlas_scientific_temperature,
         ),
     );
     drivers.insert(
@@ -75,6 +77,8 @@ fn setup_receive_test() -> (
             atlas_scientific_oem_constants::REG_DATA_MSB_PH,
             atlas_scientific_oem_constants::SCALE_FACTOR_PH,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_PH,
+            config.atlas_scientific.min_val_atlas_scientific_ph,
+            config.atlas_scientific.max_val_atlas_scientific_ph,
         ),
     );
     drivers.insert(
@@ -90,6 +94,12 @@ fn setup_receive_test() -> (
             atlas_scientific_oem_constants::REG_DATA_MSB_CONDUCTIVITY,
             atlas_scientific_oem_constants::SCALE_FACTOR_CONDUCTIVITY,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_CONDUCTIVITY,
+            config
+                .atlas_scientific
+                .min_val_atlas_scientific_conductivity,
+            config
+                .atlas_scientific
+                .max_val_atlas_scientific_conductivity,
         ),
     );
 
@@ -228,14 +238,14 @@ fn test_temperature_reading() {
         i2c_interface_channels.tx_i2c_interface_to_atlas_scientific;
     let driver = drivers.get_mut(&AquariumSignal::WaterTemperature).unwrap();
 
-    // Mock Data: 2.543 C
-    // 2543 in Hex is 0x09EF
-    // Big Endian bytes: [0x00, 0x00, 0x09, 0xEF]
+    // Mock Data: 25.430 C (within configured [10.0, 40.0] range)
+    // 25430 in Hex is 0x00006356
+    // Big Endian bytes: [0x00, 0x00, 0x63, 0x56]
     let mut mock_data = [0u8; 4];
     mock_data[0] = 0x00;
     mock_data[1] = 0x00;
-    mock_data[2] = 0x09;
-    mock_data[3] = 0xEF;
+    mock_data[2] = 0x63;
+    mock_data[3] = 0x56;
     let i2c_response = I2cResponse::new(&mock_data);
     tx_i2c_interface_to_atlas_scientific
         .send(Ok(i2c_response))
@@ -258,8 +268,8 @@ fn test_temperature_reading() {
         "test_temperature_reading: Result has value {}",
         result.value
     );
-    // 2543 / 1000.0 = 2.543
-    assert!((result.value - 2.543).abs() < 0.0001);
+    // 25430 / 1000.0 = 25.430
+    assert!((result.value - 25.430).abs() < 0.0001);
 }
 
 #[test]
@@ -795,6 +805,8 @@ pub fn test_atlas_scientific_oem_init() {
         atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
         atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
         atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+        config.atlas_scientific.min_val_atlas_scientific_temperature,
+        config.atlas_scientific.max_val_atlas_scientific_temperature,
     );
 
     println!("------------------------------------------");
@@ -816,6 +828,8 @@ pub fn test_atlas_scientific_oem_init() {
         atlas_scientific_oem_constants::REG_DATA_MSB_PH,
         atlas_scientific_oem_constants::SCALE_FACTOR_PH,
         atlas_scientific_oem_constants::RESPONSE_LENGTH_PH,
+        config.atlas_scientific.min_val_atlas_scientific_ph,
+        config.atlas_scientific.max_val_atlas_scientific_ph,
     );
 
     println!("------------------------------------------");
@@ -836,6 +850,12 @@ pub fn test_atlas_scientific_oem_init() {
         atlas_scientific_oem_constants::REG_DATA_MSB_CONDUCTIVITY,
         atlas_scientific_oem_constants::SCALE_FACTOR_CONDUCTIVITY,
         atlas_scientific_oem_constants::RESPONSE_LENGTH_CONDUCTIVITY,
+        config
+            .atlas_scientific
+            .min_val_atlas_scientific_conductivity,
+        config
+            .atlas_scientific
+            .max_val_atlas_scientific_conductivity,
     );
 
     println!("------------------------------------------");

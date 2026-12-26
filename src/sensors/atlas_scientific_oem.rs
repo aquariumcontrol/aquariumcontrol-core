@@ -121,6 +121,12 @@ pub struct AtlasScientificOem {
     /// The number of bytes to read for a measurement.
     pub response_length: usize,
 
+    /// Minimum plausible measurement value accepted before publishing to the shared mutex.
+    pub min_value: f32,
+
+    /// Maximum plausible measurement value accepted before publishing to the shared mutex.
+    pub max_value: f32,
+
     /// inhibition flag to avoid flooding the log file with repeated messages about excessive access time to mutex for water temperature
     pub lock_warn_max_mutex_access_duration_temperature: bool,
 
@@ -153,8 +159,11 @@ impl AtlasScientificOem {
     /// * `register_data_msb` - The register address where the measurement data starts (Most Significant Byte).
     /// * `scale_factor` - The divisor used to convert the raw integer value to a float (e.g., 100.0 or 1000.0).
     /// * `response_length` - The number of bytes to read for a measurement (typically 4).
+    /// * `min_value` - Minimum plausible measurement value accepted before publishing to the shared mutex.
+    /// * `max_value` - Maximum plausible measurement value accepted before publishing to the shared mutex.
     ///
     /// [impl->SW_REQ__sensors__read_atlas_scientific]
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         i2c_address: u16,
         device_type: u8,
@@ -163,6 +172,8 @@ impl AtlasScientificOem {
         register_data_msb: u8,
         scale_factor: f32,
         response_length: usize,
+        min_value: f32,
+        max_value: f32,
     ) -> Self {
         AtlasScientificOem {
             i2c_address,
@@ -171,6 +182,8 @@ impl AtlasScientificOem {
             register_data_msb,
             scale_factor,
             response_length,
+            min_value,
+            max_value,
             lock_warn_max_mutex_access_duration_temperature: false,
             lock_warn_max_mutex_access_duration_ph: false,
             lock_warn_max_mutex_access_duration_conductivity: false,
@@ -186,12 +199,13 @@ impl AtlasScientificOem {
 
     /// Parses the binary response from an OEM sensor.
     ///
-    /// OEM sensors typically return data as a 32-bit unsigned integer in Big Endian format
-    /// (MSB first). This function combines the bytes into a `u32` and then divides by
-    /// the configured `scale_factor` to produce the final floating-point value.
+    /// OEM sensors return 4-byte Big Endian integers scaled by `scale_factor`.
+    /// Per the Atlas Scientific OEM specifications, RTD temperature registers hold a
+    /// signed 32-bit two's-complement integer (`i32`, e.g. `-1023.000 °C` on open probe),
+    /// whereas pH and conductivity registers hold unsigned 32-bit integers (`u32`).
     ///
     /// # Arguments
-    /// * `signal` - The signal type (used for error reporting context).
+    /// * `signal` - The signal type (determines signedness and error reporting context).
     /// * `data` - The raw byte slice received from the I2C interface.
     ///
     /// # Returns
@@ -211,12 +225,18 @@ impl AtlasScientificOem {
             });
         }
 
-        // Convert 4 bytes to u32 (Big Endian)
-        // See oem-ec.py: (data[0] << 24) | (data[1] << 16) | ...
-        let value_u32 = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
-
-        // Convert to float and scale
-        let value_f32 = value_u32 as f32 / self.scale_factor;
+        // Convert 4 Big Endian bytes to float and scale.
+        // OEM RTD temperature is signed 32-bit two's complement; pH and EC are unsigned.
+        let value_f32 = match signal {
+            AquariumSignal::WaterTemperature => {
+                let value_i32 = i32::from_be_bytes([data[0], data[1], data[2], data[3]]);
+                value_i32 as f32 / self.scale_factor
+            }
+            _ => {
+                let value_u32 = u32::from_be_bytes([data[0], data[1], data[2], data[3]]);
+                value_u32 as f32 / self.scale_factor
+            }
+        };
 
         Ok(AtlasScientificResultData::new(value_f32))
     }
@@ -310,6 +330,15 @@ impl AtlasScientificDriver for AtlasScientificOem {
                             signal,
                             &i2c_response.read_buf[..i2c_response.length],
                         )?;
+
+                        // Reject out-of-range readings before publishing to the shared mutex.
+                        AtlasScientific::validate_value_range(
+                            signal,
+                            result_data.value,
+                            self.min_value,
+                            self.max_value,
+                        )?;
+
                         let instant_before_locking_mutex = Instant::now();
                         let result_data_clone = result_data.clone();
 
@@ -498,7 +527,7 @@ pub mod tests {
     use std::sync::{Arc, Mutex};
 
     #[test]
-    // Verifies parse_oem_response handles valid Big Endian u32 byte decoding and response length validation errors.
+    // Verifies parse_oem_response handles signed Big Endian i32 temperature decoding, unsigned pH/EC decoding, and response length validation errors.
     /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_parse_oem_response() {
         let oem = AtlasScientificOem::new(
@@ -509,6 +538,8 @@ pub mod tests {
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
         );
 
         // 1. ResponseTooShort error
@@ -519,14 +550,28 @@ pub mod tests {
             Err(AtlasScientificError::ResponseTooShort { .. })
         ));
 
-        // 2. Valid response parsing: 25000 / 1000.0 = 25.0
-        // 25000 in u32 Big Endian = [0, 0, 0x61, 0xA8]
-        let val_25000: u32 = 25000;
+        // 2. Valid positive temperature: 25000 / 1000.0 = 25.0
+        let val_25000: i32 = 25000;
         let valid_data = val_25000.to_be_bytes();
         let res = oem
             .parse_oem_response(&AquariumSignal::WaterTemperature, &valid_data)
             .unwrap();
         assert_eq!(res.value, 25.0);
+
+        // 3. Negative signed OEM RTD temperature (e.g. -1023.000 C open-probe sentinel = 0xFFF063D8)
+        let sentinel_neg: i32 = -1_023_000;
+        let sentinel_bytes = sentinel_neg.to_be_bytes();
+        let res_neg = oem
+            .parse_oem_response(&AquariumSignal::WaterTemperature, &sentinel_bytes)
+            .unwrap();
+        assert_eq!(res_neg.value, -1023.0);
+
+        // 4. Corrupted MSB bit-7-set temperature (0x8000639C) decodes as negative, not +2.15M C
+        let glitch_bytes = [0x80, 0x00, 0x63, 0x9C];
+        let res_glitch = oem
+            .parse_oem_response(&AquariumSignal::WaterTemperature, &glitch_bytes)
+            .unwrap();
+        assert!(res_glitch.value < 0.0);
     }
 
     #[test]
@@ -541,6 +586,8 @@ pub mod tests {
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
         );
 
         let (tx_i2c, rx_i2c) = channel::<I2cRequest>(10, false);
@@ -581,6 +628,8 @@ pub mod tests {
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
         );
 
         let (tx_i2c, _rx_i2c) = channel(10, false);
@@ -674,6 +723,79 @@ pub mod tests {
     }
 
     #[test]
+    // Verifies that out-of-range OEM temperature readings (including negative open-probe sentinel
+    // and I2C MSB-glitch values) return ValueOutOfRange and leave the last valid mutex value intact.
+    /// [utest->SW_REQ__sensors__read_atlas_scientific]
+    fn test_receive_response_rejects_out_of_range_and_preserves_mutex() {
+        let mut oem = AtlasScientificOem::new(
+            0x66,
+            atlas_scientific_oem_constants::DEVICE_TYPE_TEMPERATURE,
+            10,
+            10,
+            atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
+            atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
+            atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
+        );
+
+        let (tx_i2c, _rx_i2c) = channel(10, false);
+        let (mut tx_i2c_res, rx_i2c_res) = channel::<I2cResult>(10, false);
+        let (_tx_sig, rx_sig) = channel(10, false);
+        let (tx_ack, _rx_ack) = channel(10, false);
+        let (tx_mon, _rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
+
+        let mut channels = AtlasScientificChannels {
+            tx_atlas_scientific_to_i2c_interface: tx_i2c,
+            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
+            tx_atlas_scientific_to_signal_handler: tx_ack,
+            rx_atlas_scientific_from_signal_handler: rx_sig,
+            tx_atlas_scientific_to_monitors: tx_mon,
+        };
+
+        let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(25.4)));
+        let mutex_ph = Arc::new(Mutex::new(AtlasScientificResultData::new(8.0)));
+        let mutex_cond = Arc::new(Mutex::new(AtlasScientificResultData::new(50000.0)));
+
+        let bad_payloads: [[u8; 4]; 4] = [
+            (-1_023_000i32).to_be_bytes(), // -1023.0 C open-probe sentinel
+            [0x80, 0x00, 0x63, 0x9C],      // MSB bit-7 I2C glitch
+            (5_000i32).to_be_bytes(),      // 5.0 C (< min 10.0)
+            (250_000i32).to_be_bytes(),    // 250.0 C (> max 40.0)
+        ];
+
+        for payload in bad_payloads {
+            let mut read_buf = [0u8; 64];
+            read_buf[..4].copy_from_slice(&payload);
+            tx_i2c_res
+                .send(Ok(I2cResponse {
+                    read_buf,
+                    length: 4,
+                }))
+                .unwrap();
+
+            let res = oem.receive_response_from_i2c_interface(
+                &AquariumSignal::WaterTemperature,
+                &mut channels,
+                &mutex_temp,
+                &mutex_ph,
+                &mutex_cond,
+            );
+            assert!(
+                matches!(res, Err(AtlasScientificError::ValueOutOfRange { .. })),
+                "Expected ValueOutOfRange for payload {:02x?}, got {:?}",
+                payload,
+                res
+            );
+            assert_eq!(
+                mutex_temp.lock().unwrap().value,
+                25.4,
+                "Mutex must retain previous valid temperature on out-of-range reading"
+            );
+        }
+    }
+
+    #[test]
     // Verifies device_init wake-up, device type verification, and length/device-type error paths.
     /// [utest->SW_REQ__sensors__read_atlas_scientific]
     fn test_device_init() {
@@ -685,6 +807,8 @@ pub mod tests {
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
         );
 
         let (tx_i2c, _rx_i2c) = channel(10, false);
@@ -812,6 +936,8 @@ pub mod tests {
             atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
             atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
             atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+            10.0,
+            40.0,
         );
 
         oem.mutex_temperature_access_duration_exceeded = true;

@@ -640,7 +640,7 @@ mod tests {
     /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_ezo_signals() {
-        let mut ezo = AtlasScientificEzo::new(0x61, 100, 500);
+        let mut ezo = AtlasScientificEzo::new(0x61, 100, 500, 10.0, 40.0);
         let signal_temp = AquariumSignal::WaterTemperature;
         let signal_ph = AquariumSignal::pH;
         let signal_cond = AquariumSignal::Conductivity;
@@ -678,7 +678,7 @@ mod tests {
     /// [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_oem_signals() {
-        let mut oem = AtlasScientificOem::new(0x61, 1, 100, 500, 0x07, 1.0, 4);
+        let mut oem = AtlasScientificOem::new(0x61, 1, 100, 500, 0x07, 1.0, 4, 10.0, 40.0);
         let signal_temp = AquariumSignal::WaterTemperature;
         let signal_ph = AquariumSignal::pH;
         let signal_cond = AquariumSignal::Conductivity;

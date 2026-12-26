@@ -96,6 +96,12 @@ pub struct AtlasScientificEzo {
     /// sleep time in milliseconds applied between writing and reading from the device
     pub sleep_time_millis: u64,
 
+    /// Minimum plausible measurement value accepted before publishing to the shared mutex.
+    pub min_value: f32,
+
+    /// Maximum plausible measurement value accepted before publishing to the shared mutex.
+    pub max_value: f32,
+
     /// inhibition flag to avoid flooding the log file with repeated messages about excessive access time to mutex for water temperature
     pub lock_warn_max_mutex_access_duration_temperature: bool,
 
@@ -123,16 +129,22 @@ impl AtlasScientificEzo {
     /// * `i2c_address` - The I2C address of the EZO circuit.
     /// * `sleep_time_millis` - The time to wait between sending the read command and reading the response.
     /// * `max_mutex_access_duration_millis` - Threshold for logging mutex contention warnings.
+    /// * `min_value` - Minimum plausible measurement value accepted before publishing to the shared mutex.
+    /// * `max_value` - Maximum plausible measurement value accepted before publishing to the shared mutex.
     ///
     /// [impl->SW_REQ__sensors__read_atlas_scientific]
     pub fn new(
         i2c_address: u16,
         sleep_time_millis: u64,
         max_mutex_access_duration_millis: u64,
+        min_value: f32,
+        max_value: f32,
     ) -> Self {
         AtlasScientificEzo {
             i2c_address,
             sleep_time_millis,
+            min_value,
+            max_value,
             lock_warn_max_mutex_access_duration_temperature: false,
             lock_warn_max_mutex_access_duration_ph: false,
             lock_warn_max_mutex_access_duration_conductivity: false,
@@ -373,28 +385,37 @@ impl AtlasScientificDriver for AtlasScientificEzo {
                             }),
                         };
 
-                        // If parsing was successful, write the result to the shared mutex.
+                        // If parsing was successful, validate range before writing to the shared mutex.
                         if let Ok(result_data) = parsed_result {
-                            let instant_before_locking_mutex = Instant::now();
-                            let result_data_clone = result_data.clone();
-                            let instant_after_locking_mutex =
-                                AtlasScientific::write_result_to_mutex(
-                                    signal,
-                                    result_data,
-                                    mutex_water_temperature,
-                                    mutex_ph,
-                                    mutex_conductivity,
-                                )?; // The '?' will propagate a mutex lock error.
+                            if let Err(range_err) = AtlasScientific::validate_value_range(
+                                signal,
+                                result_data.value,
+                                self.min_value,
+                                self.max_value,
+                            ) {
+                                result = Err(range_err);
+                            } else {
+                                let instant_before_locking_mutex = Instant::now();
+                                let result_data_clone = result_data.clone();
+                                let instant_after_locking_mutex =
+                                    AtlasScientific::write_result_to_mutex(
+                                        signal,
+                                        result_data,
+                                        mutex_water_temperature,
+                                        mutex_ph,
+                                        mutex_conductivity,
+                                    )?; // The '?' will propagate a mutex lock error.
 
-                            // Check if access to mutex took too long.
-                            self.check_mutex_access_duration(
-                                Some(signal),
-                                instant_after_locking_mutex,
-                                instant_before_locking_mutex,
-                            );
+                                // Check if access to mutex took too long.
+                                self.check_mutex_access_duration(
+                                    Some(signal),
+                                    instant_after_locking_mutex,
+                                    instant_before_locking_mutex,
+                                );
 
-                            // The final result of this arm is the successfully parsed data.
-                            result = Ok(result_data_clone);
+                                // The final result of this arm is the successfully parsed data.
+                                result = Ok(result_data_clone);
+                            }
                         } else {
                             // If parsing failed, propagate the specific parsing error.
                             result = parsed_result;
@@ -755,7 +776,7 @@ pub mod tests {
         use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
         use crate::sensors::i2c_interface::I2cRequest;
 
-        let ezo = AtlasScientificEzo::new(0x66, 10, 10);
+        let ezo = AtlasScientificEzo::new(0x66, 10, 10, 10.0, 40.0);
 
         let (tx_i2c, rx_i2c) = channel::<I2cRequest>(10, false);
         drop(rx_i2c); // Drop receiver so channel send fails
@@ -794,7 +815,7 @@ pub mod tests {
         use crate::utilities::channel_content::AquariumSignal;
         use std::sync::{Arc, Mutex};
 
-        let mut ezo = AtlasScientificEzo::new(0x66, 10, 10);
+        let mut ezo = AtlasScientificEzo::new(0x66, 10, 10, 10.0, 40.0);
 
         let (tx_i2c, _rx_i2c) = channel(10, false);
         let (mut tx_i2c_res, rx_i2c_res) = channel::<I2cResult>(10, false);
@@ -902,6 +923,67 @@ pub mod tests {
 
     #[test]
     // [utest->SW_REQ__sensors__read_atlas_scientific]
+    // Verifies that out-of-range EZO temperature readings return ValueOutOfRange and leave the previous valid mutex value untouched.
+    fn test_receive_response_rejects_out_of_range_and_preserves_mutex() {
+        use crate::launch::channels::channel;
+        use crate::sensors::atlas_scientific::AtlasScientificResultData;
+        use crate::sensors::atlas_scientific_channels::AtlasScientificChannels;
+        use crate::sensors::atlas_scientific_driver::AtlasScientificDriver;
+        use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
+        use crate::sensors::i2c_interface::{I2cResponse, I2cResult};
+        use crate::utilities::channel_content::AquariumSignal;
+        use std::sync::{Arc, Mutex};
+
+        let mut ezo = AtlasScientificEzo::new(0x66, 10, 10, 10.0, 40.0);
+
+        let (tx_i2c, _rx_i2c) = channel(10, false);
+        let (mut tx_i2c_res, rx_i2c_res) = channel::<I2cResult>(10, false);
+        let (_tx_sig, rx_sig) = channel(10, false);
+        let (tx_ack, _rx_ack) = channel(10, false);
+        let (tx_mon, _rx_mon) = channel::<AtlasScientificMonitorView>(10, false);
+
+        let mut channels = AtlasScientificChannels {
+            tx_atlas_scientific_to_i2c_interface: tx_i2c,
+            rx_atlas_scientific_from_i2c_interface: rx_i2c_res,
+            tx_atlas_scientific_to_signal_handler: tx_ack,
+            rx_atlas_scientific_from_signal_handler: rx_sig,
+            tx_atlas_scientific_to_monitors: tx_mon,
+        };
+
+        let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(25.2)));
+        let mutex_ph = Arc::new(Mutex::new(AtlasScientificResultData::new(7.0)));
+        let mutex_cond = Arc::new(Mutex::new(AtlasScientificResultData::new(50000.0)));
+
+        // Send -1023. (out of range below 10.0) and 99.999 (out of range above 40.0)
+        for payload in [b"-1023.", b"99.999"] {
+            let mut buf = [0u8; 64];
+            buf[0] = atlas_scientific_ezo_constants::MESSAGE_START_MAGIC;
+            buf[1..7].copy_from_slice(payload);
+            buf[7] = atlas_scientific_ezo_constants::MESSAGE_FINISH_MAGIC;
+            tx_i2c_res
+                .send(Ok(I2cResponse {
+                    read_buf: buf,
+                    length: atlas_scientific_ezo_constants::MESSAGE_SIZE,
+                }))
+                .unwrap();
+
+            let res = ezo.receive_response_from_i2c_interface(
+                &AquariumSignal::WaterTemperature,
+                &mut channels,
+                &mutex_temp,
+                &mutex_ph,
+                &mutex_cond,
+            );
+            assert!(matches!(
+                res,
+                Err(AtlasScientificError::ValueOutOfRange { .. })
+            ));
+            assert_eq!(mutex_temp.lock().unwrap().value, 25.2);
+        }
+    }
+
+    #[test]
+    // [utest->SW_REQ__sensors__read_atlas_scientific]
     // Verifies device_init execution and get_mutex_access_duration_exceeded reporting for pH and Conductivity signals.
     fn test_device_init_and_mutex_duration_exceeded() {
         use crate::launch::channels::channel;
@@ -910,7 +992,7 @@ pub mod tests {
         use crate::sensors::atlas_scientific_monitor_view::AtlasScientificMonitorView;
         use crate::utilities::channel_content::AquariumSignal;
 
-        let mut ezo = AtlasScientificEzo::new(0x66, 10, 10);
+        let mut ezo = AtlasScientificEzo::new(0x66, 10, 10, 10.0, 40.0);
 
         let (tx_i2c, _rx_i2c) = channel(10, false);
         let (_tx_i2c_res, rx_i2c_res) = channel(10, false);

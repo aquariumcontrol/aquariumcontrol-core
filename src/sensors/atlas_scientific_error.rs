@@ -181,4 +181,14 @@ pub enum AtlasScientificError {
         expected_value: u8,
         actual_value: u8,
     },
+
+    /// Measured sensor value is outside the configured plausible range.
+    #[error("[{location}] Sensor value for {signal} ({value}) is outside valid range [{min_value}, {max_value}].")]
+    ValueOutOfRange {
+        location: String,
+        signal: AquariumSignal,
+        value: f32,
+        min_value: f32,
+        max_value: f32,
+    },
 }

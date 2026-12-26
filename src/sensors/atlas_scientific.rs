@@ -204,6 +204,11 @@ pub struct AtlasScientific {
 
     /// inhibition flag to avoid flooding the log file with repeated messages about failure to send to monitors
     lock_error_channel_send_monitors: bool,
+
+    /// Tracks whether the most recent reading for each signal was rejected as out of range
+    last_out_of_range_temperature: bool,
+    last_out_of_range_ph: bool,
+    last_out_of_range_conductivity: bool,
 }
 
 impl ProcessExternalRequestTrait for AtlasScientific {}
@@ -232,12 +237,16 @@ impl AtlasScientific {
                         atlas_scientific_oem_constants::REG_DATA_MSB_TEMPERATURE,
                         atlas_scientific_oem_constants::SCALE_FACTOR_TEMPERATURE,
                         atlas_scientific_oem_constants::RESPONSE_LENGTH_TEMPERATURE,
+                        config.min_val_atlas_scientific_temperature,
+                        config.max_val_atlas_scientific_temperature,
                     ))
                 }
                 atlas_scientific_constants::SENSOR_TYPE_EZO => Box::new(AtlasScientificEzo::new(
                     config.address_atlas_scientific_temperature,
                     config.sleep_time_millis_temperature,
                     atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+                    config.min_val_atlas_scientific_temperature,
+                    config.max_val_atlas_scientific_temperature,
                 )),
                 _ => {
                     return Err(AtlasScientificError::InvalidSensorType {
@@ -260,12 +269,16 @@ impl AtlasScientific {
                     atlas_scientific_oem_constants::REG_DATA_MSB_PH,
                     atlas_scientific_oem_constants::SCALE_FACTOR_PH,
                     atlas_scientific_oem_constants::RESPONSE_LENGTH_PH,
+                    config.min_val_atlas_scientific_ph,
+                    config.max_val_atlas_scientific_ph,
                 ))
             }
             atlas_scientific_constants::SENSOR_TYPE_EZO => Box::new(AtlasScientificEzo::new(
                 config.address_atlas_scientific_ph,
                 config.sleep_time_millis_ph,
                 atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+                config.min_val_atlas_scientific_ph,
+                config.max_val_atlas_scientific_ph,
             )),
             _ => {
                 return Err(AtlasScientificError::InvalidSensorType {
@@ -289,12 +302,16 @@ impl AtlasScientific {
                         atlas_scientific_oem_constants::REG_DATA_MSB_CONDUCTIVITY,
                         atlas_scientific_oem_constants::SCALE_FACTOR_CONDUCTIVITY,
                         atlas_scientific_oem_constants::RESPONSE_LENGTH_CONDUCTIVITY,
+                        config.min_val_atlas_scientific_conductivity,
+                        config.max_val_atlas_scientific_conductivity,
                     ))
                 }
                 atlas_scientific_constants::SENSOR_TYPE_EZO => Box::new(AtlasScientificEzo::new(
                     config.address_atlas_scientific_conductivity,
                     config.sleep_time_millis_conductivity,
                     atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+                    config.min_val_atlas_scientific_conductivity,
+                    config.max_val_atlas_scientific_conductivity,
                 )),
                 _ => {
                     return Err(AtlasScientificError::InvalidSensorType {
@@ -339,6 +356,41 @@ impl AtlasScientific {
             lock_error_driver_not_found: HashMap::new(),
             last_sent_monitor_view: None,
             lock_error_channel_send_monitors: false,
+            last_out_of_range_temperature: false,
+            last_out_of_range_ph: false,
+            last_out_of_range_conductivity: false,
+        }
+    }
+
+    /// Validates that a parsed sensor measurement is finite and within `[min_value, max_value]`.
+    ///
+    /// Returns `Err(AtlasScientificError::ValueOutOfRange)` if the reading is non-finite or
+    /// outside the configured bounds so callers do not publish implausible spikes to shared mutexes.
+    pub(crate) fn validate_value_range(
+        signal: &AquariumSignal,
+        value: f32,
+        min_value: f32,
+        max_value: f32,
+    ) -> Result<(), AtlasScientificError> {
+        if !value.is_finite() || value < min_value || value > max_value {
+            return Err(AtlasScientificError::ValueOutOfRange {
+                location: module_path!().to_string(),
+                signal: signal.clone(),
+                value,
+                min_value,
+                max_value,
+            });
+        }
+        Ok(())
+    }
+
+    /// Updates the per-signal out-of-range tracking flag used for monitor view reporting.
+    fn set_signal_out_of_range(&mut self, signal: &AquariumSignal, out_of_range: bool) {
+        match signal {
+            AquariumSignal::WaterTemperature => self.last_out_of_range_temperature = out_of_range,
+            AquariumSignal::pH => self.last_out_of_range_ph = out_of_range,
+            AquariumSignal::Conductivity => self.last_out_of_range_conductivity = out_of_range,
+            _ => {}
         }
     }
 
@@ -448,30 +500,30 @@ impl AtlasScientific {
         let ph = ph_result.unwrap();
         let cond = cond_result.unwrap();
 
-        // Check each sensor individually - only check thresholds for valid sensors
-        let temp_out_of_range = if temp.invalid {
-            false // Skip invalid sensors - report no issue
-        } else {
-            temp.value < self.config.min_val_atlas_scientific_temperature
-                || temp.value > self.config.max_val_atlas_scientific_temperature
-        };
+        // Check each sensor individually - combine rejected out-of-range status with mutex threshold check
+        let temp_out_of_range = self.last_out_of_range_temperature
+            || (!temp.invalid
+                && (temp.value < self.config.min_val_atlas_scientific_temperature
+                    || temp.value > self.config.max_val_atlas_scientific_temperature));
 
-        let ph_out_of_range = if ph.invalid {
-            false // Skip invalid sensors - report no issue
-        } else {
-            ph.value < self.config.min_val_atlas_scientific_ph
-                || ph.value > self.config.max_val_atlas_scientific_ph
-        };
+        let ph_out_of_range = self.last_out_of_range_ph
+            || (!ph.invalid
+                && (ph.value < self.config.min_val_atlas_scientific_ph
+                    || ph.value > self.config.max_val_atlas_scientific_ph));
 
-        let cond_out_of_range = if cond.invalid {
-            false // Skip invalid sensors - report no issue
-        } else {
-            cond.value < self.config.min_val_atlas_scientific_conductivity
-                || cond.value > self.config.max_val_atlas_scientific_conductivity
-        };
+        let cond_out_of_range = self.last_out_of_range_conductivity
+            || (!cond.invalid
+                && (cond.value < self.config.min_val_atlas_scientific_conductivity
+                    || cond.value > self.config.max_val_atlas_scientific_conductivity));
 
-        // Skip sending if all sensors are invalid
-        if temp.invalid && ph.invalid && cond.invalid {
+        // Skip sending if all sensors are invalid and none were rejected as out of range
+        if temp.invalid
+            && ph.invalid
+            && cond.invalid
+            && !self.last_out_of_range_temperature
+            && !self.last_out_of_range_ph
+            && !self.last_out_of_range_conductivity
+        {
             return;
         }
 
@@ -655,6 +707,7 @@ impl AtlasScientific {
                             });
                             match receive_result {
                                 Ok(_) => {
+                                    self.set_signal_out_of_range(&signal, false);
                                     state_send_receive = false; // allow sending again
                                 }
                                 Err(e) => {
@@ -669,6 +722,10 @@ impl AtlasScientific {
                                     ) {
                                         channel_is_disconnected = true;
                                     } else {
+                                        if matches!(e, AtlasScientificError::ValueOutOfRange { .. })
+                                        {
+                                            self.set_signal_out_of_range(&signal, true);
+                                        }
                                         log_error_chain(
                                             // not required during testing
                                             module_path!(),
@@ -1192,5 +1249,86 @@ pub mod tests {
 
         // init_devices invokes device_init on drivers
         assert!(atlas.init_devices(&mut channels).is_ok());
+    }
+
+    #[test]
+    // [utest->SW_REQ__sensors__read_atlas_scientific]
+    // Verifies validate_value_range accepts boundary and in-range values and rejects below-min, above-max, NaN, and infinite values.
+    fn test_validate_value_range() {
+        assert!(AtlasScientific::validate_value_range(
+            &AquariumSignal::WaterTemperature,
+            10.0,
+            10.0,
+            40.0
+        )
+        .is_ok());
+        assert!(AtlasScientific::validate_value_range(
+            &AquariumSignal::WaterTemperature,
+            25.5,
+            10.0,
+            40.0
+        )
+        .is_ok());
+        assert!(AtlasScientific::validate_value_range(
+            &AquariumSignal::WaterTemperature,
+            40.0,
+            10.0,
+            40.0
+        )
+        .is_ok());
+
+        for invalid_val in [
+            9.999,
+            40.001,
+            -1023.0,
+            2_147_509.0,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+        ] {
+            let err = AtlasScientific::validate_value_range(
+                &AquariumSignal::WaterTemperature,
+                invalid_val,
+                10.0,
+                40.0,
+            );
+            assert!(
+                matches!(err, Err(AtlasScientificError::ValueOutOfRange { .. })),
+                "Expected ValueOutOfRange for {invalid_val}, got {err:?}"
+            );
+        }
+    }
+
+    #[test]
+    // [utest->SW_REQ__sensors__read_atlas_scientific]
+    // Verifies that rejected out-of-range readings still surface in AtlasScientificMonitorView even though the mutex retains the previous valid value.
+    fn test_monitor_view_reports_rejected_out_of_range_reading() {
+        use std::collections::HashMap;
+
+        let mut atlas = AtlasScientific::new(create_test_config(), HashMap::new());
+        let (mut channels, mut rx_mon) = create_test_channels();
+
+        // Mutexes hold previous valid in-range values
+        let mutex_temp = Arc::new(Mutex::new(AtlasScientificResultData::new(25.0)));
+        let mutex_ph = Arc::new(Mutex::new(AtlasScientificResultData::new(7.5)));
+        let mutex_cond = Arc::new(Mutex::new(AtlasScientificResultData::new(50000.0)));
+
+        // Simulate a rejected out-of-range temperature reading
+        atlas.set_signal_out_of_range(&AquariumSignal::WaterTemperature, true);
+        atlas.check_and_send_monitor_view(&mut channels, &mutex_temp, &mutex_ph, &mutex_cond);
+
+        let view = rx_mon.try_recv().expect("Expected monitor view to be sent");
+        assert!(view.temperature_out_of_range);
+        assert!(!view.ph_out_of_range);
+        assert!(!view.conductivity_out_of_range);
+
+        // Subsequent valid reading clears the flag and sends updated monitor view
+        atlas.set_signal_out_of_range(&AquariumSignal::WaterTemperature, false);
+        atlas.check_and_send_monitor_view(&mut channels, &mutex_temp, &mutex_ph, &mutex_cond);
+
+        let recovered_view = rx_mon
+            .try_recv()
+            .expect("Expected recovered monitor view to be sent");
+        assert!(!recovered_view.temperature_out_of_range);
     }
 }

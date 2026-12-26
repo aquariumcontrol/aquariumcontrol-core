@@ -174,11 +174,15 @@ pub fn test_receive_response_from_i2c_interface() {
         config.atlas_scientific.address_atlas_scientific_temperature,
         config.atlas_scientific.sleep_time_millis_temperature,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config.atlas_scientific.min_val_atlas_scientific_temperature,
+        config.atlas_scientific.max_val_atlas_scientific_temperature,
     );
     let mut atlas_scientific_ezo_ph = AtlasScientificEzo::new(
         config.atlas_scientific.address_atlas_scientific_ph,
         config.atlas_scientific.sleep_time_millis_ph,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config.atlas_scientific.min_val_atlas_scientific_ph,
+        config.atlas_scientific.max_val_atlas_scientific_ph,
     );
     let mut atlas_scientific_ezo_conductivity = AtlasScientificEzo::new(
         config
@@ -186,6 +190,12 @@ pub fn test_receive_response_from_i2c_interface() {
             .address_atlas_scientific_conductivity,
         config.atlas_scientific.sleep_time_millis_conductivity,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config
+            .atlas_scientific
+            .min_val_atlas_scientific_conductivity,
+        config
+            .atlas_scientific
+            .max_val_atlas_scientific_conductivity,
     );
 
     let mut channels = Channels::new_for_test();
@@ -288,6 +298,8 @@ fn test_send_request_to_i2c_interface_ph_success() {
         config.atlas_scientific.address_atlas_scientific_ph,
         config.atlas_scientific.sleep_time_millis_ph,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config.atlas_scientific.min_val_atlas_scientific_ph,
+        config.atlas_scientific.max_val_atlas_scientific_ph,
     );
 
     let (tx_atlas_scientific_to_i2c_interface, mut rx_i2c_interface_from_atlas_scientific): (
@@ -367,6 +379,12 @@ fn test_send_request_to_i2c_interface_conductivity_success() {
             .address_atlas_scientific_conductivity,
         config.atlas_scientific.sleep_time_millis_conductivity,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config
+            .atlas_scientific
+            .min_val_atlas_scientific_conductivity,
+        config
+            .atlas_scientific
+            .max_val_atlas_scientific_conductivity,
     );
 
     let mut channels = Channels::new_for_test();
@@ -415,6 +433,8 @@ fn test_send_request_to_i2c_interface_temperature_success() {
         config.atlas_scientific.address_atlas_scientific_temperature,
         config.atlas_scientific.sleep_time_millis_temperature,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config.atlas_scientific.min_val_atlas_scientific_temperature,
+        config.atlas_scientific.max_val_atlas_scientific_temperature,
     );
 
     let mut channels = Channels::new_for_test();
@@ -459,6 +479,8 @@ fn test_send_request_to_i2c_interface_channel_disconnected() {
         config.atlas_scientific.address_atlas_scientific_ph,
         config.atlas_scientific.sleep_time_millis_ph,
         atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+        config.atlas_scientific.min_val_atlas_scientific_ph,
+        config.atlas_scientific.max_val_atlas_scientific_ph,
     );
 
     let mut channels = Channels::new_for_test();
@@ -497,6 +519,8 @@ fn setup_receive_test() -> (
             config.atlas_scientific.address_atlas_scientific_temperature,
             config.atlas_scientific.sleep_time_millis_temperature,
             atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+            config.atlas_scientific.min_val_atlas_scientific_temperature,
+            config.atlas_scientific.max_val_atlas_scientific_temperature,
         ),
     );
     drivers.insert(
@@ -505,6 +529,8 @@ fn setup_receive_test() -> (
             config.atlas_scientific.address_atlas_scientific_ph,
             config.atlas_scientific.sleep_time_millis_ph,
             atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+            config.atlas_scientific.min_val_atlas_scientific_ph,
+            config.atlas_scientific.max_val_atlas_scientific_ph,
         ),
     );
     drivers.insert(
@@ -515,6 +541,12 @@ fn setup_receive_test() -> (
                 .address_atlas_scientific_conductivity,
             config.atlas_scientific.sleep_time_millis_conductivity,
             atlas_scientific_constants::MAX_MUTEX_ACCESS_DURATION_MILLIS,
+            config
+                .atlas_scientific
+                .min_val_atlas_scientific_conductivity,
+            config
+                .atlas_scientific
+                .max_val_atlas_scientific_conductivity,
         ),
     );
 
