@@ -14,6 +14,11 @@ and built centrally by ``aquariumcontrol-doc`` (Option B).
 
    components
    architecture
+   developer_guide
+   async_runtime
+   temperature_gradient
+   code_coverage
+   ram_usage_analysis
    requirements/index
    generated_traces
    rustdoc

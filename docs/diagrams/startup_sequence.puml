@@ -1,0 +1,54 @@
+@startuml
+title Application Startup Sequence (COMP_ARC~__core~__startup_sequence)
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+skinparam activity {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+    DiamondBackgroundColor #FFF2CC
+    DiamondBorderColor #D6B656
+}
+
+start
+:<b>main()</b>\nError-handling wrapper invoking launch::run()\n(exits with status code 1 on error);
+
+partition "Phase 1: Command Line & Configuration" #DAE8FC {
+    :Parse CLI arguments (--help, --version, config path)\nDefault: /etc/aquarium_control/aquarium_control.toml;
+    :Load TOML configuration & build ExecutionConfig\n(module activation flags decoupled from full config);
+}
+
+partition "Phase 2: System Setup" #DAE8FC {
+    :Initialize file logger & log version + SHA-256 executable hash;
+    :Verify root privileges (required for hardware access);
+    :Validate PID lock file contains 0 & write active PID\n(for aquarium_client IPC);
+}
+
+partition "Phase 3: Database & Hardware" #FFF2CC {
+    :Connect MariaDB pool & validate schema, wait_timeout,\nand binary version/hash compatibility;
+    :Create subsystem SQL interfaces\n(Schedule, Balling, Refill, Heating, Feed, Data);
+    :Initialize configured hardware drivers\n(RGB LEDs, GPIO, tank level switch, I2C, Atlas, DHT22, Controllino);
+}
+
+partition "Phase 4: Communication Channels" #E1D5E7 {
+    :Create Channels struct (src/launch/channels.rs)\n30+ Tokio MPSC channels (AquaSender / AquaReceiver)\nwith SignalHandler as lifecycle coordinator;
+}
+
+partition "Phase 5: Component Instantiation" #D5E8D4 {
+    :Instantiate control & support components\n(DataLogger, SensorManager, RelayManager, Feed, Balling, Refill,\nHeating, Ventilation, Monitors, Watchdog, ScheduleCheck,\nTemperatureGradient, Messaging);
+}
+
+partition "Phase 6: Runtime & Task Spawning" #FFE6CC {
+    :Build bounded Tokio runtime\n(1 worker thread, max 4 blocking threads);
+    :Spawn dedicated OS threads (Dht, TcpCommunication)\nand enter rt.block_on(...) spawning active async tasks;
+    :Wait 3-second startup delay so sensors acquire\ninitial valid readings before control loops activate;
+}
+
+:Steady-state operation\n(see COMP_ARC~__core~__tokio_task_topology);
+stop
+
+@enduml

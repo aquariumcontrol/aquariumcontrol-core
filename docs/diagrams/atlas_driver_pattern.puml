@@ -1,0 +1,64 @@
+@startuml
+title Atlas Scientific Driver Strategy & Factory Architecture (COMP_ARC~__sensors~__atlas_driver_pattern)
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+skinparam classAttributeIconSize 0
+
+skinparam class {
+    BackgroundColor #D5E8D4
+    BorderColor #82B366
+}
+
+class AtlasScientific <<async task / context>> #DAE8FC {
+    - drivers: HashMap<AquariumSignal, Box<dyn AtlasScientificDriver>>
+    + create_drivers(config): Factory from aquarium_control.toml
+    + validate_value_range(signal, value): Result<f64, AtlasScientificError>
+}
+
+interface AtlasScientificDriver <<trait>> #FFF2CC {
+    + device_init()
+    + send_request_to_i2c_interface(): I2cRequest
+    + receive_response_from_i2c_interface(bytes): Result<f64>
+}
+
+class AtlasScientificOem <<binary I2C registers>> {
+    + REG_WAKEUP / REG_DEVICE_TYPE init
+    + 4-byte Big Endian decode
+    + signed i32 (WaterTemperature)
+    + unsigned u32 (pH, Conductivity)
+}
+
+class AtlasScientificEzo <<ASCII protocol>> {
+    + No-op init
+    + Sends 'R' & waits conversion
+    + 8-byte frame (0x01..0x00) ASCII parse
+}
+
+class I2cInterface <<async task / bus actor>> #FFE6CC {
+    + Serializes I2cRequest transactions
+    + Physical I2C I/O via rppal::i2c
+}
+
+class SensorManager <<shared state>> #E1D5E7 {
+    + Arc<Mutex<...>> validated signals
+}
+
+class Monitors <<async task>> #F8CECC {
+    + Bounded rolling history
+    + AtlasScientificMonitorView
+}
+
+AtlasScientific *-- "1..*" AtlasScientificDriver : owns via Box<dyn ...>
+AtlasScientificDriver <|.. AtlasScientificOem : sensor_type_* = "oem"
+AtlasScientificDriver <|.. AtlasScientificEzo : sensor_type_* = "ezo"
+
+AtlasScientific --> I2cInterface : I2cRequest (Tokio MPSC)
+I2cInterface --> AtlasScientific : raw response bytes (Tokio MPSC)
+AtlasScientific ..> SensorManager : writes range-validated\nmeasurements
+AtlasScientific --> Monitors : out-of-range states\n(Tokio MPSC)
+
+@enduml
