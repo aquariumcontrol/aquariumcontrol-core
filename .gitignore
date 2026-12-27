@@ -4,6 +4,9 @@ target/
 *.profdata
 tarpaulin-report.html
 cobertura.xml
+tests/reports/llvm-cov
+tests/reports/requirements
+tests/reports/tarpaulin
 
 # RustRover / JetBrains IDE
 .idea/

@@ -1,0 +1,4204 @@
+{
+  "schema_version": 1,
+  "repo": "aquariumcontrol-core",
+  "short_name": "core",
+  "version": "0.24.0",
+  "semver": "v0.24.0",
+  "git_branch": "main",
+  "git_commit": "01d1a72be0078a94968cabe0904d7d26fcbc4381",
+  "code_commit": "01d1a72be0078a94968cabe0904d7d26fcbc4381",
+  "git_dirty": true,
+  "timestamp_utc": "2026-12-27T09:06:29Z",
+  "environment": "Linux 6.8.0-151-generic (aarch64)",
+  "source_kind": "junit",
+  "runner": "cargo nextest run --features test-utils",
+  "summary": {
+    "total": 524,
+    "passed": 524,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coverage": {},
+  "cases": {
+    "test_message_from_bytes_buffer_too_short": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::ipc_message::tests::test_message_from_bytes_buffer_too_short": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_message_copy_clone_debug": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::ipc_message::tests::test_message_copy_clone_debug": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_message_new_and_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::ipc_message::tests::test_message_new_and_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_message_to_from_bytes_round_trip": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::ipc_message::tests::test_message_to_from_bytes_round_trip": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_log_feed_operation_error_insert": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_log_feed_operation_error_insert": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_feed_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_feed_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_log_feed_operation_error_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_log_feed_operation_error_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_feed_injection_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_execute_feed_injection_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_select_feed_schedule_entry_empty_slice": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_select_feed_schedule_entry_empty_slice": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_select_feed_schedule_entry_for_execution_first": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_select_feed_schedule_entry_for_execution_first": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_select_feed_schedule_entry_for_execution_last": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_select_feed_schedule_entry_for_execution_last": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_select_feed_schedule_entry_for_execution_middle": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_select_feed_schedule_entry_for_execution_middle": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_feeder_runtime_multiple_phases": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_profile::tests::test_calc_feeder_runtime_multiple_phases": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_feeder_runtime_empty": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_profile::tests::test_calc_feeder_runtime_empty": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_select_feed_schedule_entry_for_execution_none": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed::tests::test_select_feed_schedule_entry_for_execution_none": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_feeder_runtime_single_phase": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_profile::tests::test_calc_feeder_runtime_single_phase": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_feeder_runtime_with_negative_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_profile::tests::test_calc_feeder_runtime_with_negative_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_with_repeat_daily_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_schedule_entry::tests::test_new_with_repeat_daily_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_feeder_runtime_with_zero_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_profile::tests::test_calc_feeder_runtime_with_zero_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_with_repeat_daily_out_of_range_positive": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_schedule_entry::tests::test_new_with_repeat_daily_out_of_range_positive": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_with_repeat_daily_out_of_range_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_schedule_entry::tests::test_new_with_repeat_daily_out_of_range_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_with_repeat_daily_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::feed_schedule_entry::tests::test_new_with_repeat_daily_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_inject_food_quit_interruption": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_inject_food_quit_interruption": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_inject_food_mid_phase_quit_interruption": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_inject_food_mid_phase_quit_interruption": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_inject_food_switch_error_aborts_and_cleans_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_inject_food_switch_error_aborts_and_cleans_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_switch_skimmer_pumps_feeder_receive_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_switch_skimmer_pumps_feeder_receive_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_inject_food_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_inject_food_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_switch_skimmer_pumps_feeder_send_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_switch_skimmer_pumps_feeder_send_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_argument_file_has_no_suffix": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::argument_parser::tests::test_check_argument_file_has_no_suffix": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_argument_is_not_a_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::argument_parser::tests::test_check_argument_is_not_a_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_argument_path_does_not_exist": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::argument_parser::tests::test_check_argument_path_does_not_exist": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_argument_suffix_is_not_toml": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::argument_parser::tests::test_check_argument_suffix_is_not_toml": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_argument_valid_toml_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::argument_parser::tests::test_check_argument_valid_toml_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_current_thread_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_current_thread_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_multi_thread_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_multi_thread_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_current_thread_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_current_thread_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_multi_thread_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_multi_thread_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_switch_skimmer_pumps_feeder_undefined_states": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::food_injection::tests::test_switch_skimmer_pumps_feeder_undefined_states": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_current_thread_delayed_send": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_current_thread_delayed_send": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_actual_dosing_volume_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_actual_dosing_volume_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_outside_tokio_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_outside_tokio_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_blocking_recv_outside_tokio_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::channels::tests::test_blocking_recv_outside_tokio_ok": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_actual_dosing_volume_zero_actual_dosing_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_actual_dosing_volume_zero_actual_dosing_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_actual_dosing_volume_negative_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_actual_dosing_volume_negative_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_actual_dosing_volume_zero_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_actual_dosing_volume_zero_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_target_dosing_duration_millis_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_target_dosing_duration_millis_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_target_dosing_duration_millis_negative_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_target_dosing_duration_millis_negative_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_target_dosing_duration_millis_negative_dosing_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_target_dosing_duration_millis_negative_dosing_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_target_dosing_duration_millis_zero_dosing_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_target_dosing_duration_millis_zero_dosing_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_target_dosing_duration_millis_zero_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_target_dosing_duration_millis_zero_dosing_speed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_valid_dosing_intervals_validation_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_check_valid_dosing_intervals_validation_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_duration_until_next_dosing_overdue_and_future": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_calc_duration_until_next_dosing_overdue_and_future": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_dosing_database_error_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_execute_dosing_database_error_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_target_dosing_interval_invalid_pump_id": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_get_target_dosing_interval_invalid_pump_id": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_pump_from_id_valid_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_get_pump_from_id_valid_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_dosing_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_execute_dosing_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_target_dosing_interval_valid_pumps": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::balling::tests::test_get_target_dosing_interval_valid_pumps": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_and_confirm_send_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::mineral_injection::tests::test_send_and_confirm_send_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_and_confirm_recv_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::mineral_injection::tests::test_send_and_confirm_recv_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_and_confirm_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::mineral_injection::tests::test_send_and_confirm_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_allowed_by_inactive_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_allowed_by_inactive_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_inapplicable_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_inapplicable_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_allowed_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_allowed_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_no_request_on_channel": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_no_request_on_channel": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_no_schedule_fallback_allow": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_no_schedule_fallback_allow": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_receive_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_receive_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_send_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_send_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_request_no_schedule_fallback_disallow": {
+      "result": "passed",
+      "message": ""
+    },
+    "permission::schedule_check::tests::test_check_request_no_schedule_fallback_disallow": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_failure_on_empty_filename": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::data_logger::tests::test_new_failure_on_empty_filename": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_data_logger_lock_flags_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::data_logger::tests::test_data_logger_lock_flags_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_data_logger_output_helpers_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::data_logger::tests::test_data_logger_output_helpers_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_controllino_checksums_valid_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_check_controllino_checksums_valid_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_controllino_inactive_and_error_paths": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_actuate_controllino_inactive_and_error_paths": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_controllino_rejects_error_and_mismatched_responses": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_actuate_controllino_rejects_error_and_mismatched_responses": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_create_command_message_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_create_command_message_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_create_heartbeat_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_create_heartbeat_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_relay_command_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_get_relay_command_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_validate_controllino_response": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_controllino::tests::test_validate_controllino_response": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_data_injection_inject_data_error_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::data_injection::tests::test_data_injection_inject_data_error_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_simulator_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_simulator::tests::test_actuate_simulator_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_simulator_irrelevant_commands": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_simulator::tests::test_actuate_simulator_irrelevant_commands": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_simulator_not_initialized": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_simulator::tests::test_actuate_simulator_not_initialized": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_controllino_message_heartbeat_zero_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::controllino_message::tests::test_new_controllino_message_heartbeat_zero_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_controllino_message_max_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::controllino_message::tests::test_new_controllino_message_max_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_simulator_send_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::actuate_simulator::tests::test_actuate_simulator_send_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_controllino_message_pulse_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::controllino_message::tests::test_new_controllino_message_pulse_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_controllino_message_set_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::controllino_message::tests::test_new_controllino_message_set_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_relay_command_gpio_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::device_relay_logic::tests::test_get_relay_command_gpio_error_cases": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_relay_command_gpio_no_and_nc_logic": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::device_relay_logic::tests::test_get_relay_command_gpio_no_and_nc_logic": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_with_retries_checksum_flush_fail": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_actuate_with_retries_checksum_flush_fail": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_with_retries_checksum_flush_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_actuate_with_retries_checksum_flush_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_with_retries_retry_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_actuate_with_retries_retry_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_lock_flags_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_relay_manager_lock_flags_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_process_actuation_request_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_relay_manager_process_actuation_request_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuate_with_retries_all_attempts_fail": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::relay_manager::tests::test_actuate_with_retries_all_attempts_fail": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_atlas_scientific_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_result_data_new_for_test": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_atlas_scientific_result_data_new_for_test": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_and_send_monitor_view_deduplication_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_check_and_send_monitor_view_deduplication_and_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_driver_and_init_devices": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_get_driver_and_init_devices": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_next_atlas_scientific_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_get_next_atlas_scientific_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_monitor_view_reports_rejected_out_of_range_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_monitor_view_reports_rejected_out_of_range_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_validate_value_range": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_validate_value_range": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_write_result_to_mutex_invalid_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_write_result_to_mutex_invalid_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_write_result_to_mutex_conductivity_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_write_result_to_mutex_conductivity_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_write_result_to_mutex_ph_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_write_result_to_mutex_ph_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_and_send_monitor_view_poisoned_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_check_and_send_monitor_view_poisoned_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_write_result_to_mutex_temperature_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_write_result_to_mutex_temperature_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_write_result_to_mutex_poisoned": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific::tests::test_write_result_to_mutex_poisoned": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_check_response_invalid_magic_rear": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_check_response_invalid_magic_rear": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_invalid_character_in_payload": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_invalid_character_in_payload": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_invalid_conversion": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_invalid_conversion": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_invalid_magic_front": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_invalid_magic_front": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_valid_conductivity": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_valid_conductivity": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_invalid_ph_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_invalid_ph_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_valid_ph": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_valid_ph": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_is_numeric_with_decimal_point": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_is_numeric_with_decimal_point": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init_and_mutex_duration_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_device_init_and_mutex_duration_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_check_response_valid_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_atlas_scientific_ezo_check_response_valid_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_is_numeric_with_negative_sign_not_allowed": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_is_numeric_with_negative_sign_not_allowed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_is_numeric_with_invalid_characters": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_is_numeric_with_invalid_characters": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_is_numeric_with_negative_sign_allowed": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_is_numeric_with_negative_sign_allowed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_is_numeric_with_valid_digits": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_is_numeric_with_valid_digits": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_rejects_out_of_range_and_preserves_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_receive_response_rejects_out_of_range_and_preserves_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface_send_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_send_request_to_i2c_interface_send_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_device_init": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_from_i2c_interface_error_branches": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_ezo::tests::test_receive_response_from_i2c_interface_error_branches": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_parse_oem_response": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_parse_oem_response": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_mutex_access_duration_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_get_mutex_access_duration_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_receive_response_rejects_out_of_range_and_preserves_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_from_i2c_interface": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_receive_response_from_i2c_interface": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_byte_array": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_byte_array": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_data_bits": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_calc_data_bits": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::atlas_scientific_oem::tests::test_send_request_to_i2c_interface": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_checksum_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_checksum_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_checksum_valid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_checksum_valid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_signals_temperature_too_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_signals_temperature_too_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_signals_humidity_too_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_signals_humidity_too_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_calc_signals_valid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_calc_signals_valid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ds18b20_result_data_new_for_test": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::ds18b20::tests::test_ds18b20_result_data_new_for_test": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_identical_sensor_ids": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::ds18b20::tests::test_new_fails_with_identical_sensor_ids": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_configuration_validation_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::ds18b20::tests::test_new_configuration_validation_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dht_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::dht::tests::test_dht_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_platform_not_supported": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::gpio_handler::tests::test_new_platform_not_supported": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_parse_contents_error_branches": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::ds18b20::tests::test_parse_contents_error_branches": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_handles_send_failure_and_recv_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_execute_handles_send_failure_and_recv_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_channel_disconnections": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_execute_channel_disconnections": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_response_from_i2c_direct": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_get_response_from_i2c_direct": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_i2c_response_fmt": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_i2c_response_fmt": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_i2c_request_new_command_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_i2c_request_new_command_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_sensor_values_alternate_sources": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::sensor_manager::tests::test_read_sensor_values_alternate_sources": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_simulator_missing_channels_panics": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::sensor_manager::tests::test_execute_simulator_missing_channels_panics": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::sensor_manager::tests::test_sensor_manager_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_new_invalid_config_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::sensor_manager::tests::test_sensor_manager_new_invalid_config_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_signals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::sensor_manager::tests::test_sensor_manager_signals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_tank_level_switch_position_stabilized_asymmetric_delay": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::tank_level_switch::tests::test_calc_tank_level_switch_position_stabilized_asymmetric_delay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_simulator_channel_not_provided": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::tank_level_switch::tests::test_execute_simulator_channel_not_provided": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_tank_level_switch_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::tank_level_switch::tests::test_tank_level_switch_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_tank_level_switch_signals_simulator_channel_not_provided": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::tank_level_switch::tests::test_update_tank_level_switch_signals_simulator_channel_not_provided": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_response_from_simulator_async_channel_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::get_resp_sim::tests::test_get_response_from_simulator_async_channel_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_response_from_simulator_async_happy_path_and_fallback": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::get_resp_sim::tests::test_get_response_from_simulator_async_happy_path_and_fallback": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_tank_level_switch_signals_simulator_responds_with_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::tank_level_switch::tests::test_update_tank_level_switch_signals_simulator_responds_with_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_response_from_simulator_blocking_channel_and_inner_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::get_resp_sim::tests::test_get_response_from_simulator_blocking_channel_and_inner_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_response_from_simulator_blocking_happy_path_and_fallback": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::get_resp_sim::tests::test_get_response_from_simulator_blocking_happy_path_and_fallback": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_last_word": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_get_last_word": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_change_relay_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_change_relay_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_connection_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_new_connection_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_signal_success_and_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_get_signal_success_and_errors": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_and_answer": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_receive_and_answer": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_evaporation_with_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::evaporation::tests::test_evaporation_with_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_loop_success_and_shutdown": {
+      "result": "passed",
+      "message": ""
+    },
+    "simulator::tcp_communication::tests::test_execute_loop_success_and_shutdown": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_evaporation_without_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::evaporation::tests::test_evaporation_without_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_high_before_low_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_high_before_low_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_high_before_low_ramp_up_2": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_high_before_low_ramp_up_2": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_high_before_low_ramp_up_1": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_high_before_low_ramp_up_1": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_low_before_high_ramp_down_1": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_low_before_high_ramp_down_1": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_low_before_high_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_low_before_high_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_pH_low_before_high_ramp_down_2": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::pH_time_profile::tests::test_pH_low_before_high_ramp_down_2": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_create_tank_geometry": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::tank_geometry::tests::test_create_tank_geometry": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_tank_geometry_set_water_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::tank_geometry::tests::test_tank_geometry_set_water_volume": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_distinct_interval_invalid_overlapping": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::distinct_interval_check::tests::test_distinct_interval_invalid_overlapping": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_distinct_interval_heating_inactive": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::distinct_interval_check::tests::test_distinct_interval_heating_inactive": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_distinct_interval_valid_non_overlapping": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::distinct_interval_check::tests::test_distinct_interval_valid_non_overlapping": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_normalized_control_deviation_valid_and_invalid_configs": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::heating::tests::test_calc_normalized_control_deviation_valid_and_invalid_configs": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_distinct_interval_ventilation_inactive": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::distinct_interval_check::tests::test_distinct_interval_ventilation_inactive": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_less_than_two_samples": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_less_than_two_samples": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_negative_gradient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_negative_gradient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_positive_gradient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_positive_gradient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_very_high_negative_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_very_high_negative_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_duration_until_midnight_handles_negative_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::heating::tests::test_get_duration_until_midnight_handles_negative_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_very_high_positive_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_very_high_positive_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_x_values_are_the_same": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_x_values_are_the_same": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_measurement_error_and_energy": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::heating::tests::test_update_heating_stats_measurement_error_and_energy": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calculate_least_squares_gradient_zero_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_calculate_least_squares_gradient_zero_gradient": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_invalid_sample_size_too_small": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_new_invalid_sample_size_too_small": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_invalid_sample_size_too_large": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_new_invalid_sample_size_too_large": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_invalid_sampling_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_new_invalid_sampling_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_thermal_control_status_default_and_clone": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::thermal_control_status::tests::test_thermal_control_status_default_and_clone": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_valid_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::temperature_gradient::tests::test_new_valid_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_thermal_control_status_description": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::thermal_control_status::tests::test_thermal_control_status_description": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::ventilation::tests::test_calc_normalized_control_deviation_valid_and_invalid_configs": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_new_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::ventilation::tests::test_ventilation_new_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_ezo_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_atlas_scientific_ezo_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mutex_access_exceeded_first_time": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_mutex_access_exceeded_first_time": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_oem_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_atlas_scientific_oem_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mutex_access_exceeded_log_flood_prevention": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_mutex_access_exceeded_log_flood_prevention": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mutex_access_recovery": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_mutex_access_recovery": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mutex_access_within_limit": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::check_mutex_access_duration::tests::test_mutex_access_within_limit": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_config_file_non_existent_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::config::tests::test_read_config_file_non_existent_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_parse_valid_toml_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::config::tests::test_parse_valid_toml_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_config_file_with_test_db_out_of_bounds_over_99": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::config::tests::test_read_config_file_with_test_db_out_of_bounds_over_99": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_config_file_with_test_db_out_of_bounds_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::config::tests::test_read_config_file_with_test_db_out_of_bounds_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ping_is_needed_when_interval_has_elapsed": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::database_ping_trait::tests::test_ping_is_needed_when_interval_has_elapsed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_config_file_with_test_db_override": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::config::tests::test_read_config_file_with_test_db_override": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ping_not_needed_when_interval_not_elapsed": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::database_ping_trait::tests::test_ping_not_needed_when_interval_not_elapsed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ping_timer_is_reset_after_pinging": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::database_ping_trait::tests::test_ping_timer_is_reset_after_pinging": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_filter_with_coefficient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::iir_filter::tests::test_filter_with_coefficient_one": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_filter_with_coefficient_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::iir_filter::tests::test_filter_with_coefficient_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_constructor_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::iir_filter::tests::test_new_constructor_initialization": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_constructor_sanitizes_config_coefficient": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::iir_filter::tests::test_new_constructor_sanitizes_config_coefficient": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_zero_to_one_with_coefficient_0_5": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::iir_filter::tests::test_zero_to_one_with_coefficient_0_5": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_empty_log_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::logger::tests::test_empty_log_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_path_missing_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::logger::tests::test_path_missing_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_perform_schedule_check_macro_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::perform_schedule_check::tests::test_perform_schedule_check_macro_happy_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_perform_schedule_check_macro_receive_error_and_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::perform_schedule_check::tests::test_perform_schedule_check_macro_receive_error_and_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_perform_schedule_check_macro_send_error_and_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::perform_schedule_check::tests::test_perform_schedule_check_macro_send_error_and_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_erase_pid_writes_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::publish_pid::tests::test_erase_pid_writes_zero": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_publish_pid_overwrites_zero_or_empty_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::publish_pid::tests::test_publish_pid_overwrites_zero_or_empty_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_publish_pid_unable_to_read_or_write_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::publish_pid::tests::test_publish_pid_unable_to_read_or_write_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_saw_tooth_profile": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::sawtooth_profile::tests::test_saw_tooth_profile": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_saw_tooth_profile_config_new_and_clone": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::sawtooth_profile::tests::test_saw_tooth_profile_config_new_and_clone": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_saw_tooth_profile_display_formatting": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::sawtooth_profile::tests::test_saw_tooth_profile_display_formatting": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_processes_i2c_request_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::i2c_interface::tests::test_execute_processes_i2c_request_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_command_ack_recv_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::signal_handler::tests::test_send_command_ack_recv_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_command_none_channels": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::signal_handler::tests::test_send_command_none_channels": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_handle_signals_inconsistent_tcp_channels_panics": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::signal_handler::tests::test_handle_signals_inconsistent_tcp_channels_panics": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_command_success_with_ack": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::signal_handler::tests::test_send_command_success_with_ack": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_major_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_invalid_major_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_incomplete_version_string": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_incomplete_version_string": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_build_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_invalid_build_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_valid_version_string": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_valid_version_string": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_minor_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_invalid_minor_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_version_string_with_prerelease_tag": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::version_information::tests::test_version_string_with_prerelease_tag": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_async_wait_for_termination_disconnected_error_flag": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::wait_for_termination::tests::test_async_wait_for_termination_disconnected_error_flag": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sync_wait_for_termination_and_disconnected_error_flag": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::wait_for_termination::tests::test_sync_wait_for_termination_and_disconnected_error_flag": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_append_atlas_scientific_monitor_view_max_capacity_eviction": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::monitors::tests::test_append_atlas_scientific_monitor_view_max_capacity_eviction": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_wait_for_termination_inhibition_flags": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::wait_for_termination::tests::test_messaging_wait_for_termination_inhibition_flags": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_append_refill_monitor_view_max_capacity_eviction": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::monitors::tests::test_append_refill_monitor_view_max_capacity_eviction": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_log_flood_protection_reset_on_ok_result": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::monitors::tests::test_log_flood_protection_reset_on_ok_result": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_monitors_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::monitors::tests::test_monitors_lock_flags_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_petting_pet_handles_write_error_gracefully": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::petting::tests::test_petting_pet_handles_write_error_gracefully": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_petting_pet_writes_heartbeat_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::petting::tests::test_petting_pet_writes_heartbeat_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_petting_new_and_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::petting::tests::test_petting_new_and_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_volume_count_time_limit": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_check_volume_count_time_limit": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_volume_count_time_limits_hourly_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_check_volume_count_time_limits_hourly_exceeded": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_volume_count_time_limits_min_interval_violated": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_check_volume_count_time_limits_min_interval_violated": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_error_condition_switch_stuck_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_check_error_condition_switch_stuck_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_calc_inhibition_flag_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_calc_inhibition_flag_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_refill_stats": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_read_refill_stats": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_new_stores_safety_limit_parameters": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_refill_new_stores_safety_limit_parameters": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_status_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill_status::tests::test_refill_status_default": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_volume_count_time_limits_has_any_issue": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_check_volume_count_time_limits_has_any_issue": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_status_description": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill_status::tests::test_refill_status_description": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_mutex_access_duration_monitoring": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::water_injection::tests::test_water_injection_mutex_access_duration_monitoring": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_monitor_view_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::refill::tests::test_send_monitor_view_log_flood_protection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::water_injection::tests::test_water_injection_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_wait_timeout_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_check_wait_timeout_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_current_timestamp_offset_seconds": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_current_timestamp_offset_seconds": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_duration_from_naive_timestamp_to_local_now": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_duration_from_naive_timestamp_to_local_now": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_current_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_current_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_date": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_date": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_single_float_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_single_float_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_multiple_strings_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_multiple_strings_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_optional_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_optional_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_timestamp": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_single_integer_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_single_integer_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_string_array_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_string_array_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_get_single_string_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_get_single_string_from_database": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_get_database_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_get_database_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_get_tables_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_get_tables_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_new_connection_pool_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_new_connection_pool_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_min_wait_timeout_check": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_min_wait_timeout_check": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_new_connection_from_pool_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_new_connection_from_pool_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_min_wait_timeout_check_deactivated": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_min_wait_timeout_check_deactivated": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_ping": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_ping": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_ping_database_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_ping_database_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_required_tables_existing": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_required_tables_existing": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_insert_balling_event": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_balling::test_insert_balling_event": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_balling_events": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_balling::test_sql_interface_balling_events": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_balling_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_balling::test_sql_interface_balling_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_data_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_data::test_sql_interface_data_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_feed_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_feed::test_sql_interface_feed_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_feed_profiles": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_feed::test_sql_interface_feed_profiles": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_feed_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_feed::test_sql_interface_feed_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_feedlog": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_feed::test_sql_interface_feedlog": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_heating_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_heating_set_vals::test_sql_interface_heating_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_heating_set_vals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_heating_set_vals::test_sql_interface_heating_set_vals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_heating_stats::test_sql_interface_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_balling_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_balling::test_sql_interface_balling_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_refill::test_sql_interface_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_heating_stats_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_heating_stats::test_sql_interface_heating_stats_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_refill_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_refill::test_sql_interface_refill_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_schedule::test_sql_interface_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_schedule_new_and_read": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_schedule::test_sql_interface_schedule_new_and_read": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_schedule_not_found": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_schedule::test_sql_interface_schedule_not_found": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_ventilation_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_ventilation_set_vals::test_sql_interface_ventilation_set_vals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_ventilation_set_vals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_ventilation_set_vals::test_sql_interface_ventilation_set_vals_new": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_data_write_data_frame": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface_data::test_sql_interface_data_write_data_frame": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sql_interface_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "database::test_sql_interface::test_sql_interface_version": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_balling": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_balling": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_watchdog": {
+      "result": "passed",
+      "message": ""
+    },
+    "dispatch::test_messaging::test_messaging_watchdog": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_feed_schedule_execution_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_feed_schedule_execution_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_feed_schedule_execution": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_feed_schedule_execution": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_feed_schedule_execution_past_entries_select_oldest": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_feed_schedule_execution_past_entries_select_oldest": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_feed_schedule_execution_past_entries_select_youngest": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_feed_schedule_execution_past_entries_select_youngest": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_food_injection_interrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_food_injection::test_food_injection_interrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_sql_error_inhibition_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_messaging_sql_error_inhibition_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_stops_starts_execute_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_feed::test_messaging_stops_starts_execute_feed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_food_injection_uninterrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "food::test_food_injection::test_food_injection_uninterrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_run_invalid_thermal_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::test_run::test_run_invalid_thermal_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_run_feed_profile_blocks_watchdog": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::test_run::test_run_feed_profile_blocks_watchdog": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_run_async_runtime_configuration": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::test_run::test_run_async_runtime_configuration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_run_with_past_feed_schedule_entry": {
+      "result": "passed",
+      "message": ""
+    },
+    "launch::test_run::test_run_with_past_feed_schedule_entry": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_dosing_external_requests": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_dosing_external_requests": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_dosing_schedule_allows_multiple_dosings": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_dosing_schedule_allows_multiple_dosings": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_dosing_schedule_allows_single_dosing": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_dosing_schedule_allows_single_dosing": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_dosing_schedule_forbids": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_dosing_schedule_forbids": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_initialization_empty_dosing_log": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_initialization_empty_dosing_log": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_initialization_full_dosing_log": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_initialization_full_dosing_log": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_initialization_invalid_dosing_check_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_initialization_invalid_dosing_check_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_initialization_invalid_intervals": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_initialization_invalid_intervals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_initialization_zero_check_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_initialization_zero_check_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_check_database_vs_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_check_database_vs_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_balling_dosing_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_balling_dosing_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mineral_dosing_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_mineral_injection::test_mineral_dosing_happy_case": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_mineral_dosing_interrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_mineral_injection::test_mineral_dosing_interrupted": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_stops_starts_balling_dosing": {
+      "result": "passed",
+      "message": ""
+    },
+    "mineral::test_balling::test_messaging_stops_starts_balling_dosing": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_data_aggregation_and_injection": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::test_data_logger::test_execute_data_aggregation_and_injection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_file_output": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::test_data_logger::test_execute_file_output": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_success_with_file_creation": {
+      "result": "passed",
+      "message": ""
+    },
+    "recorder::test_data_logger::test_new_success_with_file_creation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_controllino_create_message_switch_on_with_set_relay_switch_off_with_unset_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_actuate_controllino::test_controllino_create_message_switch_on_with_set_relay_switch_off_with_unset_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_create_message_invalid_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_actuate_controllino::test_create_message_invalid_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_create_message_pulse": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_actuate_controllino::test_create_message_pulse": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_relay_config_duplicate": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_actuate_controllino::test_invalid_relay_config_duplicate": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_relay_id_config_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_actuate_controllino::test_invalid_relay_id_config_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_channel_communication": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_relay_manager::test_relay_manager_channel_communication": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_flush": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_relay_manager::test_relay_manager_flush": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_relay_manager_repeat": {
+      "result": "passed",
+      "message": ""
+    },
+    "relays::test_relay_manager::test_relay_manager_repeat": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_with_invalid_configuration": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific::test_new_with_invalid_configuration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_channel_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_channel_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_channel_empty": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_channel_empty": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_from_i2c_interface": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_i2c_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_i2c_failure": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_long_mutex_wait_triggers_warning": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_long_mutex_wait_triggers_warning": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_success_all_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_receive_response_success_all_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface_channel_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_send_request_to_i2c_interface_channel_disconnected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface_conductivity_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_send_request_to_i2c_interface_conductivity_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface_ph_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_send_request_to_i2c_interface_ph_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request_to_i2c_interface_temperature_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_ezo::test_send_request_to_i2c_interface_temperature_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_conductivity_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_conductivity_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init_invalid_type": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_device_init_invalid_type": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init_response_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_device_init_response_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init_response_too_short": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_device_init_response_too_short": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_device_init_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_device_init_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ph_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_ph_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_i2c_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_receive_response_i2c_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_response_invalid_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_receive_response_invalid_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_request": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_send_request": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_short_response_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_short_response_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_temperature_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific_oem::test_temperature_reading": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_handles_invalid_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_dht::test_execute_handles_invalid_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_execute_handles_quit_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_dht::test_execute_handles_quit_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_channel_mutexes_with_locking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_channel_mutexes_with_locking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_channel_mutexes_without_locking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_channel_mutexes_without_locking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_file_with_line_not_ending_with_yes": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_file_with_line_not_ending_with_yes": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_file_with_one_line_only": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_file_with_one_line_only": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_file_without_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_file_without_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_init_with_invalid_sensor_ids": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_init_with_invalid_sensor_ids": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_init_with_invalid_system_driver_base_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_init_with_invalid_system_driver_base_path": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_init_with_invalid_system_driver_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_init_with_invalid_system_driver_file_name": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_init_with_invalid_system_driver_sensor_path_prefix": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_init_with_invalid_system_driver_sensor_path_prefix": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_read_from_file_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_read_from_file_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_read_from_invalid_sensor_id": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_read_from_invalid_sensor_id": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_temperature_too_cold": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_temperature_too_cold": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_temperature_too_hot": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_temperature_too_hot": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dsb18b20_unparsable": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_dsb18b20_unparsable": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_read_ds18b20_from_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_ds18b20::test_read_ds18b20_from_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_gpio_config_duplicate": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_gpio_handler::test_invalid_gpio_config_duplicate": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_gpio_config_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_gpio_handler::test_invalid_gpio_config_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_invalid_gpio_config_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_gpio_handler::test_invalid_gpio_config_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_valid_gpio_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_gpio_handler::test_valid_gpio_config": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_communicate_with_simulator": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_communicate_with_simulator": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_error_ambient_temperature_source_is_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_error_ambient_temperature_source_is_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_error_water_temperature_source_is_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_error_water_temperature_source_is_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_interfaces_using_atlas_scientific_and_dht_as_input": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_interfaces_using_atlas_scientific_and_dht_as_input": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_interfaces_using_ds18b20_as_input_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_interfaces_using_ds18b20_as_input_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_atlas_scientific_interfaces_with_blocking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_atlas_scientific::test_atlas_scientific_interfaces_with_blocking_mutexes": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_calc_tank_level_switch_position_stabilized_false_true": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_refill_calc_tank_level_switch_position_stabilized_false_true": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_sensor_manager_interfaces_using_ds18b20_as_input_without_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_sensor_manager::test_sensor_manager_interfaces_using_ds18b20_as_input_without_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_calc_tank_level_switch_position_stabilized_false_true_with_mutex_blocked_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_refill_calc_tank_level_switch_position_stabilized_false_true_with_mutex_blocked_too_long": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_calc_tank_level_switch_position_stabilized_false_when_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_refill_calc_tank_level_switch_position_stabilized_false_when_invalid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_calc_tank_level_switch_position_stabilized_is_true_with_toggling_input": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_refill_calc_tank_level_switch_position_stabilized_is_true_with_toggling_input": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_calc_tank_level_switch_position_stabilized_true_false": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_refill_calc_tank_level_switch_position_stabilized_true_false": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_tank_level_switch_cycle_time_monitoring": {
+      "result": "passed",
+      "message": ""
+    },
+    "sensors::test_tank_level_switch::test_tank_level_switch_cycle_time_monitoring": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ambient_temperature_after_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_ambient_temperature_time_profile::test_ambient_temperature_after_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ambient_temperature_before_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_ambient_temperature_time_profile::test_ambient_temperature_before_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ambient_temperature_constant_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_ambient_temperature_time_profile::test_ambient_temperature_constant_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ambient_temperature_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_ambient_temperature_time_profile::test_ambient_temperature_ramp_down": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ambient_temperature_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_ambient_temperature_time_profile::test_ambient_temperature_ramp_up": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_request_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_command_parser::test_request_signals": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_high_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_conductivity_reverse_compensation::test_high_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_low_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_conductivity_reverse_compensation::test_low_temperature": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_compensation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_conductivity_reverse_compensation::test_no_compensation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_set_unset_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_controllino_emulator::test_set_unset_relay": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_from_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_from_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_from_heater_when_heater_is_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_from_heater_when_heater_is_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_from_heater_when_heater_is_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_from_heater_when_heater_is_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_lights": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_lights": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_to_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_to_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heat_flow_total": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_heat_flow_total": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_heat_flow_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_no_heat_flow_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_heat_flow_evaporation_with_negative_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_no_heat_flow_evaporation_with_negative_evaporation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_heat_flow_lights": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_no_heat_flow_lights": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_heat_flow_lights_with_negative_intensity": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_no_heat_flow_lights_with_negative_intensity": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_no_heat_flow_to_or_from_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_heat_flow::test_no_heat_flow_to_or_from_environment": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_light_intensity_after_sunset": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_light_intensity_time_profile::test_light_intensity_after_sunset": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_light_intensity_before_sunrise": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_light_intensity_time_profile::test_light_intensity_before_sunrise": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_light_intensity_full_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_light_intensity_time_profile::test_light_intensity_full_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_light_intensity_rising_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_light_intensity_time_profile::test_light_intensity_rising_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_light_intensity_setting_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_light_intensity_time_profile::test_light_intensity_setting_sun": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_model_environment_execution": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_model_environment::test_model_environment_execution": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_dynamic_sump_water_level": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_sump::test_dynamic_sump_water_level": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_static_sump_water_level": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_sump::test_static_sump_water_level": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_change_low_to_high_to_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_tank_level_position::test_change_low_to_high_to_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_temperature_stabilization_with_heater_switched_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_thermal_model::test_temperature_stabilization_with_heater_switched_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_temperature_stabilization_with_ventilation_switched_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_server::test_thermal_model::test_temperature_stabilization_with_ventilation_switched_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_actuation_with_device_scheduler_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_actuation_with_device_scheduler_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_blocked_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_blocked_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_component_protection_when_tank_level_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_component_protection_when_tank_level_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_wait_for_midnight_calc_stats_heater_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_wait_for_midnight_calc_stats_heater_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_gradient_monitoring_disables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_gradient_monitoring_disables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_reset_errors_enables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_reset_errors_enables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_wait_for_midnight_calc_stats_heater_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_wait_for_midnight_calc_stats_heater_on": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_increased_set_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_increased_set_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_low_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_low_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_low_without_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_low_without_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_pending_quit_terminate_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_pending_quit_terminate_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_stops_starts_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_messaging_stops_starts_heating": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_record_heating_stats_after_midnight_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_record_heating_stats_after_midnight_success": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_record_heating_stats_after_midnight_with_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_record_heating_stats_after_midnight_with_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_record_heating_stats_before_midnight": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_record_heating_stats_before_midnight": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_record_heating_stats_with_none_stats": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_record_heating_stats_with_none_stats": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_first_call_no_energy": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_update_heating_stats_first_call_no_energy": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_heater_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_update_heating_stats_heater_off": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_heater_on_valid_data": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_update_heating_stats_heater_on_valid_data": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_with_measurement_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_update_heating_stats_with_measurement_error": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_update_heating_stats_with_none_stats_opt": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_update_heating_stats_with_none_stats_opt": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_temperature_gradient_calculation": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient::test_temperature_gradient_calculation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_actuator_off_resets_state": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_actuator_off_resets_state": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_duration_short_no_action": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_duration_short_no_action": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_gradient_correct_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_gradient_correct_negative": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_gradient_correct_positive": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_gradient_correct_positive": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_gradient_incorrect_negative_expected": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_gradient_incorrect_negative_expected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_gradient_incorrect_positive_expected": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_gradient_incorrect_positive_expected": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_initial_start_time_set": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_initial_start_time_set": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_monitor_deactivated": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_monitor_deactivated": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_recovery_resets_inhibition": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_temperature_gradient_monitor::test_recovery_resets_inhibition": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_50_percent": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_50_percent": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_high_inside_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_high_inside_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_stops_starts_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_messaging_stops_starts_ventilation": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_actuation_with_device_scheduler_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_actuation_with_device_scheduler_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_heating_with_measured_temperature_low_inside_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_heating::test_heating_with_measured_temperature_low_inside_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_block_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_block_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_gradient_monitoring_disables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_gradient_monitoring_disables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_reset_errors_enables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_reset_errors_enables_actuator": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_decreased_set_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_decreased_set_values": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_high_with_blocking_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_high_with_blocking_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_high_without_blocking_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_high_without_blocking_mutex": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_50_percent": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_50_percent": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_high_within_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_high_within_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_ventilation_with_measured_temperature_low_within_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "thermal::test_ventilation::test_ventilation_with_measured_temperature_low_within_interval": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_cannot_open_file_in_readonly_directory": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_logger::test_cannot_open_file_in_readonly_directory": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_parent_directory_does_not_exist": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_logger::test_parent_directory_does_not_exist": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_parent_is_a_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_logger::test_parent_is_a_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_path_is_a_directory": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_logger::test_path_is_a_directory": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_publish_pid": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_publish_pid::test_publish_pid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_publish_pid_file_already_contains_pid": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_publish_pid::test_publish_pid_file_already_contains_pid": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_publish_pid_invalid_content_pid_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_publish_pid::test_publish_pid_invalid_content_pid_file": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_signal_handling": {
+      "result": "passed",
+      "message": ""
+    },
+    "utilities::test_signal_handler::test_signal_handling": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_empty_deactivation_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_new_fails_with_empty_deactivation_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_empty_filename": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_new_fails_with_empty_filename": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_empty_heartbeat": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_new_fails_with_empty_heartbeat": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_identical_messages": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_new_fails_with_identical_messages": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_new_fails_with_zero_heartbeat_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_new_fails_with_zero_heartbeat_duration": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_watchdog_check_heartbeat_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_watchdog_check_heartbeat_message": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_watchdog_execute_petting": {
+      "result": "passed",
+      "message": ""
+    },
+    "watchmen::test_watchdog::test_watchdog_execute_petting": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_check_volume_count_time_limits": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_check_volume_count_time_limits": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_blocked_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_blocked_by_schedule": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_conditions_error_get_historic_data_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_conditions_error_get_historic_data_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_messaging_stops_starts_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_messaging_stops_starts_refill": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_process_external_request_empty_channel": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_process_external_request_empty_channel": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_initial_waiting_time": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_initial_waiting_time": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_conditions_error_sql_update_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_conditions_error_sql_update_failed": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_process_external_request_reset_all_errors_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_process_external_request_reset_all_errors_command": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_trigger_water_injection": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_trigger_water_injection": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_receive_from_schedule_check_receives_response_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill_channels::test_receive_from_schedule_check_receives_response_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_to_monitor_sends_view_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill_channels::test_send_to_monitor_sends_view_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_send_to_schedule_check_sends_command_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill_channels::test_send_to_schedule_check_sends_command_and_increments_counter": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_trigger_water_injection_switch_stuck_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_trigger_water_injection_switch_stuck_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_immediate_switch_high_and_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_immediate_switch_high_and_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_conditions_historic_data_error_switch_stuck_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_conditions_historic_data_error_switch_stuck_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_refill_trigger_water_injection_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_refill::test_refill_trigger_water_injection_with_mutex_blocked": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_immediate_switch_high_with_invalid_true": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_immediate_switch_high_with_invalid_true": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_immediate_switch_high_no_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_immediate_switch_high_no_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_quit_signal": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_delayed_switch_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_delayed_switch_high": {
+      "result": "passed",
+      "message": ""
+    },
+    "test_water_injection_switch_stuck_low": {
+      "result": "passed",
+      "message": ""
+    },
+    "water::test_water_injection::test_water_injection_switch_stuck_low": {
+      "result": "passed",
+      "message": ""
+    }
+  }
+}
