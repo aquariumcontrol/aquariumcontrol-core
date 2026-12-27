@@ -119,6 +119,28 @@ Summary Counts
 
 * **Unit tests** (``TC__core_utest__*``): :need_count:`type == 'test_case' and repo == 'aquariumcontrol-core' and test_level == 'unit'`
 * **Integration tests** (``TC__core_itest__*``): :need_count:`type == 'test_case' and repo == 'aquariumcontrol-core' and test_level == 'integration'`
+* **Manual bench tests** (``TC__core_manual__*``): :need_count:`type == 'test_case' and repo == 'aquariumcontrol-core' and test_level == 'manual'`
+
+Manual Hardware Bench Verification
+----------------------------------
+
+.. test_case:: Manual Bench Test — Commissioning TUI Sensor & Relay Verification
+   :id: TC__core_manual__commissioning_tui
+   :repo: aquariumcontrol-core
+   :test_level: manual
+   :framework: manual
+   :name: manual_commissioning_tui
+   :result: not_run
+   :fully_verifies: SW_REQ__tools__commissioning_tui
+   :tags: core_manual
+   :version: 1
+
+   With ``aquarium_control.service`` stopped and live pumps/heater disconnected
+   or supervised on the bench, launch ``sudo aquarium_commissioning`` using the
+   target TOML configuration (see :doc:`/operations/commissioning`). Verify
+   live Atlas Scientific, DS18B20, DHT22, and float-switch readouts update in
+   the TUI, toggle individual relays and confirm physical actuation and safe
+   reset, then quit cleanly and confirm all relays return to their safe state.
 
 Auto-Extracted Integration Test Cases
 -------------------------------------

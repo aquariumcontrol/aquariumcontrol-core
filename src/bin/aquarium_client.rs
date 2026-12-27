@@ -290,3 +290,90 @@ fn main() {
     #[cfg(not(target_os = "linux"))]
     println!("You provided the following data: {:?}", msg);
 }
+
+#[cfg(test)]
+#[cfg(not(tarpaulin_include))]
+#[cfg_attr(coverage_nightly, coverage(off))]
+mod tests {
+    use super::*;
+
+    #[test]
+    // Verifies aquarium_client parses all seven supported IPC domains into MessagingDomain values and rejects unknown domain names.
+    // [utest->SW_REQ__tools__cli_client]
+    fn test_get_domain_valid_and_invalid() {
+        assert_eq!(
+            get_domain("refill").unwrap(),
+            MessagingDomain::Refill as i32
+        );
+        assert_eq!(
+            get_domain("ventilation").unwrap(),
+            MessagingDomain::Ventilation as i32
+        );
+        assert_eq!(
+            get_domain("heating").unwrap(),
+            MessagingDomain::Heating as i32
+        );
+        assert_eq!(get_domain("feed").unwrap(), MessagingDomain::Feed as i32);
+        assert_eq!(
+            get_domain("balling").unwrap(),
+            MessagingDomain::Balling as i32
+        );
+        assert_eq!(
+            get_domain("monitors").unwrap(),
+            MessagingDomain::Monitors as i32
+        );
+        assert_eq!(
+            get_domain("watchdog").unwrap(),
+            MessagingDomain::Watchdog as i32
+        );
+        assert!(matches!(
+            get_domain("unknown"),
+            Err(AquariumClientError::UnidentifiedDomain)
+        ));
+    }
+
+    #[test]
+    // Verifies aquarium_client parses all four supported IPC command verbs (reset, stop, start, execute) and rejects unrecognized commands.
+    // [utest->SW_REQ__tools__cli_client]
+    fn test_get_cmd_valid_and_invalid() {
+        assert_eq!(get_cmd("reset").unwrap(), command_values::RESET);
+        assert_eq!(get_cmd("stop").unwrap(), command_values::STOP);
+        assert_eq!(get_cmd("start").unwrap(), command_values::START);
+        assert_eq!(get_cmd("execute").unwrap(), command_values::EXEC);
+        assert!(matches!(
+            get_cmd("reboot"),
+            Err(AquariumClientError::UnidentifiedCommand)
+        ));
+    }
+
+    #[test]
+    // Verifies aquarium_client encodes parsed domain, command, and numeric parameters into the shared binary IPC Message payload and round-trips through Message::from_bytes.
+    // [utest->SW_REQ__tools__cli_client]
+    fn test_encode_ipc_message_from_cli_args() {
+        let mut msg = Message::new();
+        msg.domain = get_domain("feed").unwrap();
+        msg.command = get_cmd("execute").unwrap();
+        msg.command_param1 = 4;
+        msg.command_param2 = 0;
+
+        let encoded = msg.to_bytes();
+        let decoded = Message::from_bytes(&encoded).expect("IPC message should decode cleanly");
+        assert_eq!(decoded.domain, MessagingDomain::Feed as i32);
+        assert_eq!(decoded.command, command_values::EXEC);
+        assert_eq!(decoded.command_param1, 4);
+        assert_eq!(decoded.command_param2, 0);
+    }
+
+    #[test]
+    // Verifies read_config_file loads an explicitly provided aquarium_control TOML configuration file and populates PID and platform messaging settings.
+    // [utest->SW_REQ__tools__cli_client]
+    fn test_read_config_file_explicit_path() {
+        let config = read_config_file(Some(
+            "config/aquarium_control_test_generic.toml".to_string(),
+        ));
+        assert!(!config.publish_pid.pid_filename.is_empty());
+        assert!(!config.sql_interface.db_name.is_empty());
+        #[cfg(target_os = "linux")]
+        assert!(!config.messaging.mq_filename.is_empty());
+    }
+}
