@@ -2617,6 +2617,7 @@ pub fn test_heating_with_measured_temperature_low_with_mutex_blocked() {
 }
 
 #[test]
+// Verifies record_heating_stats does not trigger a database transfer before midnight, leaving the active HeatingStatsEntry unchanged.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #73.
 fn test_record_heating_stats_before_midnight() {
@@ -2653,6 +2654,7 @@ fn test_record_heating_stats_before_midnight() {
 }
 
 #[test]
+// Verifies record_heating_stats transfers the accumulated HeatingStatsEntry once midnight has passed, resets the active entry's energy to 0.0, and advances midnight_instant to the next day.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #74.
 fn test_record_heating_stats_after_midnight_success() {
@@ -2704,6 +2706,7 @@ fn test_record_heating_stats_after_midnight_success() {
 }
 
 #[test]
+// Verifies record_heating_stats handles a failed daily statistics transfer after midnight by logging the error, re-initializing the active HeatingStatsEntry to 0.0, and advancing midnight_instant for the next day.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #75.
 fn test_record_heating_stats_after_midnight_with_error() {
@@ -2711,6 +2714,7 @@ fn test_record_heating_stats_after_midnight_with_error() {
     let (_config, mut heating, mut sql_interface, mut sql_interface_heating_stats) =
         prepare_heating_tests_mock_midnight_calculator(1, 75, None);
     let mut mock_transfer = HeatingStatsMockDataTransfer::new(&mut sql_interface.conn);
+    mock_transfer.simulate_error = true;
     let mut midnight_instant = Instant::now() - Duration::from_secs(1);
     let original_midnight_instant = midnight_instant;
 
@@ -2732,6 +2736,10 @@ fn test_record_heating_stats_after_midnight_with_error() {
         mock_transfer.transfer_counter, 1,
         "Transfer should still be attempted even if it fails"
     );
+    assert!(
+        mock_transfer.last_transferred_heating_stats_entry.is_none(),
+        "Failed transfer should not record a committed stats entry"
+    );
 
     assert!(
         heating_stats_opt.is_some(),
@@ -2747,6 +2755,7 @@ fn test_record_heating_stats_after_midnight_with_error() {
 }
 
 #[test]
+// Verifies record_heating_stats skips transfer and leaves midnight_instant unchanged when heating_stats_opt is None even after midnight has passed.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #76.
 fn test_record_heating_stats_with_none_stats() {
@@ -2783,6 +2792,7 @@ fn test_record_heating_stats_with_none_stats() {
 }
 
 #[test]
+// Verifies update_heating_stats accumulates heater energy proportional to heater_power and elapsed time, increments runtime, and updates water and ambient temperature averages when the heater is ON with valid sensor readings.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #77.
 fn test_update_heating_stats_heater_on_valid_data() {
@@ -2825,6 +2835,7 @@ fn test_update_heating_stats_heater_on_valid_data() {
 }
 
 #[test]
+// Verifies update_heating_stats records zero energy while still updating the water temperature average and sample counter when the heater is OFF.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #78.
 fn test_update_heating_stats_heater_off() {
@@ -2857,6 +2868,7 @@ fn test_update_heating_stats_heater_off() {
 }
 
 #[test]
+// Verifies update_heating_stats still accumulates heater energy when measurement_error is true while ignoring invalid temperature values and leaving temperature averages and counters unchanged.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #79.
 fn test_update_heating_stats_with_measurement_error() {
@@ -2935,6 +2947,7 @@ fn test_update_heating_stats_first_call_no_energy() {
 }
 
 #[test]
+// Verifies update_heating_stats is a safe no-op and keeps heating_stats_opt as None when no active HeatingStatsEntry is initialized.
 // [itest->SW_REQ__thermal__connect_heating_stats]
 // Test case uses test database #80.
 fn test_update_heating_stats_with_none_stats_opt() {
@@ -2960,6 +2973,7 @@ fn test_update_heating_stats_with_none_stats_opt() {
 }
 
 #[test]
+// Verifies the heating temperature gradient monitor switches off and disables the heater when a positive gradient drops to 0.0 for longer than max_time_actuator_effect_monitor while heating is active.
 // Test case uses test database #81.
 // [itest->SW_REQ__thermal__temperature_gradient_monitor]
 pub fn test_heating_gradient_monitoring_disables_actuator() {
@@ -3135,6 +3149,7 @@ pub fn test_heating_gradient_monitoring_disables_actuator() {
 }
 
 #[test]
+// Verifies a heater disabled by prior error latching stays OFF below the heating threshold until a ResetAllErrors IPC command is received, after which heating resumes ON.
 // [itest->SW_REQ__thermal__heater_heating]
 // Test case uses test database #82.
 pub fn test_heating_reset_errors_enables_actuator() {

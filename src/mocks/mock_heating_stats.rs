@@ -21,6 +21,8 @@ pub mod tests {
         pub heating_stats_entry: HeatingStatsEntry,
         pub transfer_counter: u32,
         pub last_transferred_heating_stats_entry: Option<HeatingStatsEntry>,
+        /// When true, `transfer_heating_stats` increments `transfer_counter` and returns an error.
+        pub simulate_error: bool,
     }
 
     impl HeatingStatsMockDataTransfer {
@@ -42,6 +44,7 @@ pub mod tests {
                 heating_stats_entry: HeatingStatsEntry::new(conn),
                 transfer_counter: 0,
                 last_transferred_heating_stats_entry: None,
+                simulate_error: false,
             }
         }
     }
@@ -67,13 +70,22 @@ pub mod tests {
             heating_stats_entry: HeatingStatsEntry,
             _sql_interface_heating: &mut SqlInterfaceHeatingStats,
         ) -> Result<(), SqlInterfaceError> {
+            self.transfer_counter += 1;
+            if self.simulate_error {
+                return Err(SqlInterfaceError::InsertHeatingStatsEntryFailure {
+                    location: module_path!().to_string(),
+                    query: "mock transfer_heating_stats".to_string(),
+                    source: mysql::Error::IoError(std::io::Error::other(
+                        "simulated heating stats transfer error",
+                    )),
+                });
+            }
             self.heating_stats_entry_previous = self.heating_stats_entry.clone();
             self.heating_stats_entry = heating_stats_entry.clone();
             self.last_transferred_heating_stats_entry = Some(heating_stats_entry);
             println!("Heating: Received command to transfer mock data to SQL database:");
             println!("=== Previous ===\n {}", self.heating_stats_entry_previous);
             println!("=== Current ===\n {}", self.heating_stats_entry);
-            self.transfer_counter += 1;
             Ok(())
         }
     }
