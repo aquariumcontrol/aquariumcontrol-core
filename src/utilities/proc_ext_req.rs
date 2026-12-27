@@ -275,6 +275,7 @@ impl ProcessExternalRequestTrait for Refill {
                                 "Received reset command for errors of refill control."
                             );
                             self.refill_errors.reset_all_errors();
+                            self.record_error_reset();
                             (false, false)
                         }
                         _ => {

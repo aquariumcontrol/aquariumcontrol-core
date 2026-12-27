@@ -197,6 +197,11 @@ pub struct Refill {
 
     /// The last monitor view sent, to avoid sending redundant data.
     last_sent_monitor_view: Option<RefillMonitorView>,
+
+    /// Timestamp of the most recent external `ResetAllErrors` command.
+    /// Waives `min_interval_last_refill` for at most one refill cycle within
+    /// the grace window while keeping all other overfill limits enforced.
+    pub last_error_reset: Option<Instant>,
 }
 
 impl Refill {
@@ -241,6 +246,7 @@ impl Refill {
             last_ping_instant: Instant::now(),
             database_ping_interval,
             last_sent_monitor_view: None,
+            last_error_reset: None,
             locks_info_check: Default::default(),
             locks_error_read: Default::default(),
         }
@@ -280,9 +286,51 @@ impl Refill {
             last_ping_instant: Instant::now(),
             database_ping_interval: Duration::from_secs(1000),
             last_sent_monitor_view: None,
+            last_error_reset: None,
             locks_info_check: Default::default(),
             locks_error_read: Default::default(),
         }
+    }
+
+    /// Records the timestamp of an operator-initiated `ResetAllErrors` command.
+    ///
+    /// Arming `last_error_reset` allows the next refill cycle within the grace
+    /// window to bypass `min_interval_last_refill` once, while keeping per-cycle,
+    /// hourly, 24-hour, and schedule safeguards active.
+    pub fn record_error_reset(&mut self) {
+        self.last_error_reset = Some(Instant::now());
+    }
+
+    /// Computes the grace window during which a recent `ResetAllErrors` command
+    /// may waive `min_interval_last_refill`.
+    ///
+    /// Uses `max(2 * check_interval, 60)` seconds so at least one full control
+    /// cycle always observes the reset without requiring an extra configuration
+    /// parameter, while automatically expiring unused resets.
+    fn error_reset_grace_window(&self) -> Duration {
+        Duration::from_secs(self.config.check_interval.saturating_mul(2).max(60))
+    }
+
+    /// Returns `true` if an operator error reset occurred within the active grace window.
+    ///
+    /// Used by `check_volume_count_time_limits` to waive `min_interval_last_refill`
+    /// for one manual recovery increment without bypassing per-cycle, hourly, or
+    /// 24-hour overfill limits.
+    fn is_recent_error_reset(&self) -> bool {
+        let grace = self.error_reset_grace_window();
+        self.last_error_reset
+            .map(|ts| ts.elapsed() < grace)
+            .unwrap_or(false)
+    }
+
+    /// Clears the armed `last_error_reset` timestamp after a refill has executed
+    /// or once the grace window has expired.
+    ///
+    /// Ensures each manual recovery increment requires an explicit operator
+    /// `ResetAllErrors` command rather than disabling `min_interval_last_refill`
+    /// across multiple consecutive cycles.
+    fn consume_error_reset_bypass(&mut self) {
+        self.last_error_reset = None;
     }
 
     /// Processes the result of a database query for a single refill statistic.
@@ -639,8 +687,14 @@ impl Refill {
             "hour",
         );
 
-        let refill_check_interval_last_refill =
-            sql_refill_data.duration_since_last_refill < self.config.min_interval_last_refill;
+        let bypass_min_interval = self.is_recent_error_reset();
+        if !bypass_min_interval {
+            // Clear any expired reset timestamp so it does not linger.
+            self.consume_error_reset_bypass();
+        }
+
+        let refill_check_interval_last_refill = !bypass_min_interval
+            && sql_refill_data.duration_since_last_refill < self.config.min_interval_last_refill;
         if refill_check_interval_last_refill {
             // [impl->SW_REQ__water__log_flood_protection]
             if !self.lock_info_refill_check_interval_last_refill {
@@ -907,6 +961,9 @@ impl Refill {
                                 .await;
 
                             water_injected = true;
+                            // Consume the one-shot reset bypass so the next increment
+                            // still requires an explicit operator ResetAllErrors command.
+                            self.consume_error_reset_bypass();
 
                             {
                                 // internal scope to limit lifetime of mutex lock
@@ -975,6 +1032,7 @@ impl Refill {
             );
 
             // skip further waiting if the quit command has been received during refilling
+            let mut woke_early_for_reset = false;
             if !quit_command_received {
                 // wait for the configured time period before rechecking the sensor signal
                 // check for external requests while waiting
@@ -988,6 +1046,7 @@ impl Refill {
                         }
                     }
 
+                    let prev_error_reset = self.last_error_reset;
                     (
                         quit_command_received,
                         start_command_received,
@@ -1008,6 +1067,13 @@ impl Refill {
                     if quit_command_received {
                         break;
                     }
+                    // Wake immediately when a new ResetAllErrors arrives so the operator
+                    // does not have to wait out the remaining check_interval sleep.
+                    if self.last_error_reset.is_some() && self.last_error_reset != prev_error_reset
+                    {
+                        woke_early_for_reset = true;
+                        break;
+                    }
                     tokio::time::sleep(sleep_duration_hundred_millis).await;
 
                     self.check_timing_and_ping_database(
@@ -1021,9 +1087,14 @@ impl Refill {
 
             start_time = Instant::now();
 
+            let elapsed_cycle_secs = if woke_early_for_reset {
+                (i / MILLIS_PER_SEC).min(self.config.check_interval)
+            } else {
+                self.config.check_interval
+            };
             refill_stats_data.duration_since_last_refill = refill_stats_data
                 .duration_since_last_refill
-                .saturating_add(self.config.check_interval);
+                .saturating_add(elapsed_cycle_secs);
         }
 
         // The application received the request to terminate. That is why the loop was left.
@@ -1653,5 +1724,312 @@ pub mod tests {
             ..too_soon
         };
         assert!(!refill.check_volume_count_time_limits(&allowed, &mut channels));
+    }
+
+    #[test]
+    // Verifies a recent ResetAllErrors command waives min_interval_last_refill once and re-enforces it once consumed.
+    // [utest->SW_REQ__water__limit_min_refill_interval]
+    // [utest->SW_REQ__water__remote_reset_errors]
+    fn test_min_interval_bypassed_after_recent_error_reset_and_consumed() {
+        use crate::utilities::channel_content::InternalCommand;
+        use crate::utilities::proc_ext_req::ProcessExternalRequestTrait;
+
+        let mut refill = Refill::new(
+            make_unit_test_refill_config(),
+            std::time::Duration::from_secs(60),
+        );
+        let (mut tx_msg, rx_msg) = crate::launch::channels::channel::<InternalCommand>(4, false);
+        let mut channels = make_unit_test_refill_channels();
+        channels.rx_refill_from_messaging = rx_msg;
+
+        let too_soon = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 15,
+            refill_volume_last_24h: 0.5,
+            refill_count_last_24h: 1,
+            refill_volume_last_hour: 0.5,
+            refill_count_last_hour: 1,
+        };
+
+        // Without an error reset, min_interval_last_refill inhibits the refill.
+        assert!(refill.check_volume_count_time_limits(&too_soon, &mut channels));
+
+        // Sending ResetAllErrors clears latched errors and arms the one-shot bypass.
+        refill.refill_errors.error_switch_stuck_low = true;
+        tx_msg.send(InternalCommand::ResetAllErrors).unwrap();
+        let (quit, start, stop) = refill.process_external_request(
+            &mut channels.rx_refill_from_signal_handler,
+            Some(&mut channels.rx_refill_from_messaging),
+        );
+        assert!(!quit && !start && !stop);
+        assert!(!refill.refill_errors.error_switch_stuck_low);
+        assert!(refill.last_error_reset.is_some());
+
+        // Min interval is waived while the reset is fresh.
+        assert!(!refill.check_volume_count_time_limits(&too_soon, &mut channels));
+
+        // Consuming the bypass restores min_interval_last_refill enforcement.
+        refill.consume_error_reset_bypass();
+        assert!(refill.last_error_reset.is_none());
+        assert!(refill.check_volume_count_time_limits(&too_soon, &mut channels));
+    }
+
+    #[test]
+    // Verifies an expired ResetAllErrors timestamp does not bypass min_interval_last_refill and is automatically cleared.
+    // [utest->SW_REQ__water__limit_min_refill_interval]
+    fn test_min_interval_not_bypassed_after_expired_error_reset() {
+        let mut refill = Refill::new(
+            make_unit_test_refill_config(),
+            std::time::Duration::from_secs(60),
+        );
+        let mut channels = make_unit_test_refill_channels();
+
+        // Grace window is max(2 * 10, 60) = 60s; simulate an older reset timestamp.
+        refill.last_error_reset =
+            std::time::Instant::now().checked_sub(std::time::Duration::from_secs(120));
+
+        let too_soon = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 15,
+            refill_volume_last_24h: 0.5,
+            refill_count_last_24h: 1,
+            refill_volume_last_hour: 0.5,
+            refill_count_last_hour: 1,
+        };
+
+        assert!(refill.check_volume_count_time_limits(&too_soon, &mut channels));
+        assert!(
+            refill.last_error_reset.is_none(),
+            "Expired reset timestamp should be cleared"
+        );
+    }
+
+    #[test]
+    // Verifies hourly and 24-hour volume/count overfill limits remain enforced even immediately after ResetAllErrors.
+    // [utest->SW_REQ__water__limit_refill_hourly]
+    // [utest->SW_REQ__water__limit_refill_24h]
+    fn test_hourly_and_24h_limits_still_enforced_after_error_reset() {
+        let mut refill = Refill::new(
+            make_unit_test_refill_config(),
+            std::time::Duration::from_secs(60),
+        );
+        let mut channels = make_unit_test_refill_channels();
+        refill.record_error_reset();
+
+        let hourly_vol_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 10,
+            refill_volume_last_24h: 2.0,
+            refill_count_last_24h: 2,
+            refill_volume_last_hour: 1.6,
+            refill_count_last_hour: 1,
+        };
+        assert!(refill.check_volume_count_time_limits(&hourly_vol_exceeded, &mut channels));
+
+        let hourly_cnt_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 10,
+            refill_volume_last_24h: 2.0,
+            refill_count_last_24h: 3,
+            refill_volume_last_hour: 1.0,
+            refill_count_last_hour: 3,
+        };
+        assert!(refill.check_volume_count_time_limits(&hourly_cnt_exceeded, &mut channels));
+
+        let daily_vol_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 10,
+            refill_volume_last_24h: 5.5,
+            refill_count_last_24h: 2,
+            refill_volume_last_hour: 0.5,
+            refill_count_last_hour: 1,
+        };
+        assert!(refill.check_volume_count_time_limits(&daily_vol_exceeded, &mut channels));
+
+        let daily_cnt_exceeded = crate::water::refill_stats_data::RefillStatsData {
+            duration_since_last_refill: 10,
+            refill_volume_last_24h: 2.0,
+            refill_count_last_24h: 11,
+            refill_volume_last_hour: 0.5,
+            refill_count_last_hour: 1,
+        };
+        assert!(refill.check_volume_count_time_limits(&daily_cnt_exceeded, &mut channels));
+    }
+
+    #[tokio::test]
+    // Verifies Refill::execute wakes early from its check_interval sleep on ResetAllErrors, bypasses min_interval_last_refill once to inject water, and consumes the bypass afterwards.
+    // [utest->SW_REQ__water__limit_min_refill_interval]
+    // [utest->SW_REQ__water__remote_reset_errors]
+    async fn test_execute_wakes_early_on_reset_and_consumes_bypass() {
+        use crate::database::pingable::Pingable;
+        use crate::database::sql_interface_refill::{
+            DatabaseInterfaceRefillTrait, DatabaseRefillErrorCode,
+        };
+        use crate::sensors::tank_level_switch::TankLevelSwitchSignals;
+        use crate::utilities::channel_content::InternalCommand;
+        use crate::water::refill_error_states::RefillErrorStates;
+        use crate::water::refill_status::RefillStatus;
+        use crate::water::water_injection::WaterInjectionTrait;
+        use chrono::NaiveDateTime;
+        use std::sync::{Arc, Mutex};
+        use std::time::{Duration, Instant};
+
+        /// In-memory stub returning a recent last-refill duration shorter than `min_interval_last_refill`.
+        struct StubSqlRefill {
+            duration_since_last: u64,
+        }
+        impl Pingable for StubSqlRefill {
+            fn ping(&mut self) {}
+        }
+        impl DatabaseInterfaceRefillTrait for StubSqlRefill {
+            fn get_duration_since_last_refill(&mut self) -> Result<u64, SqlInterfaceError> {
+                Ok(self.duration_since_last)
+            }
+            fn get_positive_integer_value_from_database(
+                &mut self,
+                _q: &str,
+            ) -> Result<u64, SqlInterfaceError> {
+                Ok(1)
+            }
+            fn check_empty(&mut self) -> Result<u64, SqlInterfaceError> {
+                Ok(1)
+            }
+            fn get_refill_count_of_last_hour(&mut self) -> Result<u64, SqlInterfaceError> {
+                Ok(1)
+            }
+            fn get_refill_count_of_last_24h(&mut self) -> Result<u64, SqlInterfaceError> {
+                Ok(1)
+            }
+            fn get_refill_volume_of_last_24h(&mut self) -> Result<f64, SqlInterfaceError> {
+                Ok(0.5)
+            }
+            fn get_refill_volume_of_last_hour(&mut self) -> Result<f64, SqlInterfaceError> {
+                Ok(0.5)
+            }
+            fn insert_refill_event(
+                &mut self,
+                _ts: NaiveDateTime,
+                _dur: f64,
+                _vol: f64,
+                _err: DatabaseRefillErrorCode,
+            ) -> Result<(), SqlInterfaceError> {
+                Ok(())
+            }
+        }
+
+        /// Minimal stub WaterInjectionTrait counting invocations without touching relays.
+        struct CountingWaterInjection {
+            count: Arc<Mutex<usize>>,
+        }
+        impl WaterInjectionTrait for CountingWaterInjection {
+            async fn inject_water(
+                &mut self,
+                _refill_channels: &mut crate::water::refill_channels::RefillChannels,
+                _refill_errors: &mut RefillErrorStates,
+                _sql_interface_refill: &mut Box<dyn DatabaseInterfaceRefillTrait + Sync + Send>,
+                _mutex_tank_level_switch: &Arc<Mutex<TankLevelSwitchSignals>>,
+                _mutex_device_scheduler_refill: &Arc<tokio::sync::Mutex<i32>>,
+            ) -> bool {
+                *self.count.lock().unwrap() += 1;
+                false
+            }
+        }
+
+        let mut cfg = make_unit_test_refill_config();
+        cfg.check_interval = 30; // Long sleep interval to prove early wakeup
+        cfg.min_interval_last_refill = 300;
+        let mut refill = Refill::new(cfg, Duration::from_secs(600));
+
+        let (tx_mon, _rx_mon) = crate::launch::channels::channel(8, false);
+        let (tx_relay, _rx_relay) = crate::launch::channels::channel::<InternalCommand>(4, false);
+        let (_tx_relay_resp, rx_relay) = crate::launch::channels::channel::<bool>(4, false);
+        let (tx_sig_ack, _rx_sig_ack) = crate::launch::channels::channel::<bool>(4, false);
+        let (mut tx_sig_cmd, rx_sig_cmd) =
+            crate::launch::channels::channel::<InternalCommand>(4, false);
+        let (tx_sched_req, mut rx_sched_req) =
+            crate::launch::channels::channel::<InternalCommand>(4, false);
+        let (mut tx_sched_resp, rx_sched_resp) = crate::launch::channels::channel::<bool>(4, false);
+        let (mut tx_msg, rx_msg) = crate::launch::channels::channel::<InternalCommand>(4, false);
+
+        let mut channels = crate::water::refill_channels::RefillChannels {
+            tx_refill_to_relay_manager: tx_relay,
+            rx_refill_from_relay_manager: rx_relay,
+            tx_refill_to_signal_handler: tx_sig_ack,
+            rx_refill_from_signal_handler: rx_sig_cmd,
+            tx_refill_to_schedule_check: tx_sched_req,
+            rx_refill_from_schedule_check: rx_sched_resp,
+            rx_refill_from_messaging: rx_msg,
+            tx_refill_to_monitors: tx_mon,
+        };
+
+        // Always permit schedule checks
+        let sched_task = tokio::spawn(async move {
+            loop {
+                if rx_sched_req.try_recv().is_ok() {
+                    let _ = tx_sched_resp.send(true);
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        });
+
+        let injections = Arc::new(Mutex::new(0usize));
+        let mut water_injection = CountingWaterInjection {
+            count: injections.clone(),
+        };
+        let tank_signals = Arc::new(Mutex::new(TankLevelSwitchSignals {
+            tank_level_switch_position: false,
+            tank_level_switch_position_stabilized: false, // LOW -> refill needed
+            tank_level_switch_invalid: false,
+        }));
+        let refill_status = Arc::new(Mutex::new(RefillStatus::default()));
+        let device_mutex = Arc::new(tokio::sync::Mutex::new(0i32));
+        let sql_stub: Box<dyn DatabaseInterfaceRefillTrait + Sync + Send> =
+            Box::new(StubSqlRefill {
+                duration_since_last: 10, // Far below min_interval_last_refill (300s)
+            });
+
+        let refill_handle = tokio::spawn(async move {
+            refill
+                .execute(
+                    device_mutex,
+                    &mut channels,
+                    &mut water_injection,
+                    tank_signals,
+                    refill_status,
+                    sql_stub,
+                    false,
+                )
+                .await;
+            refill
+        });
+
+        // Allow first cycle to run and enter the 30s sleep without injecting (blocked by min_interval).
+        tokio::time::sleep(Duration::from_millis(250)).await;
+        assert_eq!(*injections.lock().unwrap(), 0);
+
+        // Send ResetAllErrors: controller should wake well before 30s and inject once.
+        let reset_sent = Instant::now();
+        tx_msg.send(InternalCommand::ResetAllErrors).unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while *injections.lock().unwrap() == 0 && Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert_eq!(
+            *injections.lock().unwrap(),
+            1,
+            "Expected exactly one refill after ResetAllErrors"
+        );
+        assert!(
+            reset_sent.elapsed() < Duration::from_secs(3),
+            "Expected early wakeup well before 30s check_interval"
+        );
+
+        // Shut down cleanly and confirm the one-shot bypass was consumed.
+        tx_sig_cmd.send(InternalCommand::Quit).unwrap();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        tx_sig_cmd.send(InternalCommand::Terminate).unwrap();
+
+        let finished_refill = refill_handle.await.unwrap();
+        sched_task.abort();
+        assert!(
+            finished_refill.last_error_reset.is_none(),
+            "One-shot bypass must be cleared after refill executes"
+        );
     }
 }

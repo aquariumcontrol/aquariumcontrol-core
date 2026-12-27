@@ -210,7 +210,10 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :version: 1
 
    The refill controller shall inhibit subsequent refill operations if the elapsed time
-   since the previous refill is shorter than ``min_interval_last_refill``.
+   since the previous refill is shorter than ``min_interval_last_refill``, unless a
+   one-shot operator ``ResetAllErrors`` command was received within the active reset
+   grace window (``max(2 * check_interval, 60)`` seconds) and has not yet been consumed
+   by a refill cycle.
 
 .. sw_req:: Startup Data Recovery
    :id: SW_REQ__water__startup_data_recovery
@@ -358,8 +361,10 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :version: 1
 
    Upon receiving a remote ``ResetAllErrors`` command from the messaging dispatcher, the
-   refill controller shall clear latched refill error states so normal monitoring can
-   resume.
+   refill controller shall clear latched refill error states, wake promptly from its
+   cycle sleep interval, and arm a one-shot, grace-window-bounded waiver of
+   ``min_interval_last_refill`` so the next manual recovery increment can execute
+   immediately while all per-cycle, hourly, and 24-hour limits remain enforced.
 
 .. sw_req:: Report Refill Diagnostic Status to Monitors
    :id: SW_REQ__water__monitor_reporting
