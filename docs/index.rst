@@ -1,6 +1,6 @@
-=========================
-aquariumcontrol-core Docs
-=========================
+================
+Core Application
+================
 
 Component-level documentation, software requirements (``sw_req``), and
 auto-extracted Rust code/test traceability artifacts for ``aquariumcontrol-core``.

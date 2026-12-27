@@ -1,6 +1,6 @@
-================================
-aquariumcontrol-core Components
-================================
+===========================
+Core Application Components
+===========================
 
 Software module (``sw_mod`` / ``MOD__``) and component inventory (``comp`` / ``COMP__``)
 for the Rust ``aquariumcontrol-core`` repository. Each software requirement (``sw_req``)

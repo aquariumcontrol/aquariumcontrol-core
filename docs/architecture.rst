@@ -1,6 +1,6 @@
-=================================
-aquariumcontrol-core Architecture
-=================================
+=============================
+Core Application Architecture
+=============================
 
 Component-level architecture views (``comp_arc`` / ``COMP_ARC__``) detailing
 the internal concurrency topology and safety-critical state machines of

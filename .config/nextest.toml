@@ -1,0 +1,5 @@
+# Automatically export JUnit XML on every `cargo nextest run` invocation
+# Output path: target/nextest/default/junit.xml
+[profile.default.junit]
+path = "junit.xml"
+report-name = "aquariumcontrol-core"
