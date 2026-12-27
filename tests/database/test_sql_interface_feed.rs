@@ -214,7 +214,8 @@ fn test_sql_interface_feed_new() {
     println!("* Succeeded: Initialization fails when connection is killed.");
 }
 
-/// [itest->SW_REQ__food__read_profiles]
+// Verifies reading feed profiles and individual feed phases from MariaDB, including empty-table error handling and retrieving an inserted profile's phase configuration.
+// [itest->SW_REQ__food__read_profiles]
 #[test]
 pub fn test_sql_interface_feed_profiles() {
     let config: ConfigData = read_config_file_with_test_database(

@@ -889,6 +889,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    // Verifies RelayManager retries a transient relay actuation failure and succeeds on the second attempt within the configured retry limit.
     // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_retry_success() {
         let config = RelayManagerConfig {
@@ -916,6 +917,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    // Verifies RelayManager returns RelayError::ActuationFailed once all configured relay actuation retry attempts fail.
     // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_all_attempts_fail() {
         let config = RelayManagerConfig {
@@ -942,6 +944,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    // Verifies RelayManager flushes the serial buffer after a checksum mismatch error and succeeds on the subsequent retry attempt.
     // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_checksum_flush_success() {
         let config = RelayManagerConfig {
@@ -973,6 +976,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    // Verifies RelayManager returns RelayError::ActuationFailed when serial buffer flushing fails after a checksum mismatch error.
     // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     async fn test_actuate_with_retries_checksum_flush_fail() {
         let config = RelayManagerConfig {
@@ -1016,6 +1020,7 @@ pub mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    // Verifies RelayManager::execute tolerates periodic Controllino heartbeat transmission failures and exits cleanly on Quit even if the signal-handler acknowledgement channel is closed.
     // [utest->SW_REQ__relays__manager_dispatch_and_retry]
     // [utest->SW_REQ__relays__controllino_heartbeat]
     async fn test_relay_manager_execute_heartbeat_and_shutdown_confirmation_failure() {

@@ -88,6 +88,7 @@ mod tests {
         }
     }
 
+    // Verifies perform_schedule_check! returns the ScheduleCheck reply and clears both send and receive log-flood locks on successful channel round-trip.
     // [utest->SW_REQ__mineral__log_flood_protection]
     // [utest->SW_REQ__thermal__log_flood_protection]
     // [utest->SW_REQ__water__log_flood_protection]
@@ -130,6 +131,7 @@ mod tests {
         );
     }
 
+    // Verifies perform_schedule_check! defaults to permitting operation and latches the send log-flood lock when the schedule request channel is disconnected.
     // [utest->SW_REQ__mineral__log_flood_protection]
     // [utest->SW_REQ__thermal__log_flood_protection]
     // [utest->SW_REQ__water__log_flood_protection]
@@ -186,6 +188,7 @@ mod tests {
         assert!(!receive_lock, "Receive lock should remain false");
     }
 
+    // Verifies perform_schedule_check! defaults to permitting operation and latches the receive log-flood lock when the schedule reply channel is disconnected.
     // [utest->SW_REQ__mineral__log_flood_protection]
     // [utest->SW_REQ__thermal__log_flood_protection]
     // [utest->SW_REQ__water__log_flood_protection]

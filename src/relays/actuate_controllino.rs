@@ -787,7 +787,8 @@ mod tests {
     use crate::utilities::config::{read_config_file, ConfigData};
 
     #[test]
-    /// [utest->SW_REQ__relays__actuate_controllino]
+    // Verifies Controllino XOR frame checksum validation accepts an intact frame and rejects frames with a corrupted first or second checksum byte.
+    // [utest->SW_REQ__relays__actuate_controllino]
     fn test_check_controllino_checksums_valid_and_invalid() {
         // Valid message content: 'S', relay 1, duration 0
         let message = ControllinoMessage::new(ControllinoMessageContent::new('S', 1, 0));

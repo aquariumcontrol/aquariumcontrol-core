@@ -569,6 +569,7 @@ mod tests {
         }
     }
 
+    // Verifies mutex access duration within the configured threshold neither raises the warning lock nor increments the violation counter.
     // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_within_limit() {
@@ -582,6 +583,7 @@ mod tests {
         assert_eq!(monitor.violation_count, 0);
     }
 
+    // Verifies exceeding the mutex access duration threshold for the first time latches the warning lock and increments the violation counter.
     // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_exceeded_first_time() {
@@ -595,7 +597,8 @@ mod tests {
         assert_eq!(monitor.violation_count, 1);
     }
 
-    /// [utest->SW_REQ__watchmen__mutex_access_duration]
+    // Verifies consecutive mutex access duration violations keep the warning lock latched and suppress duplicate violation logging.
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_exceeded_log_flood_prevention() {
         let mut monitor = TestMutexMonitor::new(10);
@@ -613,7 +616,8 @@ mod tests {
         assert_eq!(monitor.violation_count, 1);
     }
 
-    /// [utest->SW_REQ__watchmen__mutex_access_duration]
+    // Verifies a normal mutex access clears the warning lock after a violation so a subsequent violation is recorded again.
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_mutex_access_recovery() {
         let mut monitor = TestMutexMonitor::new(10);
@@ -637,7 +641,8 @@ mod tests {
         assert_eq!(monitor.violation_count, 2);
     }
 
-    /// [utest->SW_REQ__watchmen__mutex_access_duration]
+    // Verifies per-signal mutex warning locks and access duration violation flags on AtlasScientificEzo for temperature, pH, conductivity, and unsupported signals.
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_ezo_signals() {
         let mut ezo = AtlasScientificEzo::new(0x61, 100, 500, 10.0, 40.0);
@@ -675,7 +680,8 @@ mod tests {
         assert!(!ezo.get_warn_lock(&Some(&signal_other)));
     }
 
-    /// [utest->SW_REQ__watchmen__mutex_access_duration]
+    // Verifies per-signal mutex warning locks and access duration violation flags on AtlasScientificOem for temperature, pH, conductivity, and unsupported signals.
+    // [utest->SW_REQ__watchmen__mutex_access_duration]
     #[test]
     fn test_atlas_scientific_oem_signals() {
         let mut oem = AtlasScientificOem::new(0x61, 1, 100, 500, 0x07, 1.0, 4, 10.0, 40.0);
