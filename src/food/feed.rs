@@ -200,16 +200,18 @@ impl Feed {
     /// * `sql_interface_feed` - A boxed trait object representing the interface
     ///   to the SQL database for feed-specific operations. This allows for
     ///   dependency injection and mock implementations during testing.
+    /// * `aborted` - `false` if the feed operation completed normally, `true` if interrupted or failed.
+    /// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
     ///
     /// # Returns
     /// An empty Ok() or Err() depending on result of the logging operation.
-    /// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
     ///
     /// [impl->SW_REQ__food__log_database]
     fn log_feed_operation(
         &mut self,
         feed_profile: FeedProfile,
         sql_interface_feed: &mut Box<dyn DatabaseInterfaceFeedTrait + Sync + Send>,
+        aborted: bool,
         is_multi_thread: bool,
     ) -> Result<(), ()> {
         let mut action = || {
@@ -234,6 +236,7 @@ impl Feed {
                 current_timestamp,
                 feed_profile.calc_feeder_runtime(),
                 feed_profile.profile_id,
+                aborted,
             ) {
                 Ok(_) => Ok(()),
                 Err(_e) => {
@@ -505,9 +508,11 @@ impl Feed {
                                         }
                                         *mutex_data = mutex_data.saturating_add(1);
 
+                                        let aborted = quit_cmd || injection_result.is_err();
                                         let logging_result = self.log_feed_operation(
                                             feed_profile,
                                             &mut sql_interface_feed,
+                                            aborted,
                                             is_multi_thread,
                                         );
                                         if logging_result.is_err() {
@@ -678,9 +683,12 @@ impl Feed {
 
                     *mutex_data = mutex_data.saturating_add(1);
 
+                    let aborted =
+                        quit_command_received_during_requested_feed || injection_result.is_err();
                     let logging_result = self.log_feed_operation(
                         feed_profile_clone,
                         &mut sql_interface_feed,
+                        aborted,
                         is_multi_thread,
                     );
 
@@ -942,6 +950,7 @@ pub mod tests {
             _timestamp: chrono::NaiveDateTime,
             _feeder_run_time: f64,
             _profile_id: i32,
+            _aborted: bool,
         ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
             Err(
                 crate::database::sql_interface_error::SqlInterfaceError::MockError(
@@ -1019,7 +1028,7 @@ pub mod tests {
         let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
         let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
             Box::new(crate::mocks::mock_sql_interface_feed::tests::MockSqlInterfaceFeed::new());
-        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false);
+        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false);
         assert_eq!(res, Err(()));
     }
 
@@ -1032,8 +1041,96 @@ pub mod tests {
         let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
         let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
             Box::new(MockSqlInterfaceFeedInsertError);
-        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false);
+        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false);
         assert_eq!(res, Err(()));
+    }
+
+    #[test]
+    // Verifies log_feed_operation forwards both false and true aborted flags to insert_feed_event.
+    /// [utest->SW_REQ__food__log_database]
+    fn test_log_feed_operation_forwards_aborted_flag() {
+        struct RecordingSqlInterfaceFeed {
+            recorded_aborted: std::sync::Arc<std::sync::Mutex<Vec<bool>>>,
+        }
+        impl crate::database::pingable::Pingable for RecordingSqlInterfaceFeed {
+            fn ping(&mut self) {}
+        }
+        impl DatabaseInterfaceFeedTrait for RecordingSqlInterfaceFeed {
+            fn get_current_timestamp(
+                &mut self,
+            ) -> Result<
+                chrono::NaiveDateTime,
+                crate::database::sql_interface_error::SqlInterfaceError,
+            > {
+                Ok(chrono::NaiveDateTime::default())
+            }
+            fn get_past_feed_schedule_entries_from_database(
+                &mut self,
+            ) -> Result<
+                Option<Vec<crate::food::feed_schedule_entry::FeedScheduleEntry>>,
+                crate::database::sql_interface_error::SqlInterfaceError,
+            > {
+                Ok(None)
+            }
+            fn insert_feed_event(
+                &mut self,
+                _timestamp: chrono::NaiveDateTime,
+                _feeder_run_time: f64,
+                _profile_id: i32,
+                aborted: bool,
+            ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
+                self.recorded_aborted.lock().unwrap().push(aborted);
+                Ok(())
+            }
+            fn get_single_feed_profile_from_database(
+                &mut self,
+                _profile_id: i32,
+            ) -> Result<
+                crate::food::feed_profile::FeedProfile,
+                crate::database::sql_interface_error::SqlInterfaceError,
+            > {
+                Err(
+                    crate::database::sql_interface_error::SqlInterfaceError::MockError(
+                        "unused".to_string(),
+                    ),
+                )
+            }
+            fn update_feed_schedule_entries_in_database(
+                &mut self,
+                _entries: &mut Vec<crate::food::feed_schedule_entry::FeedScheduleEntry>,
+            ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
+                Ok(())
+            }
+            #[cfg(feature = "test-utils")]
+            fn insert_feed_schedule_entry(
+                &mut self,
+                _timestamp: chrono::NaiveDateTime,
+                _profile_id: i32,
+                _is_weekly: bool,
+                _is_daily: bool,
+            ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
+                Ok(())
+            }
+        }
+
+        let config: ConfigData =
+            read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
+        let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
+        let recorded = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
+            Box::new(RecordingSqlInterfaceFeed {
+                recorded_aborted: std::sync::Arc::clone(&recorded),
+            });
+
+        assert_eq!(
+            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false),
+            Ok(())
+        );
+        assert_eq!(
+            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, true, false),
+            Ok(())
+        );
+        assert_eq!(*recorded.lock().unwrap(), vec![false, true]);
     }
 
     #[tokio::test]

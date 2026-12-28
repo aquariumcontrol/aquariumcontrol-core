@@ -279,12 +279,13 @@ impl SqlInterfaceBalling {
     /// This function is used for testing purposes only.
     ///
     /// This function logs details of a Balling dosing operation, including the
-    /// exact time, the pump used, and the volume of fluid dispensed.
+    /// exact time, the pump used, the volume of fluid dispensed, and whether it was aborted.
     ///
     /// # Arguments
     /// * `timestamp` - The `NaiveDateTime` when the dosing event occurred.
     /// * `pump_id` - The identifier of the pump that performed the dosing.
     /// * `dosing_volume` - The volume (in milliliters) of fluid dispensed.
+    /// * `aborted` - `false` if the dosing completed normally, `true` if interrupted.
     ///
     /// # Returns
     /// An empty `Result` (`Ok(())`) if the event record was successfully inserted.
@@ -299,6 +300,7 @@ impl SqlInterfaceBalling {
         timestamp: NaiveDateTime,
         pump_id: i64,
         dosing_volume: f64,
+        aborted: bool,
     ) -> Result<(), SqlInterfaceError> {
         self.conn
             .exec_drop(
@@ -307,6 +309,7 @@ impl SqlInterfaceBalling {
                     "timestamp" => timestamp,
                     "pump_id" => pump_id,
                     "dosing_volume" => dosing_volume,
+                    "aborted" => aborted,
                 },
             )
             .unwrap();
@@ -316,12 +319,12 @@ impl SqlInterfaceBalling {
     /// Inserts a new Balling dosing event record into the SQL database using current timestamp of database.
     ///
     /// This function logs details of a Balling dosing operation, including the
-    /// exact time, the pump used, and the volume of fluid dispensed.
+    /// exact time, the pump used, the volume of fluid dispensed, and whether it was aborted.
     ///
     /// # Arguments
-    /// * `timestamp` - The `NaiveDateTime` when the dosing event occurred.
     /// * `pump_id` - The identifier of the pump that performed the dosing.
     /// * `dosing_volume` - The volume (in milliliters) of fluid dispensed.
+    /// * `aborted` - `false` if the dosing completed normally, `true` if interrupted.
     ///
     /// # Returns
     /// An empty `Result` (`Ok(())`) if the event record was successfully inserted.
@@ -335,6 +338,7 @@ impl SqlInterfaceBalling {
         &mut self,
         pump_id: i64,
         dosing_volume: f64,
+        aborted: bool,
     ) -> Result<(), SqlInterfaceError> {
         self.conn
             .exec_drop(
@@ -342,6 +346,7 @@ impl SqlInterfaceBalling {
                 params! {
                     "pump_id" => pump_id,
                     "dosing_volume" => dosing_volume,
+                    "aborted" => aborted,
                 },
             )
             .map_err(|e| SqlInterfaceError::InsertBallingEventFailure {

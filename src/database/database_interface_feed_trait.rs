@@ -68,11 +68,13 @@ pub trait DatabaseInterfaceFeedTrait: Pingable {
     /// * `timestamp` - A parameter representing `timestamp`.
     /// * `feeder_run_time` - A parameter representing `feeder_run_time`.
     /// * `profile_id` - A parameter representing `profile_id`.
+    /// * `aborted` - `false` if the feed completed normally, `true` if interrupted or failed.
     fn insert_feed_event(
         &mut self,
         timestamp: NaiveDateTime,
         feeder_run_time: f64,
         profile_id: i32,
+        aborted: bool,
     ) -> mysql::Result<(), SqlInterfaceError>;
 
     /// Retrieves the single feed profile from database.
@@ -148,12 +150,14 @@ impl DatabaseInterfaceFeedTrait for SqlInterfaceFeed {
     /// Inserts a new feed event record into the database.
     ///
     /// This function logs details about a completed feed operation, including the
-    /// timestamp, how long the feeder ran, and which feed profile was used.
+    /// timestamp, how long the feeder ran, which feed profile was used, and whether
+    /// the execution was aborted.
     ///
     /// # Arguments
     /// * `timestamp` - The `NaiveDateTime` when the feed event occurred.
     /// * `feeder_run_time` - The duration (in seconds) the feeder motor was active.
     /// * `profile_id` - The unique identifier of the feed profile that was executed.
+    /// * `aborted` - `false` if the feed completed normally, `true` if interrupted or failed.
     ///
     /// # Returns
     /// An empty `Result` (`Ok(())`) if the feed event record was successfully inserted.
@@ -167,6 +171,7 @@ impl DatabaseInterfaceFeedTrait for SqlInterfaceFeed {
         timestamp: NaiveDateTime,
         feeder_run_time: f64,
         profile_id: i32,
+        aborted: bool,
     ) -> mysql::Result<(), SqlInterfaceError> {
         self.conn
             .exec_drop::<_, _>(
@@ -175,6 +180,7 @@ impl DatabaseInterfaceFeedTrait for SqlInterfaceFeed {
                 "timestamp" => timestamp,
                 "feeder_run_time" => feeder_run_time,
                 "profile_id" => profile_id,
+                "aborted" => aborted,
                 },
             )
             .map_err(|e| SqlInterfaceError::InsertFeedEventFailure {

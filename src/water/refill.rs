@@ -1907,6 +1907,7 @@ pub mod tests {
                 _dur: f64,
                 _vol: f64,
                 _err: DatabaseRefillErrorCode,
+                _aborted: bool,
             ) -> Result<(), SqlInterfaceError> {
                 Ok(())
             }

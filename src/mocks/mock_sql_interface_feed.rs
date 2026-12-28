@@ -54,11 +54,13 @@ pub mod tests {
         /// * `timestamp` - A parameter representing `timestamp`.
         /// * `feeder_run_time` - A parameter representing `feeder_run_time`.
         /// * `profile_id` - A parameter representing `profile_id`.
+        /// * `aborted` - A parameter representing `aborted`.
         fn insert_feed_event(
             &mut self,
             _timestamp: NaiveDateTime,
             _feeder_run_time: f64,
             _profile_id: i32,
+            _aborted: bool,
         ) -> Result<(), SqlInterfaceError> {
             Err(SqlInterfaceError::MockError(module_path!().to_string()))
         }

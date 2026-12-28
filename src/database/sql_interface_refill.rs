@@ -104,12 +104,14 @@ pub trait DatabaseInterfaceRefillTrait: Pingable {
     /// * `duration` - A parameter representing `duration`.
     /// * `volume` - A parameter representing `volume`.
     /// * `error_code` - A parameter representing `error_code`.
+    /// * `aborted` - `false` if the refill completed normally, `true` if interrupted or failed.
     fn insert_refill_event(
         &mut self,
         timestamp: NaiveDateTime,
         duration: f64,
         volume: f64,
         error_code: DatabaseRefillErrorCode,
+        aborted: bool,
     ) -> Result<(), SqlInterfaceError>;
 }
 
@@ -386,13 +388,14 @@ impl DatabaseInterfaceRefillTrait for SqlInterfaceRefill {
     /// Inserts a new water refill event record into the database.
     ///
     /// This function logs the details of a completed water refill operation,
-    /// including its timestamp, duration, volume, and any associated error code.
+    /// including its timestamp, duration, volume, error code, and whether it was aborted.
     ///
     /// # Arguments
     /// * `timestamp` - The `NaiveDateTime` when the refill event occurred.
     /// * `duration` - The duration (in seconds) of the refill event.
     /// * `volume` - The volume (in liters) of water dispensed during the refill.
     /// * `error_code` - A numerical code associated with the event (0 for success).
+    /// * `aborted` - `false` if the refill completed normally, `true` if interrupted or failed.
     ///
     /// # Returns
     /// An empty `Result` (`Ok(())`) if the refill event record was successfully inserted.
@@ -407,6 +410,7 @@ impl DatabaseInterfaceRefillTrait for SqlInterfaceRefill {
         duration: f64,
         volume: f64,
         error_code: DatabaseRefillErrorCode,
+        aborted: bool,
     ) -> Result<(), SqlInterfaceError> {
         self.conn
             .exec_drop::<_, _>(
@@ -416,6 +420,7 @@ impl DatabaseInterfaceRefillTrait for SqlInterfaceRefill {
                 "duration" => duration,
                 "volume" => volume,
                 "error_code" => error_code as i32,
+                "aborted" => aborted,
                 },
             )
             .map_err(|e| SqlInterfaceError::InsertRefillEventFailure {

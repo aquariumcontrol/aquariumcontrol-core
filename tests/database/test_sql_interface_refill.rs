@@ -27,6 +27,7 @@ pub struct SqlRefillEvent {
     duration: f32,
     volume: f32,
     error_code: i32,
+    aborted: bool,
 }
 
 pub struct RefillEvent {
@@ -34,6 +35,7 @@ pub struct RefillEvent {
     duration: f32,
     volume: f32,
     error_code: i32,
+    aborted: bool,
 }
 #[test]
 // This test case verifies the validation logic within the `SqlInterfaceRefill::new()` constructor.
@@ -70,6 +72,7 @@ fn test_sql_interface_refill_new() {
             1.0,
             1.0,
             DatabaseRefillErrorCode::Success,
+            false,
         )
         .expect("Test setup failed: Could not insert row.");
 
@@ -94,6 +97,7 @@ fn test_sql_interface_refill_new() {
             2.0,
             2.0,
             DatabaseRefillErrorCode::Success,
+            false,
         )
         .expect("Test setup failed: Could not insert second row.");
 
@@ -203,6 +207,7 @@ pub fn test_sql_interface_refill() {
         3.6,
         0.4,
         DatabaseRefillErrorCode::Success,
+        false,
     ) {
         Ok(_) => {}
         Err(e) => panic!("Could not insert refill event into database: {e:?}"),
@@ -275,6 +280,7 @@ pub fn test_sql_interface_refill() {
         5.0,
         0.25,
         DatabaseRefillErrorCode::StuckLowTimeout,
+        true,
     ) {
         Ok(_) => {}
         Err(e) => {
@@ -305,6 +311,7 @@ pub fn test_sql_interface_refill() {
         5.0,
         0.25,
         DatabaseRefillErrorCode::StuckLowTimeout,
+        true,
     ) {
         Ok(_) => {}
         Err(e) => {
@@ -333,11 +340,12 @@ pub fn test_sql_interface_refill() {
     // Read back refill event entry from the database
     let single_refill_event_entry_array = match sql_interface_refill.conn.query_map(
         sql_test_query_strings::SQL_QUERY_READ_REFILL_EVENT,
-        |(timestamp, duration, volume, error_code)| SqlRefillEvent {
+        |(timestamp, duration, volume, error_code, aborted)| SqlRefillEvent {
             timestamp,
             duration,
             volume,
             error_code,
+            aborted,
         },
     ) {
         Ok(c) => c,
@@ -357,6 +365,7 @@ pub fn test_sql_interface_refill() {
         duration: single_refill_event_entry_array[0].duration,
         volume: single_refill_event_entry_array[0].volume,
         error_code: single_refill_event_entry_array[0].error_code,
+        aborted: single_refill_event_entry_array[0].aborted,
     };
     assert_eq!(
         refill_event.timestamp,
@@ -365,6 +374,7 @@ pub fn test_sql_interface_refill() {
     assert_eq!(refill_event.duration, 5.0);
     assert_eq!(refill_event.volume, 0.25);
     assert_eq!(refill_event.error_code, -2);
+    assert!(refill_event.aborted);
 
     // *** Check max. number of rows detection ***
     // refill table already has three rows at this point.
@@ -382,7 +392,13 @@ pub fn test_sql_interface_refill() {
     // *** check error response when last refill timestamp is in the future ********************
     let future_timestamp = SqlInterface::get_naive_timestamp_from_past(-1, 0); // 1 hour in future
     sql_interface_refill
-        .insert_refill_event(future_timestamp, 1.0, 1.0, DatabaseRefillErrorCode::Success)
+        .insert_refill_event(
+            future_timestamp,
+            1.0,
+            1.0,
+            DatabaseRefillErrorCode::Success,
+            false,
+        )
         .unwrap();
     let duration_res = sql_interface_refill.get_duration_since_last_refill();
     assert!(
@@ -422,6 +438,7 @@ pub fn test_sql_interface_refill() {
         1.0,
         1.0,
         DatabaseRefillErrorCode::Success,
+        false,
     );
     assert!(
         matches!(

@@ -63,7 +63,10 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_itest, needs_utest
    :version: 1
 
-   The control system shall write records to the database dosing log table containing pump ID, volume dosed, execution time, and status.
+   The control system shall write records to the database dosing log table
+   (``balling_log``) containing pump ID, volume dosed, execution timestamp, and
+   an ``aborted`` flag set to ``false`` when the dosing completed without
+   interruption and ``true`` otherwise (e.g., on system shutdown).
 
 .. sw_req:: Execute Manual Dosing
    :id: SW_REQ__mineral__manual_dosing

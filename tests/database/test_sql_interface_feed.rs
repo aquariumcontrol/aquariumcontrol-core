@@ -29,12 +29,14 @@ pub struct SqlFeedEvent {
     timestamp: String,
     feeder_run_time: f32,
     feed_profile_id: i32,
+    aborted: bool,
 }
 
 pub struct FeedEvent {
     timestamp: NaiveDateTime,
     feeder_run_time: f32,
     feed_profile_id: i32,
+    aborted: bool,
 }
 
 /// [itest->SW_REQ__food__connect_database]
@@ -74,7 +76,7 @@ fn test_sql_interface_feed_new() {
     ).unwrap();
     conn.exec_drop(
         sql_query_strings::SQL_QUERY_WRITE_FEED_EVENT,
-        params! { "timestamp" => Local::now().naive_local(), "feeder_run_time" => 1.0, "profile_id" => 1 },
+        params! { "timestamp" => Local::now().naive_local(), "feeder_run_time" => 1.0, "profile_id" => 1, "aborted" => false },
     ).unwrap();
 
     let result = SqlInterfaceFeed::new(conn, 10, 10, 10);
@@ -611,17 +613,18 @@ pub fn test_sql_interface_feedlog() {
     }
     let feed_timestamp =
         NaiveDateTime::parse_from_str("2022-04-11 11:00:00", "%Y-%m-%d %H:%M:%S").unwrap();
-    match sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 1) {
+    match sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 1, false) {
         Ok(_) => {}
         Err(e) => panic!("Could not insert feed event into database: {e:?}"),
     }
     // Read back feed log entry from the database
     let single_feed_event_entry_array = match sql_interface_feed.conn.query_map(
         sql_test_query_strings::SQL_QUERY_READ_LAST_FEED_EVENT,
-        |(timestamp, feeder_run_time, feed_profile_id)| SqlFeedEvent {
+        |(timestamp, feeder_run_time, feed_profile_id, aborted)| SqlFeedEvent {
             timestamp,
             feeder_run_time,
             feed_profile_id,
+            aborted,
         },
     ) {
         Ok(c) => c,
@@ -640,27 +643,43 @@ pub fn test_sql_interface_feedlog() {
         .expect("conversion of timestamp to NaiveDate failed."),
         feeder_run_time: single_feed_event_entry_array[0].feeder_run_time,
         feed_profile_id: single_feed_event_entry_array[0].feed_profile_id,
+        aborted: single_feed_event_entry_array[0].aborted,
     };
     assert_eq!(feed_event.timestamp, feed_timestamp);
     assert_eq!(feed_event.feeder_run_time, 5.5);
     assert_eq!(feed_event.feed_profile_id, 1);
+    assert!(!feed_event.aborted);
     println!("* checking inserting of feed event into log succeeded.");
     // *****************************************************************************************
 
-    // add one more entry to check max row check
+    // add one more entry (with aborted = true) to check aborted flag persistence and max row check
     let feed_timestamp =
         NaiveDateTime::parse_from_str("2022-04-12 11:00:00", "%Y-%m-%d %H:%M:%S").unwrap();
-    match sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 2) {
+    match sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 2, true) {
         Ok(_) => {}
         Err(e) => panic!("Could not insert feed event into database: {e:?}"),
     }
+    let feed_events: Vec<SqlFeedEvent> = sql_interface_feed
+        .conn
+        .query_map(
+            sql_test_query_strings::SQL_QUERY_READ_LAST_FEED_EVENT,
+            |(timestamp, feeder_run_time, feed_profile_id, aborted)| SqlFeedEvent {
+                timestamp,
+                feeder_run_time,
+                feed_profile_id,
+                aborted,
+            },
+        )
+        .unwrap();
+    assert_eq!(feed_events.len(), 2);
+    assert!(feed_events[1].aborted);
 
     // *** check error path of insert_feed_event when table is missing ***
     sql_interface_feed
         .conn
         .query_drop("DROP TABLE feed_log")
         .unwrap();
-    let invalid_result = sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 1);
+    let invalid_result = sql_interface_feed.insert_feed_event(feed_timestamp, 5.5, 1, false);
     assert!(
         matches!(
             invalid_result,
@@ -673,13 +692,13 @@ pub fn test_sql_interface_feedlog() {
 
     // Recreate feed_log table and populate 2 entries for remaining checks
     sql_interface_feed.conn.query_drop(
-        "CREATE TABLE IF NOT EXISTS feed_log (timestamp DATETIME NOT NULL, feeder_on_time DOUBLE NOT NULL, profile_id INT NOT NULL)"
+        "CREATE TABLE IF NOT EXISTS feed_log (timestamp DATETIME NOT NULL, feeder_on_time DOUBLE NOT NULL, profile_id INT NOT NULL, aborted TINYINT(1) NOT NULL DEFAULT 0)"
     ).unwrap();
     sql_interface_feed
-        .insert_feed_event(feed_timestamp, 5.5, 1)
+        .insert_feed_event(feed_timestamp, 5.5, 1, false)
         .unwrap();
     sql_interface_feed
-        .insert_feed_event(feed_timestamp, 5.5, 2)
+        .insert_feed_event(feed_timestamp, 5.5, 2, true)
         .unwrap();
 
     let test_result = SqlInterfaceFeed::new(sql_interface.get_connection().unwrap(), 0, 0, 1);

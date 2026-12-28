@@ -108,7 +108,11 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_utest, needs_itest
    :version: 1
 
-   The controller shall log each feeding execution in the database log tables containing profile ID, time of execution, and status.
+   The controller shall log each feeding execution in the database log tables
+   (``feed_log``) containing profile ID, feeder runtime, execution timestamp, and
+   an ``aborted`` flag set to ``false`` when the feed profile completed without
+   interruption and ``true`` otherwise (e.g., on system shutdown or execution
+   error).
 
 .. sw_req:: Connect to database
    :id: SW_REQ__food__connect_database

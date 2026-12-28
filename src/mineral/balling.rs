@@ -553,12 +553,18 @@ impl Balling {
                     // [impl->SW_REQ__mineral__log_database]
                     let insert_res = if is_multi_thread {
                         tokio::task::block_in_place(|| {
-                            sql_interface_balling
-                                .insert_balling_event(pump_id.into(), actual_dosing_volume.into())
+                            sql_interface_balling.insert_balling_event(
+                                pump_id.into(),
+                                actual_dosing_volume.into(),
+                                quit_command_received,
+                            )
                         })
                     } else {
-                        sql_interface_balling
-                            .insert_balling_event(pump_id.into(), actual_dosing_volume.into())
+                        sql_interface_balling.insert_balling_event(
+                            pump_id.into(),
+                            actual_dosing_volume.into(),
+                            quit_command_received,
+                        )
                     };
                     if let Err(e) = insert_res {
                         error!(

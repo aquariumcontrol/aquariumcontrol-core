@@ -31,12 +31,14 @@ pub struct SqlBallingEvent {
     timestamp: String,
     pump_id: i32,
     dosing_volume: f32,
+    aborted: bool,
 }
 
 pub struct BallingEvent {
     timestamp: NaiveDateTime,
     pump_id: i32,
     dosing_volume: f32,
+    aborted: bool,
 }
 
 #[test]
@@ -72,7 +74,7 @@ fn test_sql_interface_balling_new() {
     add_balling_profile(&mut conn, 1, 1.0, 1.0, "valid".to_string());
     conn.exec_drop(
         SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP,
-        params! { "timestamp" => Local::now().naive_local(), "pump_id" => 1, "dosing_volume" => 1.0 },
+        params! { "timestamp" => Local::now().naive_local(), "pump_id" => 1, "dosing_volume" => 1.0, "aborted" => false },
     ).unwrap();
 
     let result = SqlInterfaceBalling::new(conn, 10, 10);
@@ -108,9 +110,9 @@ fn test_sql_interface_balling_new() {
     SqlInterface::truncate_table(&mut sql_interface, SQL_TABLE_BALLING_DOSING_LOG.to_string())
         .unwrap();
     let mut conn = sql_interface.get_connection().unwrap();
-    conn.exec_drop(SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP, params! { "timestamp" => Local::now().naive_local(), "pump_id" => 1, "dosing_volume" => 1.0 }).unwrap();
+    conn.exec_drop(SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP, params! { "timestamp" => Local::now().naive_local(), "pump_id" => 1, "dosing_volume" => 1.0, "aborted" => false }).unwrap();
     spin_sleeper.sleep(Duration::from_millis(500));
-    conn.exec_drop(SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP, params! { "timestamp" => Local::now().naive_local(), "pump_id" => 2, "dosing_volume" => 1.0 }).unwrap();
+    conn.exec_drop(SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP, params! { "timestamp" => Local::now().naive_local(), "pump_id" => 2, "dosing_volume" => 1.0, "aborted" => false }).unwrap();
 
     let result = SqlInterfaceBalling::new(conn, 10, 1); // Set the limit to 1
     assert!(
@@ -230,7 +232,12 @@ pub fn test_sql_interface_balling_events() {
     // *** check timestamp of last Balling dosing **********************************************
     let balling_timestamp =
         NaiveDateTime::parse_from_str("2025-04-12 11:00:00", "%Y-%m-%d %H:%M:%S").unwrap();
-    match sql_interface_balling.insert_balling_event_for_test(balling_timestamp, pump_id, 0.5) {
+    match sql_interface_balling.insert_balling_event_for_test(
+        balling_timestamp,
+        pump_id,
+        0.5,
+        false,
+    ) {
         Ok(_) => {}
         Err(e) => panic!("Could not insert Balling dosing event into database: {e:?}"),
     };
@@ -244,10 +251,11 @@ pub fn test_sql_interface_balling_events() {
     // Read back Balling dosing event entry from the database
     let single_balling_event_entry_array = match sql_interface_balling.conn.query_map(
         sql_test_query_strings::SQL_QUERY_READ_BALLING_EVENT,
-        |(timestamp, pump_id, dosing_volume)| SqlBallingEvent {
+        |(timestamp, pump_id, dosing_volume, aborted)| SqlBallingEvent {
             timestamp,
             pump_id,
             dosing_volume,
+            aborted,
         },
     ) {
         Ok(c) => c,
@@ -266,10 +274,12 @@ pub fn test_sql_interface_balling_events() {
         .expect("conversion of timestamp to NaiveDate failed."),
         pump_id: single_balling_event_entry_array[0].pump_id,
         dosing_volume: single_balling_event_entry_array[0].dosing_volume,
+        aborted: single_balling_event_entry_array[0].aborted,
     };
     assert_eq!(balling_event.timestamp, balling_timestamp);
     assert_eq!(balling_event.pump_id, 1);
     assert_eq!(balling_event.dosing_volume, 0.5);
+    assert!(!balling_event.aborted);
     // *****************************************************************************************
 
     // *** check duration since last Balling dosing ********************************************
@@ -295,7 +305,7 @@ pub fn test_sql_interface_balling_events() {
     // *** check error response when dosing event timestamp is in the future ******************
     let future_timestamp = Local::now().naive_local() + chrono::Duration::hours(2);
     sql_interface_balling
-        .insert_balling_event_for_test(future_timestamp, pump_id, 0.5)
+        .insert_balling_event_for_test(future_timestamp, pump_id, 0.5, false)
         .unwrap();
     let duration_result = sql_interface_balling.get_duration_since_last_balling_dosing(pump_id);
     assert!(
@@ -468,19 +478,26 @@ fn test_insert_balling_event() {
         Err(e) => panic!("Could not prepare test case: {e:?}"),
     }
 
-    // Insert a Balling event
-    match sql_interface_balling.insert_balling_event(pump_id, dosing_volume) {
+    // Insert a normal Balling event (aborted = false)
+    match sql_interface_balling.insert_balling_event(pump_id, dosing_volume, false) {
         Ok(_) => {}
         Err(e) => panic!("Could not insert Balling dosing event into database: {e:?}"),
     };
 
-    // Read back the event to verify
+    // Insert an aborted Balling event (aborted = true)
+    match sql_interface_balling.insert_balling_event(pump_id, 0.75, true) {
+        Ok(_) => {}
+        Err(e) => panic!("Could not insert aborted Balling dosing event into database: {e:?}"),
+    };
+
+    // Read back the events to verify
     let single_balling_event_entry_array = match sql_interface_balling.conn.query_map(
         sql_test_query_strings::SQL_QUERY_READ_BALLING_EVENT,
-        |(timestamp, pump_id, dosing_volume)| SqlBallingEvent {
+        |(timestamp, pump_id, dosing_volume, aborted)| SqlBallingEvent {
             timestamp,
             pump_id,
             dosing_volume,
+            aborted,
         },
     ) {
         Ok(c) => c,
@@ -490,11 +507,17 @@ fn test_insert_balling_event() {
     };
 
     // Check if SQL response has the right structure
-    assert_eq!(single_balling_event_entry_array.len(), 1);
+    assert_eq!(single_balling_event_entry_array.len(), 2);
     // Check if SQL response contains the correct data
     let event = &single_balling_event_entry_array[0];
     assert_eq!(event.pump_id, pump_id as i32);
     assert_float_absolute_eq!(event.dosing_volume, dosing_volume as f32, 0.001);
+    assert!(!event.aborted);
+
+    let aborted_event = &single_balling_event_entry_array[1];
+    assert_eq!(aborted_event.pump_id, pump_id as i32);
+    assert_float_absolute_eq!(aborted_event.dosing_volume, 0.75, 0.001);
+    assert!(aborted_event.aborted);
 
     // Verify timestamp is recent (within last few seconds)
     let event_timestamp =
@@ -518,7 +541,7 @@ fn test_insert_balling_event() {
         .query_drop(format!("KILL {};", connection_id))
         .unwrap();
 
-    let err_result = sql_interface_balling.insert_balling_event(pump_id, dosing_volume);
+    let err_result = sql_interface_balling.insert_balling_event(pump_id, dosing_volume, false);
     assert!(
         matches!(
             err_result,

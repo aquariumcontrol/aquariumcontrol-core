@@ -48,8 +48,8 @@ pub const SQL_QUERY_READ_CURRENT_TIMESTAMP: &str = "SELECT CURRENT_TIMESTAMP() L
 
 /// Inserts data of one feed event into the database.
 pub const SQL_QUERY_WRITE_FEED_EVENT: &str = concat!(
-    "INSERT into feed_log (timestamp, feeder_on_time, profile_id) ",
-    "values(:timestamp, :feeder_run_time, :profile_id)"
+    "INSERT into feed_log (timestamp, feeder_on_time, profile_id, aborted) ",
+    "values(:timestamp, :feeder_run_time, :profile_id, :aborted)"
 );
 
 /// Definition of table name for feed profiles
@@ -86,8 +86,8 @@ pub const SQL_QUERY_READ_LAST_BALLING_DOSING_TIMESTAMP: &str = concat!(
 
 /// Writes a Balling dosing event to the database using current timestamp from database
 pub const SQL_QUERY_WRITE_BALLING_EVENT: &str = concat!(
-    "INSERT into balling_log(timestamp, pump_id, dosing_volume) ",
-    "values(CURRENT_TIMESTAMP(), :pump_id, :dosing_volume);"
+    "INSERT into balling_log(timestamp, pump_id, dosing_volume, aborted) ",
+    "values(CURRENT_TIMESTAMP(), :pump_id, :dosing_volume, :aborted);"
 );
 
 /// Provides the Balling dosing pump configuration for one of the pumps.
@@ -127,8 +127,8 @@ pub const SQL_QUERY_READ_REFILL_COUNT_LAST_24H: &str = concat!(
 
 /// Writes the last refill event to the database.    
 pub const SQL_QUERY_WRITE_REFILL_EVENT: &str = concat!(
-    "INSERT into refill_log(timestamp, duration, volume, error_code) ",
-    "values(:timestamp, :duration, :volume, :error_code);"
+    "INSERT into refill_log(timestamp, duration, volume, error_code, aborted) ",
+    "values(:timestamp, :duration, :volume, :error_code, :aborted);"
 );
 
 /// Provides the duration in seconds until midnight from the database.

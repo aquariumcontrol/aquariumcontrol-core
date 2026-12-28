@@ -291,11 +291,14 @@ impl WaterInjectionTrait for WaterInjection {
 
         // write the result to the database
         // [impl->SW_REQ__water__log_database]
+        let aborted =
+            quit_command_received || refill_error_code != DatabaseRefillErrorCode::Success;
         match sql_interface_refill.insert_refill_event(
             Local::now().naive_local(),
             refill_time_seconds,
             refill_volume,
             refill_error_code,
+            aborted,
         ) {
             Ok(_) => {}
             Err(e) => {
@@ -355,5 +358,182 @@ pub mod tests {
 
         #[cfg(any(test, feature = "test-utils"))]
         assert!(water_inj.mutex_access_duration_exceeded);
+    }
+
+    struct RecordingSqlInterfaceRefill {
+        recorded: Arc<Mutex<Vec<(DatabaseRefillErrorCode, bool)>>>,
+    }
+
+    impl crate::database::pingable::Pingable for RecordingSqlInterfaceRefill {
+        fn ping(&mut self) {}
+    }
+
+    impl DatabaseInterfaceRefillTrait for RecordingSqlInterfaceRefill {
+        fn get_duration_since_last_refill(
+            &mut self,
+        ) -> Result<u64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0)
+        }
+        fn get_positive_integer_value_from_database(
+            &mut self,
+            _sql_query_string: &str,
+        ) -> Result<u64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0)
+        }
+        fn check_empty(
+            &mut self,
+        ) -> Result<u64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0)
+        }
+        fn get_refill_count_of_last_hour(
+            &mut self,
+        ) -> Result<u64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0)
+        }
+        fn get_refill_count_of_last_24h(
+            &mut self,
+        ) -> Result<u64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0)
+        }
+        fn get_refill_volume_of_last_24h(
+            &mut self,
+        ) -> Result<f64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0.0)
+        }
+        fn get_refill_volume_of_last_hour(
+            &mut self,
+        ) -> Result<f64, crate::database::sql_interface_error::SqlInterfaceError> {
+            Ok(0.0)
+        }
+        fn insert_refill_event(
+            &mut self,
+            _timestamp: chrono::NaiveDateTime,
+            _duration: f64,
+            _volume: f64,
+            error_code: DatabaseRefillErrorCode,
+            aborted: bool,
+        ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
+            self.recorded.lock().unwrap().push((error_code, aborted));
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    // Verifies WaterInjection logs aborted=false when refill completes normally and aborted=true when interrupted by Quit.
+    // [utest->SW_REQ__water__log_database]
+    async fn test_water_injection_logs_aborted_flag() {
+        let config_data = crate::utilities::config::read_config_file(
+            "/config/aquarium_control_test_generic.toml".to_string(),
+        )
+        .unwrap();
+        let mut config = config_data.refill;
+        config.refill_pump_flow = 10.0;
+        config.additional_refill_volume = 0.0;
+        config.max_refill_volume = 100.0;
+
+        let recorded = Arc::new(Mutex::new(Vec::new()));
+
+        // Case 1: Normal completion (switch immediately high, additional_refill_volume = 0.0)
+        {
+            let mut water_inj = WaterInjection::new(&config);
+            let mut channels = crate::launch::channels::Channels::new_for_test();
+            let mut rx_relay = channels.relay_manager.rx_relay_manager_from_refill;
+            let mut tx_relay = channels.relay_manager.tx_relay_manager_to_refill;
+            let relay_task = tokio::spawn(async move {
+                while rx_relay.recv().await.is_ok() {
+                    let _ = tx_relay.send(true);
+                }
+            });
+
+            let mut refill_errors = RefillErrorStates {
+                error_switch_stuck_high: false,
+                error_switch_stuck_low: false,
+                error_receive_tank_level_switch_position: false,
+                error_sql_update_failed: false,
+                error_sql_get_historic_data_failed: false,
+                error_join_failed: false,
+            };
+            let mut sql_iface: Box<dyn DatabaseInterfaceRefillTrait + Sync + Send> =
+                Box::new(RecordingSqlInterfaceRefill {
+                    recorded: Arc::clone(&recorded),
+                });
+            let switch_signals = Arc::new(Mutex::new(TankLevelSwitchSignals {
+                tank_level_switch_position: true,
+                tank_level_switch_position_stabilized: true,
+                tank_level_switch_invalid: false,
+            }));
+            let scheduler_mutex = Arc::new(tokio::sync::Mutex::new(0));
+
+            let quit = water_inj
+                .inject_water(
+                    &mut channels.refill,
+                    &mut refill_errors,
+                    &mut sql_iface,
+                    &switch_signals,
+                    &scheduler_mutex,
+                )
+                .await;
+            assert!(!quit);
+            drop(channels.refill);
+            let _ = relay_task.await;
+        }
+
+        // Case 2: Aborted by Quit command while tank level stays low
+        {
+            let mut water_inj = WaterInjection::new(&config);
+            let mut channels = crate::launch::channels::Channels::new_for_test();
+            let mut rx_relay = channels.relay_manager.rx_relay_manager_from_refill;
+            let mut tx_relay = channels.relay_manager.tx_relay_manager_to_refill;
+            let relay_task = tokio::spawn(async move {
+                while rx_relay.recv().await.is_ok() {
+                    let _ = tx_relay.send(true);
+                }
+            });
+            channels
+                .signal_handler
+                .tx_signal_handler_to_refill
+                .send(InternalCommand::Quit)
+                .unwrap();
+
+            let mut refill_errors = RefillErrorStates {
+                error_switch_stuck_high: false,
+                error_switch_stuck_low: false,
+                error_receive_tank_level_switch_position: false,
+                error_sql_update_failed: false,
+                error_sql_get_historic_data_failed: false,
+                error_join_failed: false,
+            };
+            let mut sql_iface: Box<dyn DatabaseInterfaceRefillTrait + Sync + Send> =
+                Box::new(RecordingSqlInterfaceRefill {
+                    recorded: Arc::clone(&recorded),
+                });
+            let switch_signals = Arc::new(Mutex::new(TankLevelSwitchSignals {
+                tank_level_switch_position: false,
+                tank_level_switch_position_stabilized: false,
+                tank_level_switch_invalid: false,
+            }));
+            let scheduler_mutex = Arc::new(tokio::sync::Mutex::new(0));
+
+            let quit = water_inj
+                .inject_water(
+                    &mut channels.refill,
+                    &mut refill_errors,
+                    &mut sql_iface,
+                    &switch_signals,
+                    &scheduler_mutex,
+                )
+                .await;
+            assert!(quit);
+            drop(channels.refill);
+            let _ = relay_task.await;
+        }
+
+        assert_eq!(
+            *recorded.lock().unwrap(),
+            vec![
+                (DatabaseRefillErrorCode::Success, false),
+                (DatabaseRefillErrorCode::Success, true),
+            ]
+        );
     }
 }

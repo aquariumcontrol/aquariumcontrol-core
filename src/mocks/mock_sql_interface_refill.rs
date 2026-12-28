@@ -73,12 +73,14 @@ pub mod tests {
         /// * `duration` - A parameter representing `duration`.
         /// * `volume` - A parameter representing `volume`.
         /// * `error_code` - A parameter representing `error_code`.
+        /// * `aborted` - A parameter representing `aborted`.
         fn insert_refill_event(
             &mut self,
             _timestamp: NaiveDateTime,
             _duration: f64,
             _volume: f64,
             _error_code: DatabaseRefillErrorCode,
+            _aborted: bool,
         ) -> Result<(), SqlInterfaceError> {
             Err(SqlInterfaceError::MockError(module_path!().to_string()))
         }

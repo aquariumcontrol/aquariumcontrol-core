@@ -123,7 +123,12 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_itest
    :version: 1
 
-   The control system shall log each refill sequence by creating a record in the database ``refill`` table, capturing start/stop timestamps, duration, calculated refill volume (based on duration and pump flow rate), and the system error code.
+   The control system shall log each refill sequence by creating a record in the
+   database ``refill_log`` table, capturing timestamp, duration, calculated
+   refill volume (based on duration and pump flow rate), system error code, and
+   an ``aborted`` flag set to ``false`` when the refill completed without
+   interruption and ``true`` otherwise (e.g., on system shutdown, invalid
+   switch, or maximum-volume safety cutoff).
 
 .. sw_req:: Detect Tank Level Switch Stuck-High Fault
    :id: SW_REQ__water__detect_switch_stuck_high

@@ -133,19 +133,19 @@ fn insert_past_dosing_events(
 
     // insert balling dosing events
     sql_interface_balling
-        .insert_balling_event_for_test(naive_datetime_100secs_ago, 1, 0.5)
+        .insert_balling_event_for_test(naive_datetime_100secs_ago, 1, 0.5, false)
         .expect("Could not insert Balling dosing event for pump #1 into database");
 
     sql_interface_balling
-        .insert_balling_event_for_test(naive_datetime_200secs_ago, 2, 0.5)
+        .insert_balling_event_for_test(naive_datetime_200secs_ago, 2, 0.5, false)
         .expect("Could not insert Balling dosing event for pump #2 into database");
 
     sql_interface_balling
-        .insert_balling_event_for_test(naive_datetime_300secs_ago, 3, 0.5)
+        .insert_balling_event_for_test(naive_datetime_300secs_ago, 3, 0.5, false)
         .expect("Could not insert Balling dosing event for pump #3 into database");
 
     sql_interface_balling
-        .insert_balling_event_for_test(naive_datetime_400secs_ago, 4, 0.5)
+        .insert_balling_event_for_test(naive_datetime_400secs_ago, 4, 0.5, false)
         .expect("Could not insert Balling dosing event for pump #4 into database");
 }
 

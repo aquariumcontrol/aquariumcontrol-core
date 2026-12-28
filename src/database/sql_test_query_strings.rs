@@ -27,15 +27,15 @@ pub const SQL_QUERY_TRUNCATE_TABLE: &str = "truncate table #table;";
 
 /// Provides feed event from the database - used for testing only.
 pub const SQL_QUERY_READ_LAST_FEED_EVENT: &str =
-    "SELECT timestamp, feeder_on_time, profile_id from feed_log LIMIT 100;";
+    "SELECT timestamp, feeder_on_time, profile_id, aborted from feed_log LIMIT 100;";
 
 /// Provide Balling dosing event from the database - used for testing only.
 pub const SQL_QUERY_READ_BALLING_EVENT: &str =
-    "SELECT timestamp, pump_id, dosing_volume from balling_log LIMIT 100;";
+    "SELECT timestamp, pump_id, dosing_volume, aborted from balling_log LIMIT 100;";
 
 /// Provides refill event from the database - used for testing only.
 pub const SQL_QUERY_READ_REFILL_EVENT: &str =
-    "SELECT timestamp, duration, volume, error_code from refill_log ORDER BY Timestamp DESC LIMIT 1;";
+    "SELECT timestamp, duration, volume, error_code, aborted from refill_log ORDER BY Timestamp DESC LIMIT 1;";
 
 /// Checks how many entries there are in the refill table.
 pub const SQL_QUERY_CHECK_REFILL_COUNT: &str = "SELECT COUNT(*) FROM refill_log LIMIT 1;";
@@ -204,8 +204,8 @@ pub const SQL_TABLE_REFILL: &str = "refill_log";
 
 // Writes a Balling dosing event to the database using given timestamp
 pub const SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP: &str = concat!(
-    "INSERT into balling_log(timestamp, pump_id, dosing_volume) ",
-    "values(:timestamp, :pump_id, :dosing_volume);"
+    "INSERT into balling_log(timestamp, pump_id, dosing_volume, aborted) ",
+    "values(:timestamp, :pump_id, :dosing_volume, :aborted);"
 );
 
 /// Inserts a Balling pump configuration to the database.
