@@ -11,7 +11,9 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 use all_asserts::{assert_ge, assert_le};
 use aquarium_control::food::feed_profile::{FeedPhase, FeedProfile};
-use aquarium_control::food::food_injection::{FoodInjection, FoodInjectionTrait};
+use aquarium_control::food::food_injection::{
+    FoodInjection, FoodInjectionSafeguardAbort, FoodInjectionTrait,
+};
 use aquarium_control::launch::channels::{AquaReceiver, AquaSender, Channels};
 use aquarium_control::utilities::channel_content::{
     ActuatorState, AquariumDevice, InternalCommand,
@@ -211,7 +213,7 @@ pub fn test_food_injection_uninterrupted() {
             };
 
             let start_time = Instant::now();
-            let result_tuple = tokio::runtime::Builder::new_current_thread()
+            let outcome = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
                 .unwrap()
@@ -225,9 +227,10 @@ pub fn test_food_injection_uninterrupted() {
                 execution_duration.as_millis()
             );
 
-            let (interrupted, result) = result_tuple;
-            assert!(!interrupted);
-            assert!(result.is_ok());
+            assert!(!outcome.quit_received);
+            assert!(outcome.safeguard_abort.is_none());
+            assert!(!outcome.was_aborted());
+            assert!(outcome.result.is_ok());
 
             assert_ge!(execution_duration.as_millis(), 22500);
             assert_le!(execution_duration.as_millis(), 29700);
@@ -330,7 +333,7 @@ pub fn test_food_injection_interrupted() {
             };
 
             let start_time = Instant::now();
-            let result_tuple = tokio::runtime::Builder::new_current_thread()
+            let outcome = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
                 .unwrap()
@@ -338,23 +341,208 @@ pub fn test_food_injection_interrupted() {
             let end_time = Instant::now();
 
             let execution_duration = end_time - start_time;
-            let (interrupted, result) = result_tuple;
 
             println!(
                 "execution_duration (milliseconds)= {}",
                 execution_duration.as_millis()
             );
-            if let Err(error_vector) = result.clone() {
+            if let Err(error_vector) = outcome.result.clone() {
                 println!("result contains error(s):",);
                 for e in error_vector {
                     println!("{:?}", e);
                 }
             }
 
-            assert!(interrupted);
-            assert!(result.is_ok());
+            assert!(outcome.quit_received);
+            assert!(outcome.was_aborted());
+            assert!(outcome.result.is_ok());
             assert_ge!(execution_duration.as_millis(), 850);
             assert_le!(execution_duration.as_millis(), 1085);
+        });
+    });
+}
+
+#[test]
+// Verifies FoodInjection configured via FeedConfig aborts when total profile duration exceeds max_feed_profile_duration and restores all pumps ON and feeder OFF.
+/// [itest->SW_REQ__food__max_profile_duration]
+pub fn test_food_injection_aborts_on_max_profile_duration() {
+    let mut config: ConfigData =
+        read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
+    config.feed.device_switch_delay_millis = 10;
+    config.feed.max_feed_profile_duration = 1;
+    config.feed.max_feeder_on_time = 300;
+    let mut food_injection = FoodInjection::new(&config.feed);
+
+    let mut channels = Channels::new_for_test();
+
+    scope(|scope| {
+        scope.spawn(move || {
+            let mut counter_switch_on: i32 = 0;
+            let mut counter_switch_off: i32 = 0;
+            let mut skimmer_actuation_state = ActuatorState::On;
+            let mut main_pump1_actuation_state = ActuatorState::On;
+            let mut main_pump2_actuation_state = ActuatorState::On;
+            let mut aux_pump1_actuation_state = ActuatorState::On;
+            let mut aux_pump2_actuation_state = ActuatorState::On;
+            let mut feeder_actuation_state = ActuatorState::Off;
+
+            while let Ok(command) = channels
+                .relay_manager
+                .rx_relay_manager_from_feed
+                .blocking_recv()
+            {
+                channels
+                    .relay_manager
+                    .tx_relay_manager_to_feed
+                    .send(true)
+                    .unwrap();
+                match command {
+                    InternalCommand::SwitchOn(_) => counter_switch_on += 1,
+                    InternalCommand::SwitchOff(_) => counter_switch_off += 1,
+                    _ => {}
+                }
+                update_actuator_states(
+                    command,
+                    &mut skimmer_actuation_state,
+                    &mut main_pump1_actuation_state,
+                    &mut main_pump2_actuation_state,
+                    &mut aux_pump1_actuation_state,
+                    &mut aux_pump2_actuation_state,
+                    &mut feeder_actuation_state,
+                );
+            }
+            assert!(counter_switch_on >= 5);
+            assert!(counter_switch_off >= 1);
+            assert_eq!(skimmer_actuation_state, ActuatorState::On);
+            assert_eq!(main_pump1_actuation_state, ActuatorState::On);
+            assert_eq!(main_pump2_actuation_state, ActuatorState::On);
+            assert_eq!(aux_pump1_actuation_state, ActuatorState::On);
+            assert_eq!(aux_pump2_actuation_state, ActuatorState::On);
+            assert_eq!(feeder_actuation_state, ActuatorState::Off);
+        });
+
+        scope.spawn(move || {
+            let feed_profile = FeedProfile {
+                profile_id: 20,
+                profile_name: "excessive_duration".to_string(),
+                feedphases: vec![FeedPhase::new(
+                    10_000, false, false, false, false, false, 1_000, false, false, false, false,
+                    false,
+                )],
+            };
+
+            let start_time = Instant::now();
+            let outcome = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(food_injection.inject_food(&mut channels.feed, &feed_profile));
+            let elapsed = start_time.elapsed();
+            drop(channels.feed);
+
+            assert!(!outcome.quit_received);
+            assert!(outcome.result.is_ok());
+            assert!(outcome.was_aborted());
+            assert!(matches!(
+                outcome.safeguard_abort,
+                Some(FoodInjectionSafeguardAbort::MaxProfileDurationExceeded { .. })
+            ));
+            assert_eq!(outcome.actual_feeder_runtime_millis, 0.0);
+            assert_ge!(elapsed.as_millis(), 950);
+            assert_le!(elapsed.as_millis(), 3000);
+        });
+    });
+}
+
+#[test]
+// Verifies FoodInjection configured via FeedConfig aborts when cumulative feeder on-time exceeds max_feeder_on_time, switches feeder OFF, restores all pumps ON, and reports actual elapsed feeder runtime.
+/// [itest->SW_REQ__food__max_feeder_on_time]
+pub fn test_food_injection_aborts_on_max_feeder_on_time() {
+    let mut config: ConfigData =
+        read_config_file("config/aquarium_control_test_generic.toml".to_string()).unwrap();
+    config.feed.device_switch_delay_millis = 10;
+    config.feed.max_feed_profile_duration = 1800;
+    config.feed.max_feeder_on_time = 1;
+    let mut food_injection = FoodInjection::new(&config.feed);
+
+    let mut channels = Channels::new_for_test();
+
+    scope(|scope| {
+        scope.spawn(move || {
+            let mut skimmer_actuation_state = ActuatorState::On;
+            let mut main_pump1_actuation_state = ActuatorState::On;
+            let mut main_pump2_actuation_state = ActuatorState::On;
+            let mut aux_pump1_actuation_state = ActuatorState::On;
+            let mut aux_pump2_actuation_state = ActuatorState::On;
+            let mut feeder_actuation_state = ActuatorState::Off;
+
+            while let Ok(command) = channels
+                .relay_manager
+                .rx_relay_manager_from_feed
+                .blocking_recv()
+            {
+                channels
+                    .relay_manager
+                    .tx_relay_manager_to_feed
+                    .send(true)
+                    .unwrap();
+                update_actuator_states(
+                    command,
+                    &mut skimmer_actuation_state,
+                    &mut main_pump1_actuation_state,
+                    &mut main_pump2_actuation_state,
+                    &mut aux_pump1_actuation_state,
+                    &mut aux_pump2_actuation_state,
+                    &mut feeder_actuation_state,
+                );
+            }
+            assert_eq!(skimmer_actuation_state, ActuatorState::On);
+            assert_eq!(main_pump1_actuation_state, ActuatorState::On);
+            assert_eq!(main_pump2_actuation_state, ActuatorState::On);
+            assert_eq!(aux_pump1_actuation_state, ActuatorState::On);
+            assert_eq!(aux_pump2_actuation_state, ActuatorState::On);
+            assert_eq!(feeder_actuation_state, ActuatorState::Off);
+        });
+
+        scope.spawn(move || {
+            let feed_profile = FeedProfile {
+                profile_id: 21,
+                profile_name: "excessive_feeder_on".to_string(),
+                feedphases: vec![
+                    FeedPhase::new(
+                        100, false, false, false, false, false, 600, false, false, false, false,
+                        false,
+                    ),
+                    FeedPhase::new(
+                        100, false, false, false, false, false, 5_000, false, false, false, false,
+                        false,
+                    ),
+                ],
+            };
+
+            let start_time = Instant::now();
+            let outcome = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(food_injection.inject_food(&mut channels.feed, &feed_profile));
+            let elapsed = start_time.elapsed();
+            drop(channels.feed);
+
+            assert!(!outcome.quit_received);
+            assert!(outcome.result.is_ok());
+            assert!(outcome.was_aborted());
+            assert!(matches!(
+                outcome.safeguard_abort,
+                Some(FoodInjectionSafeguardAbort::MaxFeederOnTimeExceeded { .. })
+            ));
+            assert!(
+                outcome.actual_feeder_runtime_millis >= 950.0
+                    && outcome.actual_feeder_runtime_millis <= 2000.0,
+                "Expected actual elapsed feeder runtime near 1000ms, got {}",
+                outcome.actual_feeder_runtime_millis
+            );
+            assert_le!(elapsed.as_millis(), 3000);
         });
     });
 }

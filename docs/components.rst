@@ -55,7 +55,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :belongs_to: FEAT__food_dosing
    :version: 1
 
-   Scheduled and manual multi-phase feeding controller with skimmer/pump coordination (``src/food/``).
+   Scheduled and manual multi-phase feeding controller with skimmer/pump coordination and runtime safeguards capping total profile duration and cumulative feeder on-time (``src/food/``).
 
 .. comp:: Balling Mineral Dosing Controller
    :id: COMP__core__mineral

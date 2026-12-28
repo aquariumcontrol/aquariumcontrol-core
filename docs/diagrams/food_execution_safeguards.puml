@@ -1,0 +1,68 @@
+@startuml
+title Automated Feeding Execution & Runtime Safety Guards (COMP_ARC~__food~__execution_safeguards)
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+
+start
+:Load FeedProfile from MariaDB\n(scheduled or remote EXEC);
+:Record profile_start = Instant::now()\naccumulated_feeder_on = 0;
+
+while (Next FeedPhase in profile?) is (yes)
+  if (Quit signal OR\nprofile_start.elapsed() >= max_feed_profile_duration?) then (yes)
+    :Mark Quit or\nMaxProfileDurationExceeded;
+    break
+  endif
+
+  if (pause_duration > 0?) then (yes)
+    :Command pumps/skimmer per phase,\nFeeder = OFF;
+    while (pause elapsed < pause_duration?) is (yes)
+      if (Quit OR profile elapsed >= max_feed_profile_duration?) then (yes)
+        :Abort pause loop;
+        break
+      endif
+      :Sleep 1 ms;
+    endwhile (no)
+  endif
+
+  if (Aborted during pause?) then (yes)
+    break
+  endif
+
+  if (feed_duration > 0?) then (yes)
+    if (profile elapsed >= max_feed_profile_duration OR\naccumulated_feeder_on >= max_feeder_on_time?) then (yes)
+      :Mark Safeguard Abort\n(do not energize feeder);
+      break
+    endif
+    :Command pumps/skimmer per phase,\nFeeder = ON;
+    :feed_phase_start = Instant::now();
+    while (feed elapsed < feed_duration?) is (yes)
+      if (Quit OR\nprofile elapsed >= max_feed_profile_duration OR\naccumulated + feed elapsed >= max_feeder_on_time?) then (yes)
+        :Abort feed loop;
+        break
+      endif
+      :Sleep 1 ms;
+    endwhile (no)
+    :accumulated_feeder_on += feed_phase_start.elapsed();
+  endif
+
+  if (Aborted during feed?) then (yes)
+    break
+  endif
+endwhile (no)
+
+:Guaranteed Cleanup:\nSwitch Skimmer, MainPump1/2, AuxPump1/2 = ON\nSwitch Feeder = OFF;
+
+:Log to MariaDB feed_log:\nactual_feeder_runtime_millis,\naborted = (quit || safeguard_abort || relay_err);
+
+if (Hardware/Relay error?) then (yes)
+  :Set execution_blocked = true;
+else (no)
+  :Keep feed controller active\nfor future feeds;
+endif
+
+stop
+@enduml

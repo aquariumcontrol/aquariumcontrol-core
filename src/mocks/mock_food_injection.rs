@@ -8,8 +8,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 */
 use crate::food::feed_channels::FeedChannels;
 use crate::food::feed_profile::FeedProfile;
-use crate::food::food_injection::FoodInjectionTrait;
-use crate::food::food_injection_error::FoodInjectionError;
+use crate::food::food_injection::{FoodInjectionOutcome, FoodInjectionTrait};
 use std::fmt;
 
 #[derive(Default)]
@@ -78,14 +77,19 @@ impl FoodInjectionTrait for MockFoodInjection {
         &mut self,
         _feed_channels: &mut FeedChannels,
         feed_pattern: &FeedProfile,
-    ) -> (bool, Result<(), Vec<FoodInjectionError>>) {
+    ) -> FoodInjectionOutcome {
         // do nothing except for logging the profile id of the feed pattern
         self.profile_ids_executed.push(feed_pattern.profile_id);
         println!(
             "inject_food (mock): logging profile id {}",
             feed_pattern.profile_id
         );
-        (false, Ok(()))
+        FoodInjectionOutcome {
+            quit_received: false,
+            safeguard_abort: None,
+            actual_feeder_runtime_millis: feed_pattern.calc_feeder_runtime(),
+            result: Ok(()),
+        }
     }
 }
 

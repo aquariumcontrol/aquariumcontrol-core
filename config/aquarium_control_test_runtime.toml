@@ -129,6 +129,8 @@ execute = true                                          # used for testing purpo
 schedule_check_interval = 1                             # for testing, check every second if there is a matching entry in the database ready to be executed
 device_switch_delay_millis = 150                        # waiting time in milliseconds before switching on or off a device during feed
 strategy_multiple_schedule_entries_in_past = 0          # strategy to apply when finding more than one feed schedule entry in the past
+max_feed_profile_duration = 1800                        # maximum permissible total duration of one feed profile in seconds
+max_feeder_on_time = 300                                # maximum permissible cumulative feeder on-time per feed profile in seconds
 
 [ventilation]
 active = true

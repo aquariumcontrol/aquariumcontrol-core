@@ -109,3 +109,33 @@ the internal concurrency topology and safety-critical state machines of
      bytes are parsed by the active driver, validated against plausible physical
      bounds in ``AtlasScientific`` before updating shared mutexes, and reported
      to ``monitors`` via ``AtlasScientificMonitorView`` on out-of-range states.
+
+.. comp_arc:: Automated Feeding Execution & Runtime Safety Guards
+   :id: COMP_ARC__food__execution_safeguards
+   :view_type: dynamic
+   :status: valid
+   :belongs_to: COMP__core__food
+   :uses: INT__mariadb_schema, INT__posix_mq, INT__controllino_serial
+   :fulfils: SW_REQ__food__execute_schedule, SW_REQ__food__max_profile_duration, SW_REQ__food__max_feeder_on_time, SW_REQ__food__log_database
+   :version: 1
+
+   Runtime execution and safety-supervision flow of ``Feed`` and
+   ``FoodInjection`` (``src/food/feed.rs``, ``src/food/food_injection.rs``,
+   ``src/food/feed_config.rs``) mitigating :need:`HAZ__feed_prolonged_pump_pause`
+   and :need:`HAZ__overfeeding_water_chemistry`:
+
+   .. uml:: diagrams/food_execution_safeguards.puml
+      :align: center
+
+   * **Dual runtime timers:** ``FoodInjection::inject_food`` records
+     ``profile_start`` upon entry and accumulates active feeder runtime across
+     every feed phase. Both ``max_feed_profile_duration`` (default 1800 s) and
+     ``max_feeder_on_time`` (default 300 s) are evaluated before energizing the
+     feeder and on every wait tick.
+   * **Guaranteed fail-safe cleanup & non-latching recovery:** On normal
+     completion, ``Quit`` signal, safeguard breach, or relay error, cleanup
+     always commands all five pumps and skimmer ``ON`` and the feeder ``OFF``.
+     ``Feed`` logs the actual elapsed feeder on-time and ``aborted = true`` on
+     any early exit; relay errors latch ``execution_blocked = true``, whereas
+     safeguard aborts terminate only the offending profile so future scheduled
+     or remote feeds continue normally.

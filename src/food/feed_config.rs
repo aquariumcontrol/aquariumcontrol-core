@@ -16,9 +16,26 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 use serde_derive::Deserialize;
 
+/// Default maximum permissible total duration of a single feed profile in seconds (30 minutes).
+pub const DEFAULT_MAX_FEED_PROFILE_DURATION_SECS: u64 = 1800;
+
+/// Default maximum permissible cumulative feeder motor ON time per feed profile in seconds (5 minutes).
+pub const DEFAULT_MAX_FEEDER_ON_TIME_SECS: u64 = 300;
+
+fn default_max_feed_profile_duration() -> u64 {
+    DEFAULT_MAX_FEED_PROFILE_DURATION_SECS
+}
+
+fn default_max_feeder_on_time() -> u64 {
+    DEFAULT_MAX_FEEDER_ON_TIME_SECS
+}
+
 /// Holds the configuration data for the feed control.
 /// The configuration is loaded from the .toml configuration file.
 /// This struct does not contain any implementation.
+///
+/// [impl->SW_REQ__food__max_profile_duration]
+/// [impl->SW_REQ__food__max_feeder_on_time]
 #[derive(Deserialize, Debug, PartialEq, Clone)]
 pub struct FeedConfig {
     /// control will only be active when the flag is set to true
@@ -42,4 +59,14 @@ pub struct FeedConfig {
     /// Example 99: Numbers higher than the number of entries found in the past will trigger execution of the
     /// last entry which has a timestamp furthest from the current time.
     pub strategy_multiple_schedule_entries_in_past: i32,
+
+    /// Maximum permissible total execution duration of a single feed profile in seconds.
+    /// Exceeding this safeguard aborts the active profile and restores all pumps to ON.
+    #[serde(default = "default_max_feed_profile_duration")]
+    pub max_feed_profile_duration: u64,
+
+    /// Maximum permissible cumulative feeder motor ON time per feed profile in seconds.
+    /// Exceeding this safeguard aborts the active profile, switches the feeder OFF, and restores all pumps to ON.
+    #[serde(default = "default_max_feeder_on_time")]
+    pub max_feeder_on_time: u64,
 }

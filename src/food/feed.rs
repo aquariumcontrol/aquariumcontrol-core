@@ -88,7 +88,7 @@ use crate::food::feed_channels::FeedChannels;
 use crate::food::feed_config::FeedConfig;
 use crate::food::feed_profile::FeedProfile;
 use crate::food::feed_schedule_entry::FeedScheduleEntry;
-use crate::food::food_injection::FoodInjectionTrait;
+use crate::food::food_injection::{FoodInjectionOutcome, FoodInjectionTrait};
 use crate::utilities::acknowledge_signal_handler::AcknowledgeSignalHandlerTrait;
 use crate::utilities::database_ping_trait::DatabasePingTrait;
 use crate::utilities::logger::{log_error_chain, log_thread_started};
@@ -196,11 +196,13 @@ impl Feed {
     /// Logs the recently executed feed profile to the database using feed-specific interface
     ///
     /// # Arguments
-    /// * `feed_profile` - The feed profile to be executed.
+    /// * `feed_profile` - The feed profile that was executed.
     /// * `sql_interface_feed` - A boxed trait object representing the interface
     ///   to the SQL database for feed-specific operations. This allows for
     ///   dependency injection and mock implementations during testing.
-    /// * `aborted` - `false` if the feed operation completed normally, `true` if interrupted or failed.
+    /// * `actual_feeder_runtime_millis` - Actual elapsed feeder energization duration in milliseconds.
+    /// * `aborted` - `false` if the feed operation completed normally, `true` if interrupted,
+    ///   failed, or aborted by a runtime safety safeguard.
     /// * `is_multi_thread` - A boolean flag indicating if the Tokio runtime is running in multithreaded mode.
     ///
     /// # Returns
@@ -211,6 +213,7 @@ impl Feed {
         &mut self,
         feed_profile: FeedProfile,
         sql_interface_feed: &mut Box<dyn DatabaseInterfaceFeedTrait + Sync + Send>,
+        actual_feeder_runtime_millis: f64,
         aborted: bool,
         is_multi_thread: bool,
     ) -> Result<(), ()> {
@@ -234,7 +237,7 @@ impl Feed {
             //*** Insert the feed event into the log ***
             match sql_interface_feed.insert_feed_event(
                 current_timestamp,
-                feed_profile.calc_feeder_runtime(),
+                actual_feeder_runtime_millis,
                 feed_profile.profile_id,
                 aborted,
             ) {
@@ -292,16 +295,13 @@ impl Feed {
         feed_profile: FeedProfile,
         food_injection: &mut impl FoodInjectionTrait,
         feed_channels: &mut FeedChannels,
-    ) -> (Result<(), ()>, bool) {
-        // *** Execute the feed profile and destructure the returned tuple ***
-        // 1. `quit_during_injection`: A bool indicating if a quit command was received.
-        // 2. `injection_result`: A Result indicating if the injection itself succeeded.
-        let (quit_during_injection, injection_result) = food_injection
+    ) -> FoodInjectionOutcome {
+        // *** Execute the feed profile and inspect the outcome ***
+        let outcome = food_injection
             .inject_food(feed_channels, &feed_profile)
             .await;
-        // *** Handle the Result part of the tuple independently ***
-        // If errors occurred during injection, log each one.
-        if let Err(errors) = &injection_result {
+        // If hardware/relay errors occurred during injection, log each one.
+        if let Err(errors) = &outcome.result {
             for _error in errors {
                 #[cfg(all(not(test), not(feature = "test-utils")))]
                 #[cfg(not(tarpaulin_include))]
@@ -314,14 +314,7 @@ impl Feed {
             }
         }
 
-        let final_result = if injection_result.is_err() {
-            Err(())
-        } else {
-            Ok(())
-        };
-
-        // Return the final result and the independent quit status.
-        (final_result, quit_during_injection)
+        outcome
     }
 
     /// Selects a specific feed schedule entry for execution based on the configured strategy.
@@ -495,24 +488,26 @@ impl Feed {
                                     if let Some(feed_profile) = feed_profile_opt {
                                         let mut mutex_data =
                                             mutex_device_scheduler_feed.lock().await;
-                                        let (injection_result, quit_cmd) = self
+                                        let outcome = self
                                             .execute_feed(
                                                 feed_profile.clone(),
                                                 food_injection,
                                                 feed_channels,
                                             )
                                             .await;
-                                        quit_command_received = quit_cmd;
-                                        if injection_result.is_err() {
+                                        quit_command_received = outcome.quit_received;
+                                        // Only hardware/relay errors block future feeds; safeguard
+                                        // aborts terminate only the offending profile execution.
+                                        if outcome.result.is_err() {
                                             self.execution_blocked = true;
                                         }
                                         *mutex_data = mutex_data.saturating_add(1);
 
-                                        let aborted = quit_cmd || injection_result.is_err();
                                         let logging_result = self.log_feed_operation(
                                             feed_profile,
                                             &mut sql_interface_feed,
-                                            aborted,
+                                            outcome.actual_feeder_runtime_millis,
+                                            outcome.was_aborted(),
                                             is_multi_thread,
                                         );
                                         if logging_result.is_err() {
@@ -677,24 +672,25 @@ impl Feed {
                 if let Some(feed_profile) = feed_profile_opt {
                     let feed_profile_clone = feed_profile.clone();
                     let mut mutex_data = mutex_device_scheduler_feed.lock().await;
-                    let (injection_result, quit_command_received_during_requested_feed) = self
+                    let outcome = self
                         .execute_feed(feed_profile_clone.clone(), food_injection, feed_channels)
                         .await;
 
                     *mutex_data = mutex_data.saturating_add(1);
 
-                    let aborted =
-                        quit_command_received_during_requested_feed || injection_result.is_err();
                     let logging_result = self.log_feed_operation(
                         feed_profile_clone,
                         &mut sql_interface_feed,
-                        aborted,
+                        outcome.actual_feeder_runtime_millis,
+                        outcome.was_aborted(),
                         is_multi_thread,
                     );
 
-                    self.execution_blocked |= injection_result.is_err();
+                    // Only hardware/relay or DB logging errors block future feeds;
+                    // safeguard aborts leave the feed controller active for subsequent feeds.
+                    self.execution_blocked |= outcome.result.is_err();
                     self.execution_blocked |= logging_result.is_err();
-                    quit_command_received = quit_command_received_during_requested_feed;
+                    quit_command_received = outcome.quit_received;
                 }
             }
 
@@ -744,6 +740,7 @@ pub mod tests {
 
     use crate::database::database_interface_feed_trait::DatabaseInterfaceFeedTrait;
     use crate::food::feed::Feed;
+    use crate::food::food_injection::FoodInjectionOutcome;
     use crate::mocks::mock_feed_schedule_entries::create_mock_feed_schedule_entries;
     use crate::utilities::config::{
         read_config_file, read_config_file_with_test_database, ConfigData,
@@ -995,19 +992,18 @@ pub mod tests {
             &mut self,
             _feed_channels: &mut crate::food::feed_channels::FeedChannels,
             _feed_pattern: &crate::food::feed_profile::FeedProfile,
-        ) -> (
-            bool,
-            Result<(), Vec<crate::food::food_injection_error::FoodInjectionError>>,
-        ) {
-            (
-                false,
-                Err(vec![
+        ) -> FoodInjectionOutcome {
+            FoodInjectionOutcome {
+                quit_received: false,
+                safeguard_abort: None,
+                actual_feeder_runtime_millis: 0.0,
+                result: Err(vec![
                     crate::food::food_injection_error::FoodInjectionError::UndefinedTargetState(
                         "test".to_string(),
                         crate::utilities::channel_content::AquariumDevice::RefillPump,
                     ),
                 ]),
-            )
+            }
         }
     }
 
@@ -1028,7 +1024,7 @@ pub mod tests {
         let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
         let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
             Box::new(crate::mocks::mock_sql_interface_feed::tests::MockSqlInterfaceFeed::new());
-        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false);
+        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, 0.0, false, false);
         assert_eq!(res, Err(()));
     }
 
@@ -1041,16 +1037,16 @@ pub mod tests {
         let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
         let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
             Box::new(MockSqlInterfaceFeedInsertError);
-        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false);
+        let res = feed.log_feed_operation(test_feed_profile(), &mut mock_sql, 0.0, false, false);
         assert_eq!(res, Err(()));
     }
 
     #[test]
-    // Verifies log_feed_operation forwards both false and true aborted flags to insert_feed_event.
+    // Verifies log_feed_operation forwards actual elapsed feeder runtime and both false and true aborted flags to insert_feed_event.
     /// [utest->SW_REQ__food__log_database]
     fn test_log_feed_operation_forwards_aborted_flag() {
         struct RecordingSqlInterfaceFeed {
-            recorded_aborted: std::sync::Arc<std::sync::Mutex<Vec<bool>>>,
+            recorded: std::sync::Arc<std::sync::Mutex<Vec<(f64, bool)>>>,
         }
         impl crate::database::pingable::Pingable for RecordingSqlInterfaceFeed {
             fn ping(&mut self) {}
@@ -1075,11 +1071,14 @@ pub mod tests {
             fn insert_feed_event(
                 &mut self,
                 _timestamp: chrono::NaiveDateTime,
-                _feeder_run_time: f64,
+                feeder_run_time: f64,
                 _profile_id: i32,
                 aborted: bool,
             ) -> Result<(), crate::database::sql_interface_error::SqlInterfaceError> {
-                self.recorded_aborted.lock().unwrap().push(aborted);
+                self.recorded
+                    .lock()
+                    .unwrap()
+                    .push((feeder_run_time, aborted));
                 Ok(())
             }
             fn get_single_feed_profile_from_database(
@@ -1119,18 +1118,21 @@ pub mod tests {
         let recorded = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let mut mock_sql: Box<dyn DatabaseInterfaceFeedTrait + Sync + Send> =
             Box::new(RecordingSqlInterfaceFeed {
-                recorded_aborted: std::sync::Arc::clone(&recorded),
+                recorded: std::sync::Arc::clone(&recorded),
             });
 
         assert_eq!(
-            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, false, false),
+            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, 2000.0, false, false),
             Ok(())
         );
         assert_eq!(
-            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, true, false),
+            feed.log_feed_operation(test_feed_profile(), &mut mock_sql, 450.0, true, false),
             Ok(())
         );
-        assert_eq!(*recorded.lock().unwrap(), vec![false, true]);
+        assert_eq!(
+            *recorded.lock().unwrap(),
+            vec![(2000.0, false), (450.0, true)]
+        );
     }
 
     #[tokio::test]
@@ -1142,11 +1144,55 @@ pub mod tests {
         let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
         let mut mock_injection = MockFoodInjectionError;
         let mut channels = crate::launch::channels::Channels::new_for_test();
-        let (res, quit) = feed
+        let outcome = feed
             .execute_feed(test_feed_profile(), &mut mock_injection, &mut channels.feed)
             .await;
-        assert_eq!(res, Err(()));
-        assert!(!quit);
+        assert!(outcome.result.is_err());
+        assert!(!outcome.quit_received);
+        assert!(outcome.was_aborted());
+    }
+
+    #[tokio::test]
+    // Verifies execute_feed reports safeguard aborts as aborted with Ok(()) hardware result so Feed does not latch execution_blocked.
+    /// [utest->SW_REQ__food__max_profile_duration]
+    /// [utest->SW_REQ__food__max_feeder_on_time]
+    async fn test_execute_feed_safeguard_abort_does_not_block_execution() {
+        struct MockFoodInjectionSafeguardAbort;
+        impl crate::food::food_injection::FoodInjectionTrait for MockFoodInjectionSafeguardAbort {
+            async fn inject_food(
+                &mut self,
+                _feed_channels: &mut crate::food::feed_channels::FeedChannels,
+                _feed_pattern: &crate::food::feed_profile::FeedProfile,
+            ) -> FoodInjectionOutcome {
+                FoodInjectionOutcome {
+                    quit_received: false,
+                    safeguard_abort: Some(
+                        crate::food::food_injection::FoodInjectionSafeguardAbort::MaxFeederOnTimeExceeded {
+                            elapsed_secs: 300.0,
+                            limit_secs: 300.0,
+                        },
+                    ),
+                    actual_feeder_runtime_millis: 300_000.0,
+                    result: Ok(()),
+                }
+            }
+        }
+
+        let config: ConfigData =
+            read_config_file("/config/aquarium_control_test_generic.toml".to_string()).unwrap();
+        let mut feed = Feed::new(config.feed, Duration::from_millis(1000));
+        let mut mock_injection = MockFoodInjectionSafeguardAbort;
+        let mut channels = crate::launch::channels::Channels::new_for_test();
+        let outcome = feed
+            .execute_feed(test_feed_profile(), &mut mock_injection, &mut channels.feed)
+            .await;
+        assert!(outcome.result.is_ok());
+        assert!(!outcome.quit_received);
+        assert!(outcome.was_aborted());
+        assert_eq!(outcome.actual_feeder_runtime_millis, 300_000.0);
+        // Safeguard abort must not latch execution_blocked
+        feed.execution_blocked |= outcome.result.is_err();
+        assert!(!feed.execution_blocked);
     }
 
     #[test]

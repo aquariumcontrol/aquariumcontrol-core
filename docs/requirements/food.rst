@@ -108,11 +108,55 @@ Level-2 software requirements (``sw_req``) for ``aquariumcontrol-core`` subsyste
    :tags: needs_impl, needs_utest, needs_itest
    :version: 1
 
-   The controller shall log each feeding execution in the database log tables
-   (``feed_log``) containing profile ID, feeder runtime, execution timestamp, and
-   an ``aborted`` flag set to ``false`` when the feed profile completed without
-   interruption and ``true`` otherwise (e.g., on system shutdown or execution
-   error).
+   The controller shall log each feeding execution in the database log table
+   (``feed_log``) containing profile ID, actual elapsed feeder on-time,
+   execution timestamp, and an ``aborted`` flag set to ``false`` when the feed
+   profile completed without interruption and ``true`` otherwise (on system
+   shutdown, execution error, or safety safeguard abort).
+
+.. sw_req:: Enforce Configurable Maximum Feed Profile Duration
+   :id: SW_REQ__food__max_profile_duration
+   :reqtype: Functional
+   :safety: livestock
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__food
+   :derived_from: SYS_REQ__food__max_profile_duration
+   :verification_method: integration_test
+   :tags: needs_impl, needs_utest, needs_itest
+   :version: 1
+
+   ``FeedConfig`` shall define a configurable ``max_feed_profile_duration``
+   parameter in seconds (default ``1800``). During ``FoodInjection::inject_food``,
+   the controller shall continuously compare elapsed profile execution time
+   against ``max_feed_profile_duration`` across all pause and feed phases and
+   immediately abort the active profile when the limit is reached or exceeded,
+   restoring all pumps and skimmer to ON, switching the feeder OFF, logging the
+   actual elapsed feeder runtime with ``aborted = true``, and keeping the feed
+   controller unblocked for subsequent scheduled or manual feeds.
+
+.. sw_req:: Enforce Configurable Maximum Feeder On-Time per Profile
+   :id: SW_REQ__food__max_feeder_on_time
+   :reqtype: Functional
+   :safety: livestock
+   :security: NO
+   :status: valid
+   :repo: aquariumcontrol-core
+   :satisfied_by: COMP__core__food
+   :derived_from: SYS_REQ__food__max_feeder_on_time
+   :verification_method: integration_test
+   :tags: needs_impl, needs_utest, needs_itest
+   :version: 1
+
+   ``FeedConfig`` shall define a configurable ``max_feeder_on_time`` parameter
+   in seconds (default ``300``). During ``FoodInjection::inject_food``, the
+   controller shall accumulate active feeder energization time across all feed
+   phases and immediately abort the active profile when cumulative feeder
+   on-time reaches or exceeds ``max_feeder_on_time``, switching the feeder OFF,
+   restoring all pumps and skimmer to ON, logging the actual elapsed feeder
+   runtime with ``aborted = true``, and keeping the feed controller unblocked
+   for subsequent scheduled or manual feeds.
 
 .. sw_req:: Connect to database
    :id: SW_REQ__food__connect_database
