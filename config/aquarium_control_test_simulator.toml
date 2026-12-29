@@ -197,7 +197,7 @@ sensor_type_ph = "oem"                                  # use "oem" or "ezo" for
 sensor_type_conductivity = "oem"                        # use "oem" or "ezo" for Atlas Scientific sensors
 
 [gpio_handler]
-use_simulator = false                                   # if true, then do not use real HW
+use_simulator = true                                    # if true, then do not use real HW
 tank_level_switch = 20                                  # GPIO where the tank level sensor is connected
 dht22_io = 11                                           # GPIO where the DHT sensor data line is connected
 dht22_vcc = 17                                          # GPIO for power supply of DHT sensor
@@ -216,8 +216,8 @@ peristaltic_pump3 = 14                                  # GPIO of the peristalti
 peristaltic_pump4 = 15                                  # GPIO of the peristaltic pump #4
 
 [dht]
-active = true                                           # allows deactivation of data acquisition
-execute = true                                          # used for testing purposes
+active = false                                          # allows deactivation of data acquisition
+execute = false                                         # used for testing purposes
 sensor_reset_duration_millis = 500                      # duration to interrupt power supply to sensor in milliseconds
 sensor_startup_duration_millis = 1000                   # duration to wait for sensor after reset in milliseconds
 sensor_pause_duration_millis = 500                      # duration to wait between measurements in milliseconds
@@ -254,8 +254,8 @@ heartbeat_duration_millis = 1000                        # duration between two h
 watchdog_deactivation = "V"                             # deactivation code for the system's watchdog functionality
 
 [ds18b20]
-active = true
-execute = true                                          # used for testing purposes
+active = false
+execute = false                                         # used for testing purposes
 measurement_pause_duration_millis = 10000               # 10 seconds between each measurement
 system_driver_base_path = "/sys/bus/w1/devices/"        # base system driver path
 system_driver_sensor_path_prefix = "28-"                # sensor-specific path prefix
@@ -266,8 +266,8 @@ water_temperature_sensor_id = "0114540015aa"            # unique 64-bit ID of wa
 ambient_temperature_sensor_id = ""                      # sensor is not used
 
 [ws2812b]
-active = true
-execute = true                                          # used for testing purposes
+active = false
+execute = false                                         # used for testing purposes
 device_name = "/dev/spidev0.0"                          # device name required by low-level SPI driver
 number_leds = 3                                         # number of LEDs
 
