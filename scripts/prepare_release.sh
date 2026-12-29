@@ -634,11 +634,13 @@ RELEASE_BIN_DIR="$REPO_ROOT/target/${RUSTUP_TARGET}/release"
 MAIN_BIN="${RELEASE_BIN_DIR}/aquarium_control"
 CLIENT_BIN="${RELEASE_BIN_DIR}/aquarium_client"
 COMMISSIONING_BIN="${RELEASE_BIN_DIR}/aquarium_commissioning"
+USERS_BIN="${RELEASE_BIN_DIR}/aquarium_users"
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
     [[ -x "$MAIN_BIN" ]] || die "Expected release binary not found or not executable: $MAIN_BIN"
     [[ -x "$CLIENT_BIN" ]] || die "Expected release binary not found or not executable: $CLIENT_BIN"
     [[ -x "$COMMISSIONING_BIN" ]] || die "Expected release binary not found or not executable: $COMMISSIONING_BIN"
+    [[ -x "$USERS_BIN" ]] || die "Expected release binary not found or not executable: $USERS_BIN"
     ok "Built release binaries in: $RELEASE_BIN_DIR"
     if command -v file >/dev/null 2>&1; then
         info "$(file "$MAIN_BIN")"

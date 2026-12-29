@@ -43,6 +43,9 @@ pub mod sql_interface_heating_set_vals;
 // Contains functions for execution of all queries relevant for ventilation set values (thermal)
 pub mod sql_interface_ventilation_set_vals;
 
+// Contains functions for managing REST API user credentials in the MariaDB `users` table
+pub mod sql_interface_users;
+
 // Contains data structure for transfer of heating statistics to the database
 pub mod sql_interface_heating_stats_data_transfer;
 
