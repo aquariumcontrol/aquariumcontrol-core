@@ -101,12 +101,19 @@ Preconditions
 #. **Test, coverage & cross-compilation tools:** Install ``cargo-nextest``,
    ``cargo-tarpaulin``, ``cargo-llvm-cov``, and the ``nightly`` toolchain with
    ``llvm-tools-preview`` (see :doc:`code_coverage`), plus the Raspberry Pi
-   target and ``zigbuild`` (or ``cross`` / a system cross-linker):
+   target, ``cargo-zigbuild``, and the ``zig`` compiler itself (required on
+   ``PATH`` by ``cargo-zigbuild`` to link against Raspberry Pi OS Bullseye's
+   ``glibc 2.31``):
 
    .. code-block:: bash
 
       rustup target add aarch64-unknown-linux-gnu
       cargo install --locked cargo-nextest cargo-zigbuild
+      sudo snap install zig --classic --beta
+      zig version
+
+   *(If ``snap`` is unavailable, download the matching ``zig`` archive from
+   https://ziglang.org/download/ and place ``zig`` on ``PATH``.)*
 
 #. **Version bump & clean Git state:** Update the package version in
    ``Cargo.toml`` (valid SemVer), refresh ``Cargo.lock``, commit the changes on
@@ -145,8 +152,9 @@ tree, tag availability), it executes eight steps:
    ``tests/reports/requirements/<version>/``.
 #. **Raspberry Pi 4 release cross-compilation:** Builds the release binaries
    (including ``aquarium_control`` and ``aquarium_client``) for
-   ``aarch64-unknown-linux-gnu.2.31`` via ``cargo zigbuild`` with
-   ``--features "target_hw controllino_hw"``.
+   ``aarch64-unknown-linux-gnu.2.31`` (matching Debian 11 / Raspberry Pi OS
+   Bullseye ``glibc 2.31`` and forward-compatible with Bookworm/Trixie) via
+   ``cargo zigbuild`` with ``--features "target_hw controllino_hw"``.
 #. **Commit test results & create annotated Git tag:** Commits
    ``docs/test_results/`` (if changed, leaving ``code_commit`` unchanged so
    recorded results remain fresh) and creates
@@ -178,7 +186,13 @@ Script Options
      - Description
    * - ``--target <triple>``
      - ``aarch64-unknown-linux-gnu.2.31``
-     - Rust target triple for Raspberry Pi 4 cross-compilation
+     - Rust target triple and ``glibc`` suffix (defined via ``RPI_TARGET`` in
+       ``scripts/prepare_release.sh``). The trailing ``.2.31`` pins linking to
+       ``glibc 2.31`` (Debian 11 / Raspberry Pi OS Bullseye) via
+       ``cargo-zigbuild``; override with ``--target`` to match a different
+       target OS (check ``ldd --version`` and ``uname -m`` on the Pi, e.g.,
+       ``.2.36`` for Bookworm or ``armv7-unknown-linux-gnueabihf.2.31`` for
+       32-bit Bullseye).
    * - ``--builder <tool>``
      - ``zigbuild``
      - Build tool for Step 7: ``cargo``, ``cross``, or ``zigbuild``
