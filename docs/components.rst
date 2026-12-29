@@ -13,7 +13,7 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
    :status: valid
    :safety: livestock
    :security: NO
-   :consists_of: COMP__core__database, COMP__core__dispatch, COMP__core__food, COMP__core__mineral, COMP__core__recorder, COMP__core__relays, COMP__core__schedule, COMP__core__sensors, COMP__core__simulator, COMP__core__thermal, COMP__core__utilities, COMP__core__watchmen, COMP__core__water, COMP__core__commissioning, COMP__core__cli_client
+   :consists_of: COMP__core__database, COMP__core__dispatch, COMP__core__food, COMP__core__mineral, COMP__core__recorder, COMP__core__relays, COMP__core__schedule, COMP__core__sensors, COMP__core__simulator, COMP__core__thermal, COMP__core__utilities, COMP__core__watchmen, COMP__core__water, COMP__core__commissioning, COMP__core__cli_client, COMP__core__user_admin
    :version: 1
 
    Top-level Rust async control daemon (``aquarium_control``) and supporting binaries
@@ -208,3 +208,17 @@ is allocated to one of the subsystem components via ``:satisfied_by:``.
 
    Command-line utility binary (``src/bin/aquarium_client.rs``) for sending binary IPC
    control commands to the running ``aquarium_control`` daemon over POSIX message queues.
+
+.. comp:: User Management CLI & TUI
+   :id: COMP__core__user_admin
+   :repo: aquariumcontrol-core
+   :language: rust
+   :status: valid
+   :safety: none
+   :security: YES
+   :belongs_to: FEAT__local_admin_tools
+   :uses: INT__mariadb_schema
+   :version: 1
+
+   Dual-mode CLI and ``ratatui`` TUI binary (``src/bin/aquarium_users.rs``) for managing
+   REST API user accounts and salted bcrypt credentials in the MariaDB ``users`` table.

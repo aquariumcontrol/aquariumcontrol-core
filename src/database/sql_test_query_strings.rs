@@ -202,6 +202,9 @@ pub const SQL_TABLE_FEED_LOG: &str = "feed_log";
 /// Definition of table name for refill log
 pub const SQL_TABLE_REFILL: &str = "refill_log";
 
+/// Definition of table name for REST API users
+pub const SQL_TABLE_USERS: &str = "users";
+
 // Writes a Balling dosing event to the database using given timestamp
 pub const SQL_QUERY_WRITE_BALLING_EVENT_WITH_TIMESTAMP: &str = concat!(
     "INSERT into balling_log(timestamp, pump_id, dosing_volume, aborted) ",

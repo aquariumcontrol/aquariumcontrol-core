@@ -44,6 +44,29 @@ For interactive hardware verification during initial setup, a separate binary is
 provided at ``src/bin/aquarium_commissioning.rs`` — see
 :doc:`/operations/commissioning` for operator usage instructions.
 
+User Management Binary (``aquarium_users``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For managing REST API user accounts in MariaDB (salted bcrypt hashes in the
+``users`` table), a dual-mode CLI/TUI binary is provided at
+``src/bin/aquarium_users.rs`` — see :doc:`/operations/user_management` for the
+full operator guide and TUI screenshots (reads ``[sql_interface]`` from
+``/etc/aquarium_control/aquarium_control.toml`` by default, overridable via
+``--config``):
+
+.. code-block:: bash
+
+   # Interactive ratatui TUI (default when run with no subcommand)
+   aquarium_users
+   aquarium_users --config config/aquarium_control.toml tui
+
+   # Scriptable CLI subcommands (prompts securely without echo, or --password-stdin)
+   aquarium_users list
+   aquarium_users add alice
+   aquarium_users passwd alice
+   aquarium_users verify alice
+   aquarium_users delete alice --yes
+
 Development Workflow
 --------------------
 

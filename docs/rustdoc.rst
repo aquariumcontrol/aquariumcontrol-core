@@ -26,6 +26,9 @@ Bundled Crates & Binaries
    * - `aquarium_commissioning <../../rustdoc/aquarium_commissioning/index.html>`_
      - Interactive terminal TUI (``src/bin/aquarium_commissioning.rs``) for
        low-level sensor inspection and manual relay checkout.
+   * - `aquarium_users <../../rustdoc/aquarium_users/index.html>`_
+     - Dual-mode CLI and ``ratatui`` TUI (``src/bin/aquarium_users.rs``) for
+       managing REST API user accounts and bcrypt credentials in MariaDB.
    * - `aquarium_test_server <../../rustdoc/aquarium_test_server/index.html>`_
      - TCP hardware simulator server (``src/bin/aquarium_test_server.rs``) for
        virtual sensor injection and actuator verification.
