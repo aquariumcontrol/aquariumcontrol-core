@@ -940,6 +940,47 @@ pub mod tests {
         ));
     }
 
+    /// Spawns a minimal mock relay responder that acknowledges every incoming command with `true`.
+    fn spawn_ack_relay_mock(
+        mut rx_relay: crate::launch::channels::AquaReceiver<InternalCommand>,
+        mut tx_relay: crate::launch::channels::AquaSender<bool>,
+    ) {
+        tokio::spawn(async move {
+            while rx_relay.recv().await.is_ok() {
+                let _ = tx_relay.send(true);
+            }
+        });
+    }
+
+    /// Builds a single-phase [`FeedProfile`] whose pause and feed stages share the same
+    /// duration (in milliseconds) and `[skimmer, main_pump_1, main_pump_2, aux_pump_1, aux_pump_2]`
+    /// pump states.
+    fn uniform_single_phase_profile(
+        profile_name: &str,
+        duration_ms: i32,
+        pumps: [bool; 5],
+    ) -> FeedProfile {
+        let [skimmer, main1, main2, aux1, aux2] = pumps;
+        FeedProfile {
+            profile_id: 1,
+            profile_name: profile_name.to_string(),
+            feedphases: vec![crate::food::feed_profile::FeedPhase::new(
+                duration_ms,
+                skimmer,
+                main1,
+                main2,
+                aux1,
+                aux2,
+                duration_ms,
+                skimmer,
+                main1,
+                main2,
+                aux1,
+                aux2,
+            )],
+        }
+    }
+
     #[tokio::test]
     // Verifies inject_food executes feed phases, switches actuator states, and performs final cleanup on success.
     // [utest->SW_REQ__food__execute_schedule]
@@ -947,33 +988,13 @@ pub mod tests {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
         let mut channels = crate::launch::channels::Channels::new_for_test();
+        spawn_ack_relay_mock(
+            channels.relay_manager.rx_relay_manager_from_feed,
+            channels.relay_manager.tx_relay_manager_to_feed,
+        );
 
-        let mut rx_relay = channels.relay_manager.rx_relay_manager_from_feed;
-        let mut tx_relay = channels.relay_manager.tx_relay_manager_to_feed;
-        tokio::spawn(async move {
-            while rx_relay.recv().await.is_ok() {
-                let _ = tx_relay.send(true);
-            }
-        });
-
-        let profile = FeedProfile {
-            profile_id: 1,
-            profile_name: "test_happy".to_string(),
-            feedphases: vec![crate::food::feed_profile::FeedPhase {
-                pause_duration: 5,
-                pause_skimmer: true,
-                pause_main_pump_1: true,
-                pause_main_pump_2: false,
-                pause_aux_pump_1: false,
-                pause_aux_pump_2: false,
-                feed_duration: 5,
-                feed_skimmer: true,
-                feed_main_pump_1: true,
-                feed_main_pump_2: false,
-                feed_aux_pump_1: false,
-                feed_aux_pump_2: false,
-            }],
-        };
+        let profile =
+            uniform_single_phase_profile("test_happy", 5, [true, true, false, false, false]);
 
         let outcome = injection.inject_food(&mut channels.feed, &profile).await;
         assert!(!outcome.quit_received);
@@ -990,14 +1011,10 @@ pub mod tests {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
         let mut channels = crate::launch::channels::Channels::new_for_test();
-
-        let mut rx_relay = channels.relay_manager.rx_relay_manager_from_feed;
-        let mut tx_relay = channels.relay_manager.tx_relay_manager_to_feed;
-        tokio::spawn(async move {
-            while rx_relay.recv().await.is_ok() {
-                let _ = tx_relay.send(true);
-            }
-        });
+        spawn_ack_relay_mock(
+            channels.relay_manager.rx_relay_manager_from_feed,
+            channels.relay_manager.tx_relay_manager_to_feed,
+        );
 
         // Send Quit signal into rx_feed_from_signal_handler
         channels
@@ -1006,24 +1023,7 @@ pub mod tests {
             .send(InternalCommand::Quit)
             .unwrap();
 
-        let profile = FeedProfile {
-            profile_id: 1,
-            profile_name: "test".to_string(),
-            feedphases: vec![crate::food::feed_profile::FeedPhase {
-                pause_duration: 10,
-                pause_skimmer: false,
-                pause_main_pump_1: false,
-                pause_main_pump_2: false,
-                pause_aux_pump_1: false,
-                pause_aux_pump_2: false,
-                feed_duration: 10,
-                feed_skimmer: false,
-                feed_main_pump_1: false,
-                feed_main_pump_2: false,
-                feed_aux_pump_1: false,
-                feed_aux_pump_2: false,
-            }],
-        };
+        let profile = uniform_single_phase_profile("test", 10, [false; 5]);
 
         let outcome = injection.inject_food(&mut channels.feed, &profile).await;
         assert!(outcome.quit_received);
@@ -1038,14 +1038,10 @@ pub mod tests {
         let config = test_feed_config();
         let mut injection = FoodInjection::new(&config);
         let mut channels = crate::launch::channels::Channels::new_for_test();
-
-        let mut rx_relay = channels.relay_manager.rx_relay_manager_from_feed;
-        let mut tx_relay = channels.relay_manager.tx_relay_manager_to_feed;
-        tokio::spawn(async move {
-            while rx_relay.recv().await.is_ok() {
-                let _ = tx_relay.send(true);
-            }
-        });
+        spawn_ack_relay_mock(
+            channels.relay_manager.rx_relay_manager_from_feed,
+            channels.relay_manager.tx_relay_manager_to_feed,
+        );
 
         let mut tx_signal = channels.signal_handler.tx_signal_handler_to_feed.clone();
         tokio::spawn(async move {
@@ -1053,24 +1049,8 @@ pub mod tests {
             let _ = tx_signal.send(InternalCommand::Quit);
         });
 
-        let profile = FeedProfile {
-            profile_id: 1,
-            profile_name: "test_mid_quit".to_string(),
-            feedphases: vec![crate::food::feed_profile::FeedPhase {
-                pause_duration: 100,
-                pause_skimmer: true,
-                pause_main_pump_1: false,
-                pause_main_pump_2: false,
-                pause_aux_pump_1: false,
-                pause_aux_pump_2: false,
-                feed_duration: 100,
-                feed_skimmer: true,
-                feed_main_pump_1: false,
-                feed_main_pump_2: false,
-                feed_aux_pump_1: false,
-                feed_aux_pump_2: false,
-            }],
-        };
+        let profile =
+            uniform_single_phase_profile("test_mid_quit", 100, [true, false, false, false, false]);
 
         let outcome = injection.inject_food(&mut channels.feed, &profile).await;
         assert!(outcome.quit_received);
@@ -1092,24 +1072,7 @@ pub mod tests {
             drop(tx_relay);
         });
 
-        let profile = FeedProfile {
-            profile_id: 1,
-            profile_name: "test_switch_error".to_string(),
-            feedphases: vec![crate::food::feed_profile::FeedPhase {
-                pause_duration: 5,
-                pause_skimmer: true,
-                pause_main_pump_1: true,
-                pause_main_pump_2: true,
-                pause_aux_pump_1: true,
-                pause_aux_pump_2: true,
-                feed_duration: 5,
-                feed_skimmer: true,
-                feed_main_pump_1: true,
-                feed_main_pump_2: true,
-                feed_aux_pump_1: true,
-                feed_aux_pump_2: true,
-            }],
-        };
+        let profile = uniform_single_phase_profile("test_switch_error", 5, [true; 5]);
 
         let outcome = injection.inject_food(&mut channels.feed, &profile).await;
         assert!(!outcome.quit_received);
@@ -1119,21 +1082,17 @@ pub mod tests {
         assert!(!errors.is_empty());
     }
 
-    #[tokio::test]
-    // Verifies inject_food aborts when elapsed profile duration exceeds max_feed_profile_duration and restores all pumps ON and feeder OFF.
-    // [utest->SW_REQ__food__max_profile_duration]
-    async fn test_inject_food_aborts_on_max_profile_duration() {
-        let config = test_feed_config();
-        let mut injection = FoodInjection::new(&config)
-            .with_safeguard_durations(Duration::from_millis(40), Duration::from_secs(300));
-        let mut channels = crate::launch::channels::Channels::new_for_test();
+    type ActuatorStateMap =
+        std::sync::Arc<std::sync::Mutex<std::collections::HashMap<String, ActuatorState>>>;
 
-        let mut rx_relay = channels.relay_manager.rx_relay_manager_from_feed;
-        let mut tx_relay = channels.relay_manager.tx_relay_manager_to_feed;
-        let final_states = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::<
-            String,
-            ActuatorState,
-        >::new()));
+    /// Spawns a mock relay manager responder that acknowledges every command and records the
+    /// last commanded [`ActuatorState`] for each [`AquariumDevice`].
+    fn spawn_recording_relay_mock(
+        mut rx_relay: crate::launch::channels::AquaReceiver<InternalCommand>,
+        mut tx_relay: crate::launch::channels::AquaSender<bool>,
+    ) -> (ActuatorStateMap, tokio::task::JoinHandle<()>) {
+        let final_states: ActuatorStateMap =
+            std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new()));
         let states_clone = std::sync::Arc::clone(&final_states);
         let relay_task = tokio::spawn(async move {
             while let Ok(cmd) = rx_relay.recv().await {
@@ -1155,6 +1114,45 @@ pub mod tests {
                 let _ = tx_relay.send(true);
             }
         });
+        (final_states, relay_task)
+    }
+
+    /// Verifies that all circulation/filtration pumps were restored ON and the feeder was
+    /// switched OFF after a safeguard abort.
+    fn assert_safe_final_actuator_states(final_states: &ActuatorStateMap) {
+        let states = final_states.lock().unwrap();
+        for pump in [
+            AquariumDevice::Skimmer,
+            AquariumDevice::MainPump1,
+            AquariumDevice::MainPump2,
+            AquariumDevice::AuxPump1,
+            AquariumDevice::AuxPump2,
+        ] {
+            assert_eq!(
+                states.get(&format!("{pump}")),
+                Some(&ActuatorState::On),
+                "Expected {pump} to be restored ON"
+            );
+        }
+        assert_eq!(
+            states.get(&format!("{}", AquariumDevice::Feeder)),
+            Some(&ActuatorState::Off),
+            "Expected Feeder to be switched OFF"
+        );
+    }
+
+    #[tokio::test]
+    // Verifies inject_food aborts when elapsed profile duration exceeds max_feed_profile_duration and restores all pumps ON and feeder OFF.
+    // [utest->SW_REQ__food__max_profile_duration]
+    async fn test_inject_food_aborts_on_max_profile_duration() {
+        let config = test_feed_config();
+        let mut injection = FoodInjection::new(&config)
+            .with_safeguard_durations(Duration::from_millis(40), Duration::from_secs(300));
+        let mut channels = crate::launch::channels::Channels::new_for_test();
+        let (final_states, relay_task) = spawn_recording_relay_mock(
+            channels.relay_manager.rx_relay_manager_from_feed,
+            channels.relay_manager.tx_relay_manager_to_feed,
+        );
 
         // Misconfigured profile with 5-second pause with pumps OFF
         let profile = FeedProfile {
@@ -1183,32 +1181,7 @@ pub mod tests {
             elapsed < Duration::from_millis(500),
             "Expected quick safeguard abort, took {elapsed:?}"
         );
-
-        let states = final_states.lock().unwrap();
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::Skimmer)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::MainPump1)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::MainPump2)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::AuxPump1)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::AuxPump2)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::Feeder)),
-            Some(&ActuatorState::Off)
-        );
+        assert_safe_final_actuator_states(&final_states);
     }
 
     #[tokio::test]
@@ -1219,34 +1192,10 @@ pub mod tests {
         let mut injection = FoodInjection::new(&config)
             .with_safeguard_durations(Duration::from_secs(1800), Duration::from_millis(45));
         let mut channels = crate::launch::channels::Channels::new_for_test();
-
-        let mut rx_relay = channels.relay_manager.rx_relay_manager_from_feed;
-        let mut tx_relay = channels.relay_manager.tx_relay_manager_to_feed;
-        let final_states = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::<
-            String,
-            ActuatorState,
-        >::new()));
-        let states_clone = std::sync::Arc::clone(&final_states);
-        let relay_task = tokio::spawn(async move {
-            while let Ok(cmd) = rx_relay.recv().await {
-                match cmd {
-                    InternalCommand::SwitchOn(dev) => {
-                        states_clone
-                            .lock()
-                            .unwrap()
-                            .insert(format!("{dev}"), ActuatorState::On);
-                    }
-                    InternalCommand::SwitchOff(dev) => {
-                        states_clone
-                            .lock()
-                            .unwrap()
-                            .insert(format!("{dev}"), ActuatorState::Off);
-                    }
-                    _ => {}
-                }
-                let _ = tx_relay.send(true);
-            }
-        });
+        let (final_states, relay_task) = spawn_recording_relay_mock(
+            channels.relay_manager.rx_relay_manager_from_feed,
+            channels.relay_manager.tx_relay_manager_to_feed,
+        );
 
         // Two feed phases totaling 2000ms (20ms + 1980ms) against a 45ms cumulative feeder cap
         let profile = FeedProfile {
@@ -1279,19 +1228,6 @@ pub mod tests {
             "Expected actual elapsed feeder runtime near 45ms, got {}",
             outcome.actual_feeder_runtime_millis
         );
-
-        let states = final_states.lock().unwrap();
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::Feeder)),
-            Some(&ActuatorState::Off)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::Skimmer)),
-            Some(&ActuatorState::On)
-        );
-        assert_eq!(
-            states.get(&format!("{}", AquariumDevice::MainPump1)),
-            Some(&ActuatorState::On)
-        );
+        assert_safe_final_actuator_states(&final_states);
     }
 }

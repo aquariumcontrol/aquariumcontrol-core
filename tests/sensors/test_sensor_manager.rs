@@ -409,7 +409,7 @@ async fn sensor_manager_communication_with_simulator(
         rx_sensor_manager_from_signal_handler,
     };
 
-    let mut sensor_manager = SensorManager::new(config).unwrap();
+    let mut sensor_manager = SensorManager::new(config)?;
 
     // Spawn the helper task that waits for the command and induces the error
     let helper_task = tokio::spawn(async move {

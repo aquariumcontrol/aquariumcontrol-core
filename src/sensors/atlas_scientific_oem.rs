@@ -760,8 +760,8 @@ pub mod tests {
         let bad_payloads: [[u8; 4]; 4] = [
             (-1_023_000i32).to_be_bytes(), // -1023.0 C open-probe sentinel
             [0x80, 0x00, 0x63, 0x9C],      // MSB bit-7 I2C glitch
-            (5_000i32).to_be_bytes(),      // 5.0 C (< min 10.0)
-            (250_000i32).to_be_bytes(),    // 250.0 C (> max 40.0)
+            5_000i32.to_be_bytes(),        // 5.0 C (< min 10.0)
+            250_000i32.to_be_bytes(),      // 250.0 C (> max 40.0)
         ];
 
         for payload in bad_payloads {

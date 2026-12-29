@@ -83,7 +83,7 @@ Instantiates all high-level control components:
 * IPC messaging system
 
 ### Phase 6: Task & Thread Spawning
-* Uses a multi-threaded **Tokio runtime** (`spawn_tokio_task!`) for async subsystem tasks, plus dedicated OS threads (`std::thread::Builder::new().spawn`) for `TcpCommunication` (simulator mode) and `Dht`
+* Uses a multithreaded **Tokio runtime** (`spawn_tokio_task!`) for async subsystem tasks, plus dedicated OS threads (`std::thread::Builder::new().spawn`) for `TcpCommunication` (simulator mode) and `Dht`
 * Spawns tasks and threads conditionally based on `ExecutionConfig` flags
 * Critical: A 3-second startup delay allows sensors to acquire first data before control loops activate
 
