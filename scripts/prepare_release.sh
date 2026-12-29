@@ -33,18 +33,24 @@
 #        - PID files in /var/local
 #        - Log files in /var/log (including /var/log/watchdog.log)
 #        - POSIX message queues in /dev/mqueue
-#   2. Execute all unit and integration tests (`cargo test --features test-utils`).
+#   2. Execute all unit and integration tests via cargo-nextest
+#        (`cargo nextest run --features test-utils`), generating JUnit XML at
+#        target/nextest/default/junit.xml (configured in .config/nextest.toml).
 #   3. Measure code coverage with tarpaulin and store report under
 #        tests/reports/tarpaulin/<version>/<YYYYMMDD>_linux_tarpaulin-report.html
 #   4. Measure code coverage with llvm-cov and store report under
 #        tests/reports/llvm-cov/<version>/<YYYYMMDD>_linux/
-#   5. Build and validate Sphinx-Needs requirements traceability via
-#        aquariumcontrol-doc and archive traceability report + needs.json under
-#        tests/reports/requirements/<version>/
-#   6. Cross-compile for Raspberry Pi 4 in release configuration
+#   5. Record version-linked test results (with extracted tarpaulin & llvm-cov
+#        percentages and `--snapshot`) into docs/test_results/ via
+#        aquariumcontrol-doc/scripts/record_test_results.py.
+#   6. Build and validate Sphinx-Needs requirements traceability via
+#        aquariumcontrol-doc (`make strict`) and archive traceability report +
+#        needs.json under tests/reports/requirements/<version>/
+#   7. Cross-compile for Raspberry Pi 4 in release configuration
 #        (default target: aarch64-unknown-linux-gnu.2.31, builder: zigbuild,
 #        features: "target_hw controllino_hw").
-#   7. Create an annotated semver Git tag (v<version>).
+#   8. Commit recorded docs/test_results/ artifacts (if changed) and create an
+#        annotated semver Git tag (v<version>).
 #
 set -euo pipefail
 
@@ -100,7 +106,7 @@ Must be executed in the Linux environment after updating the version in Cargo.to
 Options:
   --target <triple>             Rust target triple for Raspberry Pi 4 cross-compilation
                                 (default: ${RPI_TARGET})
-  --builder <tool>              Build tool for Step 6: cargo, cross, or zigbuild
+  --builder <tool>              Build tool for Step 7: cargo, cross, or zigbuild
                                 (default: ${BUILDER})
   --release-features <list>     Comma/space-separated Cargo features for RPi 4 release build
                                 (default: ${RELEASE_FEATURES})
@@ -110,10 +116,10 @@ Options:
                                 (default: ${LLVM_COV_TOOLCHAIN})
   --llvm-cov-ignore-regex <re>  Filename regex excluded from llvm-cov reports
                                 (default: ${LLVM_COV_IGNORE_REGEX})
-  --doc-dir <path>              Path to aquariumcontrol-doc checkout for Step 5
+  --doc-dir <path>              Path to aquariumcontrol-doc checkout for Steps 5-6
                                 (default: ${DOC_DIR})
   --allow-dirty                 Allow uncommitted tracked changes before tagging
-  --dry-run                     Run pre-flight & file checks, then print planned Steps 2-7
+  --dry-run                     Run pre-flight & file checks, then print planned Steps 2-8
   -h, --help                    Show this help message
 
 Examples:
@@ -245,7 +251,19 @@ done
 
 [[ -f "$DOC_DIR/Makefile" ]] \
     || die "aquariumcontrol-doc Makefile not found at $DOC_DIR/Makefile (pass --doc-dir <path>)."
+[[ -f "$DOC_DIR/scripts/record_test_results.py" ]] \
+    || die "record_test_results.py not found at $DOC_DIR/scripts/record_test_results.py (pass --doc-dir <path>)."
 
+if [[ -x "$DOC_DIR/.venv/bin/python" ]]; then
+    DOC_PYTHON="$DOC_DIR/.venv/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    DOC_PYTHON="$(command -v python3)"
+else
+    die "Python 3 is required to run record_test_results.py (expected $DOC_DIR/.venv/bin/python or python3 in PATH)."
+fi
+
+cargo nextest --version >/dev/null 2>&1 \
+    || die "cargo-nextest is not installed (install with: cargo install cargo-nextest --locked)."
 cargo tarpaulin --version >/dev/null 2>&1 \
     || die "cargo-tarpaulin is not installed (install with: cargo install cargo-tarpaulin)."
 cargo llvm-cov --version >/dev/null 2>&1 \
@@ -326,7 +344,7 @@ ok "Git state verified (HEAD=$(git -C "$REPO_ROOT" rev-parse --short HEAD), tag 
 # ==============================================================================
 # Step 1: Check existence and access rights of all required test files
 # ==============================================================================
-log "Step 1/7: Checking existence and access rights of all required test files"
+log "Step 1/8: Checking existence and access rights of all required test files"
 
 FILE_ERRORS=0
 
@@ -452,20 +470,26 @@ if [[ "$FILE_ERRORS" -gt 0 ]]; then
 fi
 
 # ==============================================================================
-# Step 2: Execute all tests
+# Step 2: Execute all tests with cargo-nextest (generates JUnit XML)
 # ==============================================================================
-log "Step 2/7: Executing all tests"
+log "Step 2/8: Executing all tests via cargo-nextest"
 cd "$REPO_ROOT"
-run_cmd cargo test --features test-utils
-ok "All tests passed"
+JUNIT_XML="$REPO_ROOT/target/nextest/default/junit.xml"
+run_cmd cargo nextest run --features test-utils
+if [[ "$DRY_RUN" -eq 0 ]]; then
+    [[ -f "$JUNIT_XML" ]] \
+        || die "Expected nextest JUnit XML not found at $JUNIT_XML (check .config/nextest.toml)"
+fi
+ok "All tests passed (JUnit XML: $JUNIT_XML)"
 
 # ==============================================================================
 # Step 3: Code coverage measurement with tarpaulin
 # ==============================================================================
-log "Step 3/7: Measuring code coverage with tarpaulin"
+log "Step 3/8: Measuring code coverage with tarpaulin"
 
 TARPAULIN_OUT_DIR="$REPO_ROOT/tests/reports/tarpaulin/${VERSION}"
 TARPAULIN_REPORT_FILE="${TARPAULIN_OUT_DIR}/${DATE_STAMP}_linux_tarpaulin-report.html"
+TARPAULIN_PERCENT=""
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
     info "[dry-run] mkdir -p \"$TARPAULIN_OUT_DIR\""
@@ -475,26 +499,30 @@ else
     mkdir -p "$TARPAULIN_OUT_DIR"
     TARPAULIN_TMP_DIR="$(mktemp -d)"
     TMP_DIRS+=("$TARPAULIN_TMP_DIR")
+    TARPAULIN_LOG="$TARPAULIN_TMP_DIR/tarpaulin.log"
 
     cargo tarpaulin \
         --features test-utils \
         --out Html \
         --output-dir "$TARPAULIN_TMP_DIR" \
-        --timeout "$TARPAULIN_TIMEOUT"
+        --timeout "$TARPAULIN_TIMEOUT" \
+        | tee "$TARPAULIN_LOG"
 
     [[ -f "$TARPAULIN_TMP_DIR/tarpaulin-report.html" ]] \
         || die "Expected tarpaulin report not found at $TARPAULIN_TMP_DIR/tarpaulin-report.html"
     mv "$TARPAULIN_TMP_DIR/tarpaulin-report.html" "$TARPAULIN_REPORT_FILE"
-    ok "Tarpaulin report saved to: $TARPAULIN_REPORT_FILE"
+    TARPAULIN_PERCENT="$(sed -nE 's/^([0-9]+(\.[0-9]+)?)% coverage,.*/\1/p' "$TARPAULIN_LOG" | tail -n 1 || true)"
+    ok "Tarpaulin report saved to: $TARPAULIN_REPORT_FILE${TARPAULIN_PERCENT:+ (${TARPAULIN_PERCENT}%)}"
 fi
 
 # ==============================================================================
 # Step 4: Code coverage measurement with llvm-cov
 # ==============================================================================
-log "Step 4/7: Measuring code coverage with llvm-cov"
+log "Step 4/8: Measuring code coverage with llvm-cov"
 
 LLVM_COV_OUT_DIR="$REPO_ROOT/tests/reports/llvm-cov/${VERSION}/${DATE_STAMP}_linux"
 LLVM_COV_SUMMARY_FILE="${LLVM_COV_OUT_DIR}/summary.txt"
+LLVM_COV_PERCENT=""
 LLVM_COV_IGNORE_ARGS=()
 if [[ -n "$LLVM_COV_IGNORE_REGEX" ]]; then
     LLVM_COV_IGNORE_ARGS=(--ignore-filename-regex "$LLVM_COV_IGNORE_REGEX")
@@ -519,14 +547,44 @@ else
 
     [[ -f "$LLVM_COV_OUT_DIR/html/index.html" ]] \
         || die "Expected llvm-cov HTML report not found at $LLVM_COV_OUT_DIR/html/index.html"
+    LLVM_COV_PERCENT="$(awk '$1 == "TOTAL" { gsub(/%/, "", $10); print $10; exit }' "$LLVM_COV_SUMMARY_FILE" || true)"
     ok "llvm-cov HTML report saved to: $LLVM_COV_OUT_DIR/html/index.html"
-    ok "llvm-cov summary saved to:     $LLVM_COV_SUMMARY_FILE"
+    ok "llvm-cov summary saved to:     $LLVM_COV_SUMMARY_FILE${LLVM_COV_PERCENT:+ (${LLVM_COV_PERCENT}% lines)}"
 fi
 
 # ==============================================================================
-# Step 5: Requirements traceability & validation with Sphinx-Needs
+# Step 5: Record version-linked test results for Release Dashboard & Sphinx-Needs
 # ==============================================================================
-log "Step 5/7: Generating and validating requirements traceability with Sphinx-Needs"
+log "Step 5/8: Recording version-linked test results into docs/test_results/"
+
+RECORD_CMD=(
+    "$DOC_PYTHON"
+    "$DOC_DIR/scripts/record_test_results.py"
+    --repo core
+    --repo-dir "$REPO_ROOT"
+    --junit "$JUNIT_XML"
+    --runner "cargo nextest run --features test-utils"
+    --snapshot
+)
+if [[ -n "$TARPAULIN_PERCENT" ]]; then
+    RECORD_CMD+=(--tarpaulin-percent "$TARPAULIN_PERCENT")
+fi
+if [[ -n "$LLVM_COV_PERCENT" ]]; then
+    RECORD_CMD+=(--llvm-cov-percent "$LLVM_COV_PERCENT")
+fi
+
+run_cmd "${RECORD_CMD[@]}"
+
+if [[ "$DRY_RUN" -eq 0 ]]; then
+    [[ -f "$REPO_ROOT/docs/test_results/latest.json" ]] \
+        || die "Expected recorded test results not found at $REPO_ROOT/docs/test_results/latest.json"
+    ok "Recorded test results in: $REPO_ROOT/docs/test_results/latest.json and ${TAG_NAME}.json"
+fi
+
+# ==============================================================================
+# Step 6: Requirements traceability & validation with Sphinx-Needs
+# ==============================================================================
+log "Step 6/8: Generating and validating requirements traceability with Sphinx-Needs"
 
 REQ_COV_OUT_DIR="$REPO_ROOT/tests/reports/requirements/${VERSION}"
 REQ_COV_REPORT_FILE="${REQ_COV_OUT_DIR}/${DATE_STAMP}_linux_traceability.html"
@@ -551,9 +609,9 @@ else
 fi
 
 # ==============================================================================
-# Step 6: Cross-compilation for Raspberry Pi 4 in release configuration
+# Step 7: Cross-compilation for Raspberry Pi 4 in release configuration
 # ==============================================================================
-log "Step 6/7: Cross-compiling for Raspberry Pi 4 (${RPI_TARGET}, release, features: ${RELEASE_FEATURES})"
+log "Step 7/8: Cross-compiling for Raspberry Pi 4 (${RPI_TARGET}, release, features: ${RELEASE_FEATURES})"
 
 BUILD_FLAGS=(--release --target "$RPI_TARGET")
 if [[ -n "$RELEASE_FEATURES" ]]; then
@@ -588,9 +646,22 @@ if [[ "$DRY_RUN" -eq 0 ]]; then
 fi
 
 # ==============================================================================
-# Step 7: Create annotated semver Git tag
+# Step 8: Commit recorded test results and create annotated semver Git tag
 # ==============================================================================
-log "Step 7/7: Creating annotated Git tag '${TAG_NAME}'"
+log "Step 8/8: Committing recorded test results and creating annotated Git tag '${TAG_NAME}'"
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+    info "[dry-run] git -C \"$REPO_ROOT\" add docs/test_results/"
+    info "[dry-run] git -C \"$REPO_ROOT\" commit -m \"Record ${TAG_NAME} test results\" (if docs/test_results/ changed)"
+else
+    if [[ -n "$(git -C "$REPO_ROOT" status --porcelain -- docs/test_results/)" ]]; then
+        git -C "$REPO_ROOT" add docs/test_results/
+        git -C "$REPO_ROOT" commit -m "Record ${TAG_NAME} test results"
+        ok "Committed docs/test_results/ at $(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+    else
+        info "No changes in docs/test_results/ to commit"
+    fi
+fi
 
 TAG_MESSAGE="Release ${TAG_NAME}"
 run_cmd git -C "$REPO_ROOT" tag -a "$TAG_NAME" -m "$TAG_MESSAGE"
@@ -603,6 +674,7 @@ fi
 # Summary
 # ==============================================================================
 log "Release preparation complete (${TAG_NAME})"
+info "Test results:         $REPO_ROOT/docs/test_results/latest.json (${TAG_NAME}.json)"
 info "Tarpaulin report:     $TARPAULIN_REPORT_FILE"
 info "llvm-cov report:      $LLVM_COV_OUT_DIR/html/index.html"
 info "llvm-cov summary:     $LLVM_COV_SUMMARY_FILE"
@@ -611,5 +683,5 @@ info "RPi 4 binaries:       $RELEASE_BIN_DIR"
 info "Git tag:              $TAG_NAME"
 echo ""
 info "Next steps:"
-info "  - Push the tag to remote:      git push origin ${TAG_NAME}"
+info "  - Push branch and tag to remote: git push origin main && git push origin ${TAG_NAME}"
 info "  - Optional: commit coverage reports under tests/reports/ if you archive them in Git"

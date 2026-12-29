@@ -98,15 +98,15 @@ Preconditions
    files in ``/var/local``, log files in ``/var/log``, and POSIX message queues
    ``4UXp``–``9UXp`` in ``/dev/mqueue``) as described in
    :doc:`/development/dev_environment`.
-#. **Coverage & cross-compilation tools:** Install ``cargo-tarpaulin``,
-   ``cargo-llvm-cov``, and the ``nightly`` toolchain with ``llvm-tools-preview``
-   (see :doc:`code_coverage`), plus the Raspberry Pi target and ``zigbuild``
-   (or ``cross`` / a system cross-linker):
+#. **Test, coverage & cross-compilation tools:** Install ``cargo-nextest``,
+   ``cargo-tarpaulin``, ``cargo-llvm-cov``, and the ``nightly`` toolchain with
+   ``llvm-tools-preview`` (see :doc:`code_coverage`), plus the Raspberry Pi
+   target and ``zigbuild`` (or ``cross`` / a system cross-linker):
 
    .. code-block:: bash
 
       rustup target add aarch64-unknown-linux-gnu
-      cargo install --locked cargo-zigbuild
+      cargo install --locked cargo-nextest cargo-zigbuild
 
 #. **Version bump & clean Git state:** Update the package version in
    ``Cargo.toml`` (valid SemVer), refresh ``Cargo.lock``, commit the changes on
@@ -117,32 +117,47 @@ Automated Steps (``scripts/prepare_release.sh``)
 
 The script runs with ``set -euo pipefail`` and aborts on the first failure.
 After pre-flight checks (Linux OS, SemVer validation, toolchains, clean Git
-tree, tag availability), it executes seven steps:
+tree, tag availability), it executes eight steps:
 
 #. **Test preconditions check:** Verifies existence, permissions, and expected
    negative test contents of RAM-disk files (parsed from
    ``config/aquarium_control_test_generic.toml``), PID files, log files, and
    POSIX message queues.
-#. **Full test suite:** Runs ``cargo test --features test-utils``.
+#. **Full test suite (``cargo nextest``):** Runs
+   ``cargo nextest run --features test-utils``, automatically exporting JUnit
+   XML to ``target/nextest/default/junit.xml`` (configured in
+   ``.config/nextest.toml``).
 #. **Tarpaulin coverage:** Generates an HTML report at
-   ``tests/reports/tarpaulin/<version>/<YYYYMMDD>_linux_tarpaulin-report.html``.
-#. **LLVM coverage:** Runs ``cargo +nightly llvm-cov`` and stores HTML and
-   summary reports under ``tests/reports/llvm-cov/<version>/<YYYYMMDD>_linux/``.
+   ``tests/reports/tarpaulin/<version>/<YYYYMMDD>_linux_tarpaulin-report.html``
+   and extracts the line coverage percentage.
+#. **LLVM coverage:** Runs ``cargo +nightly llvm-cov``, stores HTML and
+   ``summary.txt`` reports under
+   ``tests/reports/llvm-cov/<version>/<YYYYMMDD>_linux/``, and extracts the
+   total line coverage percentage.
+#. **Record version-linked test results:** Runs
+   ``aquariumcontrol-doc/scripts/record_test_results.py --repo core --snapshot``
+   with the JUnit XML and extracted Tarpaulin/LLVM coverage percentages,
+   updating ``docs/test_results/latest.json`` and creating the versioned
+   snapshot ``docs/test_results/v<version>.json``.
 #. **Sphinx-Needs traceability validation:** Runs ``make strict`` in
-   ``aquariumcontrol-doc`` and archives the traceability report and
-   ``needs.json`` under ``tests/reports/requirements/<version>/``.
+   ``aquariumcontrol-doc`` (ingesting the freshly recorded ``v<version>`` test
+   results) and archives the traceability report and ``needs.json`` under
+   ``tests/reports/requirements/<version>/``.
 #. **Raspberry Pi 4 release cross-compilation:** Builds the release binaries
    (including ``aquarium_control`` and ``aquarium_client``) for
    ``aarch64-unknown-linux-gnu.2.31`` via ``cargo zigbuild`` with
    ``--features "target_hw controllino_hw"``.
-#. **Annotated Git tag:** Creates ``git tag -a v<version> -m "Release v<version>"``.
+#. **Commit test results & create annotated Git tag:** Commits
+   ``docs/test_results/`` (if changed, leaving ``code_commit`` unchanged so
+   recorded results remain fresh) and creates
+   ``git tag -a v<version> -m "Release v<version>"``.
 
 Usage
 ^^^^^
 
 .. code-block:: bash
 
-   # Dry-run: pre-flight and Step 1 checks only; prints planned Steps 2–7
+   # Dry-run: pre-flight and Step 1 checks only; prints planned Steps 2–8
    ./scripts/prepare_release.sh --dry-run
 
    # Standard release run (after committing the Cargo.toml version bump)
@@ -166,7 +181,7 @@ Script Options
      - Rust target triple for Raspberry Pi 4 cross-compilation
    * - ``--builder <tool>``
      - ``zigbuild``
-     - Build tool for Step 6: ``cargo``, ``cross``, or ``zigbuild``
+     - Build tool for Step 7: ``cargo``, ``cross``, or ``zigbuild``
    * - ``--release-features <list>``
      - ``target_hw controllino_hw``
      - Cargo features enabled for the Raspberry Pi 4 release build
@@ -181,13 +196,13 @@ Script Options
      - Filename regex excluded from ``llvm-cov`` reports
    * - ``--doc-dir <path>``
      - ``../aquariumcontrol-doc``
-     - Path to ``aquariumcontrol-doc`` checkout for Step 5
+     - Path to ``aquariumcontrol-doc`` checkout for Steps 5–6
    * - ``--allow-dirty``
      - off
      - Allow uncommitted tracked changes before tagging
    * - ``--dry-run``
      - off
-     - Run pre-flight and Step 1 checks only; print planned Steps 2–7
+     - Run pre-flight and Step 1 checks only; print planned Steps 2–8
    * - ``-h``, ``--help``
      - —
      - Display usage information
@@ -195,14 +210,16 @@ Script Options
 Post-Release Steps
 ^^^^^^^^^^^^^^^^^^
 
-#. Push the annotated tag:
+#. Push the updated branch (including the committed ``docs/test_results/``
+   records) and the annotated tag:
 
    .. code-block:: bash
 
+      git push origin main
       git push origin v<version>
 
-#. *(Optional)* Commit and push archived coverage/traceability reports under
-   ``tests/reports/``.
+#. *(Optional)* Archive coverage/traceability reports under ``tests/reports/``
+   if retained outside the default ``.gitignore`` rules.
 #. Deploy the release binary (or build directly on the Raspberry Pi using a
    temporary RAM-disk as documented in :doc:`/operations/debian_linux`) and
    register the new binary version hash in MariaDB (see
