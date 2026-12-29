@@ -22,7 +22,7 @@ toml = "1.1.2"
 sha256 = "1.6.0"
 signal-hook = "0.4.6"
 aquamarine = "0.6.0"
-serialport = "4.10.1"
+serialport = { version = "4.10.1", default-features = false }
 log = "0.4.35"
 fern = "0.7.1"
 cfg-if = "1.0.5"

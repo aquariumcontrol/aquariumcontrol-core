@@ -153,7 +153,7 @@ tree, tag availability), it executes eight steps:
    negative test contents of RAM-disk files (parsed from
    ``config/aquarium_control_test_generic.toml``), PID files, log files, and
    POSIX message queues.
-#. **Full test suite (``cargo nextest``):** Runs
+#. **Full test suite:** Runs
    ``cargo nextest run --features test-utils``, automatically exporting JUnit
    XML to ``target/nextest/default/junit.xml`` (configured in
    ``.config/nextest.toml``).
