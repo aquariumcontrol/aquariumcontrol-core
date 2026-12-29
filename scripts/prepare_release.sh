@@ -304,7 +304,7 @@ case "$BUILDER" in
         command -v cross >/dev/null 2>&1 || die "'cross' is not installed (install with: cargo install cross)."
         ;;
     zigbuild)
-        cargo zigbuild --version >/dev/null 2>&1 || die "'cargo-zigbuild' is not installed (install with: cargo install cargo-zigbuild)."
+        command -v cargo-zigbuild >/dev/null 2>&1 || die "'cargo-zigbuild' is not installed (install with: cargo install cargo-zigbuild)."
         command -v zig >/dev/null 2>&1 || die "'zig' is not installed or not in PATH (required by cargo-zigbuild)."
         if ! rustup target list --installed | grep -Fxq "$RUSTUP_TARGET"; then
             die "Rust target '${RUSTUP_TARGET}' is not installed (install with: rustup target add ${RUSTUP_TARGET})."
